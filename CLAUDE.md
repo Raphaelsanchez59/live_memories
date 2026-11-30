@@ -11,11 +11,20 @@ Rails 8.1 app (Ruby 3.3.5, PostgreSQL) generated from the Le Wagon `devise` rail
 - `bin/setup` — install gems, prepare DB, start server (`--skip-server` to skip starting it)
 - `bin/dev` — run the dev server
 - `bin/rails db:migrate` / `bin/rails db:seed`
-- `bin/rails test` — all tests (Minitest); single file: `bin/rails test test/models/event_test.rb`; single test: `bin/rails test test/models/event_test.rb:12`
-- `bin/rails test:system` — Capybara/Selenium system tests
+- `bundle exec rspec` — all specs (RSpec + FactoryBot + Faker; no Minitest). Single file: `bundle exec rspec spec/models/user_spec.rb`; single example: `bundle exec rspec spec/models/user_spec.rb:4`. Factories live in `spec/factories/` and `FactoryBot::Syntax::Methods` is included (`build(:user)`, `create(:user)`). Rails generators are configured to produce specs and factories, not fixtures. Specs refuse to run while migrations are pending.
 - `bin/rubocop` — lint (config in `.rubocop.yml`; `test/`, `db/`, `config/`, `bin/` are excluded; max line length 120)
 - `bin/brakeman`, `bin/bundler-audit`, `bin/importmap audit` — security checks
 - `bin/ci` — runs the full local CI pipeline defined in `config/ci.rb` (setup, rubocop, audits, brakeman, tests, `db:seed:replant` in test env). Seeds must run cleanly in the test env.
+
+## Conventions
+
+- **Language**: code, comments, and commit messages in English; all user-facing UI text in French.
+- **Git**: never commit directly to `master`. One branch per feature, merged via Pull Request reviewed by the team. Use Conventional Commits for both branch names and messages: `feat/events-index`, `fix/...`, `chore/...`; `feat: add events index`.
+- **Rails style (Le Wagon classic)**: RESTful controllers limited to the 7 standard actions, `resources` routes (nested where it makes sense, e.g. reviews/media under events), forms with `simple_form`, layout with Bootstrap classes. Add a Stimulus controller only when real interactivity is needed.
+- **Design**: mobile first — the app is meant to be used on a phone at/after a concert. Build for small screens first, then add Bootstrap breakpoints for larger ones.
+- **Media**: `Media` will hold photos and videos stored on Cloudinary via Active Storage (`has_one_attached`), with `media_type` distinguishing photo/video.
+- **Seeds**: hand-written realistic concert halls, artists, and events; users, reviews, likes, and calendars generated with Faker. Seeds must run cleanly in the test env via `db:seed:replant` (run by `bin/ci`), so they must not depend on Cloudinary uploads or network access there.
+- **Events** will be created by users (exact rules — ownership, who can edit — not decided yet; ask before assuming).
 
 ## Architecture
 
@@ -27,7 +36,7 @@ Rails 8.1 app (Ruby 3.3.5, PostgreSQL) generated from the Le Wagon `devise` rail
 - Model `Media` maps to the `media` table (note the singular/plural: `has_many :media`).
 - Most models currently declare only `belongs_to`; inverse `has_many` associations and validations still need adding on `Artist`, `ConcertHall`, `Event`.
 
-**Auth**: `ApplicationController` runs `authenticate_user!` globally — every new controller requires login unless it calls `skip_before_action :authenticate_user!` (as `PagesController#home` does). It also permits extra Devise sign-up/update params (`nickname`, `address_*`) that do **not** yet exist as columns on `users`.
+**Auth**: `ApplicationController` runs `authenticate_user!` globally — every new controller requires login unless it calls `skip_before_action :authenticate_user!` (as `PagesController#home` does). It also permits extra Devise sign-up/update params (`nickname`, `address_street/zip/city/country`), which are profile columns on `users`.
 
 **Front end**: server-rendered ERB with Bootstrap 5 + `simple_form` (Bootstrap wrappers) and Font Awesome. Styles are SCSS via Sprockets/sassc-rails (`app/assets/stylesheets/application.scss` imports `config/`, `components/`, `pages/` partial folders — add new partials to the matching `_index.scss`). JS uses importmap + Hotwire (Turbo, Stimulus controllers in `app/javascript/controllers`). Shared partials (`_navbar`, `_flashes`) live in `app/views/shared`.
 
