@@ -16,6 +16,16 @@ Rails 8.1 app (Ruby 3.3.5, PostgreSQL) generated from the Le Wagon `devise` rail
 - `bin/brakeman`, `bin/bundler-audit`, `bin/importmap audit` — security checks
 - `bin/ci` — runs the full local CI pipeline defined in `config/ci.rb` (setup, rubocop, audits, brakeman, tests, `db:seed:replant` in test env). Seeds must run cleanly in the test env.
 
+## How to work with us (important)
+
+This is a learning project (Le Wagon bootcamp): **do not code in our place — help us code**.
+
+- By default, do not write or modify application code directly. Explain the approach, then **propose** the code (snippets, steps, which files to touch) so we write it and understand it ourselves.
+- Before any change, say what you plan to do and why, and wait for our go-ahead. Only edit files when we explicitly ask you to.
+- Explain the "why" behind Rails concepts and choices, keep proposals small and step by step, and point us to the relevant Rails guide when useful.
+- When reviewing our code, point out problems and suggest fixes rather than silently rewriting it.
+- Talk to us in French.
+
 ## Conventions
 
 - **Language**: code, comments, and commit messages in English; all user-facing UI text in French.
