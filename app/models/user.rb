@@ -3,4 +3,9 @@ class User < ApplicationRecord
   # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
+  has_many :media, dependent: :destroy
+  has_many :reviews, dependent: :destroy
+  has_many :likes, dependent: :destroy
+  has_many :calendars, dependent: :destroy
+  has_many :events, through: :calendars
 end
