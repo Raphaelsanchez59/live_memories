@@ -1,0 +1,55 @@
+<% events = local_assigns.fetch(:events, []) %>
+<% query = local_assigns[:query].to_s %>
+
+<div
+  data-controller="search"
+  data-search-url-value="<%= root_path %>"
+  style="background: #0d0d0d; color: #fff; border-radius: 16px; padding: 6px; max-width: 420px;"
+>
+  <%= form_with url: root_path, method: :get, local: true do |f| %>
+    <div style="display: flex; align-items: center; background: #181818; border: 3px solid #6e6e6e; border-radius: 999px; padding: 6px 14px 6px 18px; margin-bottom: 8px;">
+      <%= f.text_field :q,
+            value: query,
+            placeholder: "Artiste, salle, concert",
+            autocomplete: "off",
+            data: { search_target: "input", action: "input->search#search" },
+            style: "flex: 1; border: none; outline: none; background: transparent; color: #e0e0e0; font-size: 0.95rem; padding: 6px 8px;" %>
+
+      <button
+        type="submit"
+        aria-label="Chercher"
+        style="border: none; background: transparent; color: #b8b8b8; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 4px 6px; flex-shrink: 0;"
+      >
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      </button>
+    </div>
+  <% end %>
+
+  <div data-search-target="results" data-search-results>
+    <% if query.present? %>
+      <% if events.any? %>
+        <% events.each do |event| %>
+          <% main_artist = event.event_artists.find(&:headliner)&.artist || event.artists.first %>
+          <% title = main_artist&.name || event.concert_hall&.name || "Événement" %>
+          <% hall_name = event.concert_hall&.name %>
+          <% city = event.concert_hall&.address_city %>
+          <% date_label = event.date.strftime("%d/%m/%Y") %>
+
+          <%= link_to event_path(event), style: "display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; margin-bottom: 8px; border: 1px solid #2a2a2a; border-radius: 12px; background: #161616; color: #fff; text-decoration: none;" do %>
+            <div>
+              <div style="color: #2ecc71; font-weight: bold;"><%= title %></div>
+              <div style="font-size: 0.85rem; color: #ccc;">
+                <%= [hall_name, city && "à #{city}"].compact.join(" · ") %>
+              </div>
+            </div>
+            <div style="color: #2ecc71; font-weight: bold; font-size: 0.85rem;">
+              <%= date_label %>
+            </div>
+          <% end %>
+        <% end %>
+      <% else %>
+        <p style="color: #aaa; margin: 0 8px 8px; font-size: 0.9rem;">Aucun événement à venir trouvé.</p>
+      <% end %>
+    <% end %>
+  </div>
+</div>
