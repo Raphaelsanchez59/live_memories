@@ -1,35 +1,52 @@
-<h2>Edit <%= resource_name.to_s.humanize %></h2>
+<% content_for :title, "Modifier mon profil" %>
 
-<%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
-  <%= f.error_notification %>
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-6">
+      <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+          <h1 class="h3 fw-bold mb-4">Modifier mon profil</h1>
 
-  <div class="form-inputs">
-    <%= f.input :email, required: true, autofocus: true %>
+          <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
+            <%= f.error_notification message: "Merci de corriger les erreurs ci-dessous." %>
 
-    <% if devise_mapping.confirmable? && resource.pending_reconfirmation? %>
-      <p>Currently waiting confirmation for: <%= resource.unconfirmed_email %></p>
-    <% end %>
+            <h2 class="h6 text-uppercase text-muted mb-3">Profil</h2>
+            <%= f.input :nickname, label: "Pseudo", required: true %>
+            <%= f.input :address_street, label: "Rue", required: false %>
+            <div class="row">
+              <div class="col-5"><%= f.input :address_zip, label: "Code postal", required: false %></div>
+              <div class="col-7"><%= f.input :address_city, label: "Ville", required: false %></div>
+            </div>
+            <%= f.input :address_country, label: "Pays", required: false, as: :string %>
 
-    <%= f.input :password,
-                hint: "leave it blank if you don't want to change it",
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :password_confirmation,
-                required: false,
-                input_html: { autocomplete: "new-password" } %>
-    <%= f.input :current_password,
-                hint: "we need your current password to confirm your changes",
-                required: true,
-                input_html: { autocomplete: "current-password" } %>
+            <h2 class="h6 text-uppercase text-muted mt-4 mb-3">Compte</h2>
+            <%= f.input :email, label: "E-mail", required: true %>
+            <%= f.input :password, label: "Nouveau mot de passe", required: false,
+                  hint: "Laissez vide pour garder le mot de passe actuel.",
+                  input_html: { autocomplete: "new-password" } %>
+            <%= f.input :password_confirmation, label: "Confirmer le nouveau mot de passe", required: false,
+                  input_html: { autocomplete: "new-password" } %>
+            <%= f.input :current_password, label: "Mot de passe actuel", required: true,
+                  hint: "Nécessaire pour enregistrer vos modifications.",
+                  input_html: { autocomplete: "current-password" } %>
+
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <%= f.button :submit, "Enregistrer", class: "btn btn-primary" %>
+              <%= link_to "Annuler", user_path(current_user), class: "btn btn-link text-muted" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="card border-danger">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-bold text-danger mb-2">Supprimer mon compte</h2>
+          <p class="text-muted small mb-3">Cette action est définitive : vos souvenirs et votre calendrier seront supprimés.</p>
+          <%= button_to "Supprimer mon compte", registration_path(resource_name), method: :delete,
+                class: "btn btn-outline-danger btn-sm",
+                data: { turbo_confirm: "Supprimer définitivement votre compte ?" } %>
+        </div>
+      </div>
+    </div>
   </div>
-
-  <div class="form-actions">
-    <%= f.button :submit, "Update" %>
-  </div>
-<% end %>
-
-<h3>Cancel my account</h3>
-
-<div>Unhappy? <%= button_to "Cancel my account", registration_path(resource_name), data: { confirm: "Are you sure?", turbo_confirm: "Are you sure?" }, method: :delete %></div>
-
-<%= link_to "Back", :back %>
+</div>
