@@ -1,0 +1,18 @@
+<div class="row g-3 mb-5">
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <div class="fs-3 fw-bold"><%= events.size %></div>
+        <div class="text-muted small">concerts au calendrier</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center shadow-sm">
+      <div class="card-body">
+        <div class="fs-3 fw-bold"><%= events.count { |event| event.date.present? && event.date < Date.current } %></div>
+        <div class="text-muted small">concerts vus</div>
+      </div>
+    </div>
+  </div>
+</div>

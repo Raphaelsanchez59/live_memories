@@ -1,9 +1,9 @@
 class ArticlesController < ApplicationController
-  skip_before_action :authenticate_user!, only: [:index, :show]
-  before_action :set_article, only: [:show, :edit, :update, :destroy]
+  skip_before_action :authenticate_user!, only: %i[index show]
+  before_action :set_article, only: %i[show edit update destroy]
 
   def index
-    @articles = policy_scope(Article)
+    @articles = policy_scope(Article).includes(user: { avatar_attachment: :blob })
   end
 
   def show
