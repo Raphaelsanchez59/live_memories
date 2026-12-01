@@ -1,0 +1,23 @@
+<div class="card h-100 shadow-sm card-hover">
+  <% if article.cover.attached? %>
+    <%= image_tag article.cover, class: "card-img-top", style: "height: 180px; object-fit: cover;", alt: article.title %>
+  <% end %>
+  <div class="card-body d-flex flex-column">
+    <% if article.published_at.blank? || article.published_at > Time.current %>
+      <span class="badge text-bg-warning align-self-start mb-2">Brouillon</span>
+    <% end %>
+    <h2 class="h5 card-title">
+      <%= link_to article.title, article_path(article), class: "stretched-link text-reset text-decoration-none" %>
+    </h2>
+    <p class="card-text"><%= article.meta_description.presence || truncate(strip_tags(Kramdown::Document.new(article.content).to_html), length: 120) %></p>
+    <div class="d-flex align-items-center gap-2 mt-auto pt-2 text-muted small">
+      <%= render "users/avatar", user: article.user, size: 28 %>
+      <span>
+        <strong class="text-body"><%= article.user.nickname %></strong>
+        <% if article.published_at.present? %>
+          · <%= l(article.published_at.to_date, format: :long, locale: :fr) %>
+        <% end %>
+      </span>
+    </div>
+  </div>
+</div>

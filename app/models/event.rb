@@ -8,7 +8,7 @@ class Event < ApplicationRecord
   has_many :artists, through: :event_artists
   has_many :calendars, dependent: :destroy
   has_many :attendees, through: :calendars, source: :user
-  has_many :media, dependent: :destroy
+  has_many :medias, dependent: :destroy
   has_many :reviews, as: :reviewable, dependent: :destroy
 
   def artist_names

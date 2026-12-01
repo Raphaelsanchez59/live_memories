@@ -1,0 +1,8 @@
+<% if policy(article).edit? %>
+  <hr class="my-5">
+  <div class="d-flex gap-2">
+    <%= link_to "Modifier", edit_article_path(article), class: "btn btn-primary" %>
+    <%= link_to "Supprimer", article_path(article), class: "btn btn-outline-danger",
+          data: { turbo_method: :delete, turbo_confirm: "Supprimer cet article ?" } %>
+  </div>
+<% end %>

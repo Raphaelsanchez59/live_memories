@@ -1,11 +1,18 @@
 Rails.application.routes.draw do
 
-  devise_for :users
+    devise_for :users, controllers: { registrations: "users/registrations" }
+    resources :users, only: :show do
+      member do
+        patch :avatar
+      end
+    end
   root to: "pages#home"
   resources :concert_halls
   resources :artists
   resources :articles
-  resources :events
+    resources :events do
+    resources :medias, except: [:index]
+  end
 
   get "search", to: "search#index", as: :search
   get "search/suggestions", to: "search#suggestions", as: :search_suggestions
