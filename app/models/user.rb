@@ -8,4 +8,5 @@ class User < ApplicationRecord
   has_many :likes, dependent: :destroy
   has_many :calendars, dependent: :destroy
   has_many :events, through: :calendars
+  has_many :articles, dependent: :destroy
 end

@@ -1,2 +1,46 @@
-<h1>Articles#index</h1>
-<p>Find me in app/views/articles/index.html.erb</p>
+<% content_for :title, "Newsletter" %>
+<% content_for :head do %>
+  <meta name="description" content="Actualités des concerts, guides des festivals et souvenirs de la communauté Live Memories.">
+<% end %>
+
+<div class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="fw-bold mb-1">Newsletter</h1>
+      <p class="text-muted mb-0">Actualités des concerts, guides des festivals et souvenirs de la communauté.</p>
+    </div>
+    <% if policy(Article).create? %>
+      <%= link_to "Nouvel article", new_article_path, class: "btn btn-primary" %>
+    <% end %>
+  </div>
+
+  <% if @articles.any? %>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+      <% @articles.each do |article| %>
+        <div class="col">
+          <div class="card h-100 shadow-sm card-hover">
+            <% if article.cover.attached? %>
+              <%= image_tag article.cover, class: "card-img-top", style: "height: 180px; object-fit: cover;", alt: article.title %>
+            <% end %>
+            <div class="card-body d-flex flex-column">
+              <% if article.published_at.blank? || article.published_at > Time.current %>
+                <span class="badge text-bg-warning align-self-start mb-2">Brouillon</span>
+              <% end %>
+              <h2 class="h5 card-title">
+                <%= link_to article.title, article_path(article), class: "stretched-link text-reset text-decoration-none" %>
+              </h2>
+              <% if article.published_at.present? %>
+                <p class="text-muted small mb-2"><%= l(article.published_at.to_date, format: :long, locale: :fr) %></p>
+              <% end %>
+              <p class="card-text"><%= article.meta_description.presence || truncate(strip_tags(Kramdown::Document.new(article.content).to_html), length: 120) %></p>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="text-center text-muted py-5">
+      <p class="mb-0">Aucun article pour le moment. Revenez bientôt !</p>
+    </div>
+  <% end %>
+</div>

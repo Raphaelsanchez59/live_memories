@@ -1,2 +1,49 @@
-<h1>Articles#show</h1>
-<p>Find me in app/views/articles/show.html.erb</p>
+<% content_for :title, @article.title %>
+<% content_for :head do %>
+  <meta name="description" content="<%= @article.meta_description %>">
+<% end %>
+
+<article class="container py-5" style="max-width: 760px;">
+  <nav aria-label="Fil d'Ariane">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><%= link_to "Newsletter", articles_path %></li>
+      <li class="breadcrumb-item active" aria-current="page"><%= @article.title %></li>
+    </ol>
+  </nav>
+
+  <% if @article.published_at.blank? || @article.published_at > Time.current %>
+    <span class="badge text-bg-warning mb-3">Brouillon</span>
+  <% end %>
+
+  <h1 class="display-5 fw-bold mb-3"><%= @article.title %></h1>
+
+  <p class="text-muted mb-4">
+    <% if @article.published_at.present? %>
+      <%= l(@article.published_at.to_date, format: :long, locale: :fr) %> ·
+    <% end %>
+    par <%= @article.user.nickname %> ·
+    <%= (@article.content.split.size / 200.0).ceil %> min de lecture
+  </p>
+
+  <% if @article.cover.attached? %>
+    <%= image_tag @article.cover, class: "img-fluid rounded-4 mb-4 w-100", alt: @article.title %>
+  <% end %>
+
+  <div class="fs-5 lh-lg">
+    <%= sanitize(Kramdown::Document.new(@article.content).to_html) %>
+  </div>
+
+  <hr class="my-5">
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <%= link_to "← Retour à la newsletter", articles_path, class: "btn btn-outline-secondary" %>
+
+    <% if policy(@article).edit? %>
+      <div class="d-flex gap-2">
+        <%= link_to "Modifier", edit_article_path(@article), class: "btn btn-primary" %>
+        <%= link_to "Supprimer", article_path(@article), class: "btn btn-outline-danger",
+              data: { turbo_method: :delete, turbo_confirm: "Supprimer cet article ?" } %>
+      </div>
+    <% end %>
+  </div>
+</article>
