@@ -1,12 +1,48 @@
 .navbar-lewagon {
-  justify-content: space-between;
-  background: white;
+  background-color: #0b0d0c;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.6rem 1rem;
+
+  .navbar-green-icon {
+    color: #2ecc71;
+    transition: transform 0.15s ease, color 0.15s ease;
+  }
+
+  .nav-link,
+  .navbar-brand {
+    color: #ffffff;
+
+    &:hover .navbar-green-icon {
+      color: #58e694;
+      transform: scale(1.08);
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .navbar-collapse.show {
+      .navbar-nav {
+        align-items: flex-end;
+      }
+
+      .nav-link {
+        display: inline-flex;
+        justify-content: flex-end;
+        padding-right: 0.25rem;
+      }
+    }
+  }
 }
 
-.navbar-lewagon .navbar-collapse {
-  flex-grow: 0;
+.dropdown-menu {
+  background-color: #141716;
+  border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.navbar-lewagon .navbar-brand img {
-  width: 40px;
+.dropdown-item {
+  color: #ffffff;
+
+  &:hover {
+    background-color: rgba(46, 204, 113, 0.15);
+    color: #2ecc71;
+  }
 }
