@@ -1,2 +1,6 @@
-<h1>Articles#edit</h1>
-<p>Find me in app/views/articles/edit.html.erb</p>
+<% content_for :title, "Edit article" %>
+
+<div class="container py-5" style="max-width: 760px;">
+  <h1 class="fw-bold mb-4">Edit article</h1>
+  <%= render "form", article: @article %>
+</div>

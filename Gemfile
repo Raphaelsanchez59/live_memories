@@ -77,3 +77,6 @@ group :test do
   gem "capybara"
   gem "selenium-webdriver"
 end
+
+# Markdown pour les articles de la newsletter
+gem "kramdown"

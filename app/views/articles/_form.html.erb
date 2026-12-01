@@ -1,0 +1,17 @@
+<%= simple_form_for article do |f| %>
+  <%= f.input :title, label: "Titre" %>
+  <%= f.input :content, label: "Contenu", as: :text, input_html: { rows: 16 },
+        hint: "Utilisez ## devant un sous-titre." %>
+  <%= f.input :cover, as: :file, label: "Image de couverture" %>
+  <%= f.input :meta_description, label: "Description pour Google",
+        hint: "La phrase affichée sous le titre dans les résultats de recherche (environ 150 caractères)." %>
+  <%= f.input :slug, label: "Adresse de la page (slug)",
+        hint: "Laissez vide pour la créer à partir du titre." %>
+  <%= f.input :published_at, label: "Programmer la publication (facultatif)", as: :datetime, html5: true,
+        hint: "Pour publier tout de suite, cliquez simplement sur « Publier maintenant ». Remplissez ce champ seulement pour programmer une date, puis cliquez sur « Enregistrer »." %>
+
+  <div class="d-flex flex-wrap gap-2">
+    <%= f.button :submit, "Publier maintenant", name: "publish", class: "btn btn-primary" %>
+    <%= f.button :submit, "Enregistrer (brouillon ou programmé)", class: "btn btn-outline-secondary" %>
+  </div>
+<% end %>
