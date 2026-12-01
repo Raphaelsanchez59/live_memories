@@ -1,0 +1,21 @@
+.calendar-table {
+  table-layout: fixed;
+
+  td {
+    height: 110px;
+    vertical-align: top;
+    padding: 6px;
+  }
+}
+
+.calendar-other-month {
+  opacity: 0.4;
+}
+
+.calendar-today {
+  background-color: rgba(13, 110, 253, 0.08);
+
+  .fw-semibold {
+    color: #0d6efd;
+  }
+}
