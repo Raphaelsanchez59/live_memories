@@ -1,0 +1,17 @@
+<div class="container py-3">
+  <%= render "shared/searchbar" %>
+
+  <% if @query.present? %>
+    <h1 class="h5 mt-4 mb-3">
+      <%= pluralize(@results.size, "résultat", plural: "résultats") %> pour « <%= @query %> »
+    </h1>
+
+    <% if @results.any? %>
+      <div class="list-group">
+        <%= render partial: "search/result", collection: @results %>
+      </div>
+    <% else %>
+      <p class="text-muted">Essaie avec un nom d'artiste, de salle ou une ville.</p>
+    <% end %>
+  <% end %>
+</div>

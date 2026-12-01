@@ -10,9 +10,13 @@ Rails.application.routes.draw do
   resources :concert_halls
   resources :artists
   resources :articles
-  resources :events do
+    resources :events do
     resources :medias, except: [:index]
   end
+
+  get "search", to: "search#index", as: :search
+  get "search/suggestions", to: "search#suggestions", as: :search_suggestions
+
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.

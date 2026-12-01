@@ -3,6 +3,7 @@ class ConcertHallsController < ApplicationController
   end
 
   def show
+    @concert_hall = ConcertHall.find(params[:id])
     authorize @concert_hall
   end
 
