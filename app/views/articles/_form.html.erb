@@ -13,5 +13,6 @@
   <div class="d-flex flex-wrap gap-2">
     <%= f.button :submit, "Publier maintenant", name: "publish", class: "btn btn-primary" %>
     <%= f.button :submit, "Enregistrer (brouillon ou programmé)", class: "btn btn-outline-secondary" %>
+    <%= link_to "Annuler", article.persisted? ? article_path(article) : articles_path, class: "btn btn-link text-muted" %>
   </div>
 <% end %>
