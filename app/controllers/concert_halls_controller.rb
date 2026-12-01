@@ -3,6 +3,7 @@ class ConcertHallsController < ApplicationController
   end
 
   def show
+    authorize @concert_hall
   end
 
   def new

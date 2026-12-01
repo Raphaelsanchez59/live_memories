@@ -1,5 +1,6 @@
 class ReviewsController < ApplicationController
   def show
+    authorize @review
   end
 
   def new

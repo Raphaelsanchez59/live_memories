@@ -3,6 +3,7 @@ class ArticlesController < ApplicationController
   end
 
   def show
+    authorize @article
   end
 
   def new

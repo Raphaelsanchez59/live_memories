@@ -3,6 +3,7 @@ class MediasController < ApplicationController
   end
 
   def show
+    authorize @media
   end
 
   def new
