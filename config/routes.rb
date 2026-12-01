@@ -1,7 +1,11 @@
 Rails.application.routes.draw do
 
-  devise_for :users
-  resources :users, only: :show
+    devise_for :users, controllers: { registrations: "users/registrations" }
+    resources :users, only: :show do
+      member do
+        patch :avatar
+      end
+    end
   root to: "pages#home"
   resources :concert_halls
   resources :artists

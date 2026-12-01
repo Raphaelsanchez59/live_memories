@@ -1,0 +1,41 @@
+<% content_for :head do %>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
+<% end %>
+
+<div class="modal fade" id="avatarModal" tabindex="-1" aria-labelledby="avatarModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content"
+         data-controller="avatar-cropper"
+         data-avatar-cropper-url-value="<%= avatar_user_path(user) %>">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="avatarModalLabel">Photo de profil</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+
+      <div class="modal-body">
+        <input type="file" accept="image/*" class="form-control mb-3"
+               data-avatar-cropper-target="input"
+               data-action="change->avatar-cropper#load">
+
+        <div data-avatar-cropper-target="editor" hidden>
+          <div style="max-height: 360px;">
+            <img data-avatar-cropper-target="image" alt="Aperçu" style="display: block; max-width: 100%;">
+          </div>
+          <div class="d-flex justify-content-center gap-2 mt-3">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-action="avatar-cropper#zoomOut" aria-label="Dézoomer">−</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-action="avatar-cropper#zoomIn" aria-label="Zoomer">+</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-action="avatar-cropper#reset">Recentrer</button>
+          </div>
+          <p class="text-muted small text-center mt-2 mb-0">Glissez la photo pour la déplacer, utilisez la molette pour zoomer.</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-link text-muted" data-bs-dismiss="modal">Annuler</button>
+        <button type="button" class="btn btn-primary" disabled
+                data-avatar-cropper-target="saveButton"
+                data-action="avatar-cropper#save">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
