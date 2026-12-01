@@ -1,2 +1,28 @@
-<h1>Events#show</h1>
-<p>Find me in app/views/events/show.html.erb</p>
+<div class="container py-3">
+  <h1 class="h4 mb-1">
+    <%= @event.artists.map(&:name).join(", ").presence || "Concert" %>
+  </h1>
+  <p class="text-muted mb-4">
+    <i class="fa-solid fa-calendar-days"></i> <%= @event.date&.strftime("%d/%m/%Y") || "Date à venir" %>
+  </p>
+
+  <h2 class="h6 text-uppercase text-muted">Salle</h2>
+  <p class="mb-4">
+    <%= link_to @event.concert_hall.name, concert_hall_path(@event.concert_hall) %>
+    <% if @event.concert_hall.address_city.present? %>
+      <br><small class="text-muted"><%= @event.concert_hall.address_city %></small>
+    <% end %>
+  </p>
+
+  <h2 class="h6 text-uppercase text-muted">Artistes</h2>
+  <div class="list-group">
+    <% @event.event_artists.includes(:artist).order(headliner: :desc).each do |event_artist| %>
+      <%= link_to artist_path(event_artist.artist), class: "list-group-item list-group-item-action d-flex justify-content-between align-items-center" do %>
+        <%= event_artist.artist.name %>
+        <% if event_artist.headliner %>
+          <span class="badge text-bg-success">Tête d'affiche</span>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,20 @@
+<%= form_with url: search_path, method: :get,
+              class: "d-flex position-relative", role: "search",
+              data: {
+                controller: "search",
+                search_url_value: search_suggestions_path,
+                action: "click@window->search#closeOnClickOutside keydown.esc->search#close"
+              } do |f| %>
+  <%= f.search_field :query, value: params[:query],
+                     class: "form-control me-2",
+                     placeholder: "Artiste, salle, ville...",
+                     autocomplete: "off",
+                     aria: { label: "Rechercher" },
+                     data: { search_target: "input", action: "input->search#suggest" } %>
+  <%= f.button type: "submit", class: "btn btn-outline-success", name: nil, aria: { label: "Rechercher" } do %>
+    <i class="fa-solid fa-magnifying-glass"></i>
+  <% end %>
+  <div class="position-absolute top-100 start-0 w-100 mt-1 shadow rounded z-3 d-none"
+       data-search-target="results">
+  </div>
+<% end %>
