@@ -7,22 +7,55 @@
 // General style
 $font-family-sans-serif: $body-font;
 $headings-font-family:   $headers-font;
-$body-bg:                $light-gray;
 $font-size-base:         1rem;
 
-// Colors
-$body-color: $gray;
-$primary:    $blue;
-$success:    $green;
-$info:       $yellow;
-$danger:     $red;
-$warning:    $orange;
+// Colors — Bootstrap theme colors mapped to the Figma tokens (config/_colors.scss)
+$primary:    $lm-green;
+$secondary:  $lm-placeholder; // light gray: stays readable on the black background
+$success:    $lm-green-dark;
+$info:       $lm-yellow;
+$warning:    $lm-orange;
+$danger:     $lm-red;
+$light:      $lm-text-light;
+$dark:       $lm-background;
 
-// Buttons & inputs' radius
-$border-radius-sm:            .0625rem;
-$border-radius:               .125rem;
-$border-radius-lg:            .25rem;
-$border-radius-xl:            .5rem;
-$border-radius-xxl:           1rem;
+// Every key of this map generates Bootstrap classes: btn-*, bg-*, text-*, border-*...
+// e.g. "lavender" gives .btn-lavender, .bg-lavender, .text-lavender
+$theme-colors: (
+  "primary":   $primary,
+  "secondary": $secondary,
+  "success":   $success,
+  "info":      $info,
+  "warning":   $warning,
+  "danger":    $danger,
+  "light":     $light,
+  "dark":      $dark,
+  "lavender":  $lm-lavender,
+  "surface":   $lm-surface
+);
+
+// Dark mode — the app is dark (Figma), enabled with data-bs-theme="dark" on <html>
+// (app/views/layouts/application.html.erb). Bootstrap then uses the *-dark variables below
+// for the body, cards, forms, tables, list groups, modals, dropdowns...
+$body-bg-dark:                  $lm-background;
+$body-color-dark:               $lm-text-light;
+$body-secondary-color-dark:     $lm-placeholder; // .text-muted / .text-body-secondary
+$body-secondary-bg-dark:        $lm-surface;
+$body-tertiary-bg-dark:         mix($lm-surface, $lm-background, 50%);
+$border-color-dark:             mix($lm-border, $lm-background, 30%);
+$border-color-translucent-dark: rgba($lm-border, .25);
+$headings-color-dark:           $lm-green; // Figma titles are green
+$link-color-dark:               $lm-green;
+
+// Radius — Figma radius tokens (8px, 16px, pill)
+$border-radius-sm:            .25rem;
+$border-radius:               .5rem;  // 8px
+$border-radius-lg:            .5rem;  // 8px
+$border-radius-xl:            1rem;   // 16px
+$border-radius-xxl:           2rem;   // 32px
+$border-radius-pill:          50rem;
+
+// Layout
+$lm-navbar-height: 76px; // Figma "Header" frame height
 
 // Override other variables below!
