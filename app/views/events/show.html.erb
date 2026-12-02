@@ -8,6 +8,9 @@
   </h1>
   <p class="text-muted mb-4">
     <i class="fa-solid fa-calendar-days"></i> <%= @event.date&.strftime("%d/%m/%Y") || "Date à venir" %>
+    <% if @event.start_time %>
+      <br><i class="fa-solid fa-clock"></i> <%= @event.start_time.strftime("%H:%M") %>
+    <% end %>
   </p>
 
   <h2 class="h6 text-uppercase text-muted">Salle</h2>
