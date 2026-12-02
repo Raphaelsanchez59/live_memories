@@ -5,7 +5,7 @@
 
 <%= render "articles/back_bar" %>
 
-<article class="container py-5" style="max-width: 760px;">
+<article class="page-narrow">
   <% if @article.published_at.blank? || @article.published_at > Time.current %>
     <span class="badge text-bg-warning mb-3">Brouillon</span>
   <% end %>

@@ -4,7 +4,6 @@
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  margin-bottom: 10px;
   border-radius: 14px;
   background: #141414;
   border: 1px solid #d8d8d8;
@@ -42,5 +41,17 @@
     font-size: 0.82rem;
     white-space: nowrap;
     flex-shrink: 0;
+  }
+
+  // Spotlight variant (render "shared/event_card", event: event, spotlight: true):
+  // same card, green-tinted background and green border
+  &--spotlight {
+    border-color: $lm-green;
+    background: mix($lm-green, $lm-background, 18%);
+
+    &:hover {
+      border-color: $lm-green;
+      background: mix($lm-green, $lm-background, 26%);
+    }
   }
 }

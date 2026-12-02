@@ -3,28 +3,26 @@
   <meta name="description" content="Actualités des concerts, guides des festivals et souvenirs de la communauté Live Memories.">
 <% end %>
 
-<div class="container py-5">
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div>
-      <h1 class="fw-bold mb-1">Newsletter</h1>
-      <p class="text-muted mb-0">Actualités des concerts, guides des festivals et souvenirs de la communauté.</p>
-    </div>
-    <% if policy(Article).create? %>
-      <%= link_to "Nouvel article", new_article_path, class: "btn btn-primary" %>
-    <% end %>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="fw-bold mb-1">Newsletter</h1>
+    <p class="text-muted mb-0">Actualités des concerts, guides des festivals et souvenirs de la communauté.</p>
   </div>
-
-  <% if @articles.any? %>
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-      <% @articles.each do |article| %>
-        <div class="col">
-          <%= render "articles/card", article: article %>
-        </div>
-      <% end %>
-    </div>
-  <% else %>
-    <div class="text-center text-muted py-5">
-      <p class="mb-0">Aucun article pour le moment. Revenez bientôt !</p>
-    </div>
+  <% if policy(Article).create? %>
+    <%= link_to "Nouvel article", new_article_path, class: "btn btn-primary" %>
   <% end %>
 </div>
+
+<% if @articles.any? %>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    <% @articles.each do |article| %>
+      <div class="col">
+        <%= render "articles/card", article: article %>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <div class="text-center text-muted py-5">
+    <p class="mb-0">Aucun article pour le moment. Revenez bientôt !</p>
+  </div>
+<% end %>

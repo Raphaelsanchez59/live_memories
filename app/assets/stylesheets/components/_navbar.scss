@@ -5,7 +5,7 @@
   left: 0;
   z-index: $zindex-fixed;
   min-height: $lm-navbar-height;
-  padding: 16px 12px 16px 20px;
+  padding: 16px 0; // side margins come from .page-container (same as the page content)
   border-top: 1px solid var(--bs-border-color-translucent);
   background-color: $lm-background;
 
@@ -39,6 +39,7 @@ body.has-navbar {
   justify-content: center;
   width: 44px;
   height: 44px;
+  margin-right: -12px; // aligns the icon (not the 44px touch area) with the page margin
   margin-left: auto;
   padding: 0;
   border: 0;

@@ -1,15 +1,16 @@
 // Specific CSS for your home-page
 
 // Welcome page for visitors (pages/_welcome) — mobile first, centered column
+// It sits inside <main class="page">, which already gives the side margins and vertical padding:
+// the min-height removes that padding so the page fills exactly one screen (no scroll).
 .welcome {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 100vh;
-  min-height: 100dvh; // mobile browsers: ignores the address bar height
+  min-height: calc(100vh - 2 * var(--lm-page-padding-y));
+  min-height: calc(100dvh - 2 * var(--lm-page-padding-y)); // mobile browsers: ignores the address bar height
   max-width: 480px;
   margin: 0 auto;
-  padding: 2rem 20px;
 }
 
 .welcome__logo {
