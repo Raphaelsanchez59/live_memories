@@ -1,0 +1,29 @@
+<%# Card "Maintenant" : concert du jour + raccourci vers l'appareil photo (mobile uniquement) %>
+<%# Utilisation : render "shared/now_card" %>
+<%# Pour l'instant, la photo/vidéo n'est pas envoyée (couche visuelle seulement) %>
+
+<% event = local_assigns.fetch(:event) { current_user&.events&.find_by(date: Date.current) } %>
+
+<% if event %>
+  <div class="d-md-none my-3">
+    <h2 class="h5 text-success mb-2">Maintenant</h2>
+
+    <div class="card">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <%# Partie gauche : ouvre la page du concert %>
+        <%= link_to event_path(event), class: "text-decoration-none flex-grow-1" do %>
+          <div class="fw-semibold text-success"><%= event.concert_hall.name %></div>
+          <div class="small text-muted"><%= event.concert_hall.address_city %></div>
+        <% end %>
+
+        <%# Bouton rouge : ouvre l'appareil photo (photo ou vidéo) %>
+        <label class="btn btn-danger rounded-circle d-flex align-items-center justify-content-center ms-3"
+               style="width: 56px; height: 56px;"
+               aria-label="Enregistrer un média">
+          <i class="fa-solid fa-camera"></i>
+          <input type="file" accept="image/*,video/*" capture="environment" class="d-none">
+        </label>
+      </div>
+    </div>
+  </div>
+<% end %>
