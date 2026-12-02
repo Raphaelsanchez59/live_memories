@@ -1,37 +1,33 @@
 class MediasController < ApplicationController
-  def index
-    @medias = policy_scope(Media)
-  end
+  before_action :set_event, only: [:new, :create]
+  before_action :set_media, only: [:show, :edit, :update, :destroy]
+
 
   def show
-    @media = Media.find(params[:id])
     authorize @media
   end
 
   def new
-    @media = Media.new
+    @media = @event.medias.build
     authorize @media
   end
 
   def create
-    @media = Media.new(media_params)
+    @media = @event.medias.build(media_params)
     @media.user = current_user
     authorize @media
-
     if @media.save
-      redirect_to @media
+      redirect_to event_path(@event)
     else
       render :new, status: :unprocessable_entity
     end
   end
 
   def edit
-    @media = Media.find(params[:id])
     authorize @media
   end
 
   def update
-    @media = Media.find(params[:id])
     authorize @media
 
     if @media.update(media_params)
@@ -42,7 +38,6 @@ class MediasController < ApplicationController
   end
 
   def destroy
-    @media = Media.find(params[:id])
     authorize @media
 
     @media.destroy
@@ -51,8 +46,20 @@ class MediasController < ApplicationController
 
   private
 
+  def set_event
+    @event = Event.find(params[:event_id])
+  end
+
+  def set_media
+    @media = Media.find(params[:id])
+  end
+
+  def set_media_data
+
+  end
+
   def media_params
-    params.require(:media).permit(:title, :name, :content, :media_type, :duration, :event_id)
+    params.require(:media).permit(:title, :name, :content, :media_type, :duration, :event_id, :file)
   end
 
 end

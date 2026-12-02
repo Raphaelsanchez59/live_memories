@@ -5,12 +5,13 @@ Rails.application.routes.draw do
       member do
         patch :avatar
       end
+      resources :media, only: :destroy, module: :users
     end
   root to: "pages#home"
   resources :concert_halls
   resources :artists
   resources :articles
-    resources :events do
+  resources :events do
     resources :medias, except: [:index]
   end
 

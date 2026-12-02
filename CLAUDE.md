@@ -32,6 +32,8 @@ This is a learning project (Le Wagon bootcamp): **do not code in our place — h
 - **Git**: never commit directly to `master`. One branch per feature, merged via Pull Request reviewed by the team. Use Conventional Commits for both branch names and messages: `feat/events-index`, `fix/...`, `chore/...`; `feat: add events index`.
 - **Rails style (Le Wagon classic)**: RESTful controllers limited to the 7 standard actions, `resources` routes (nested where it makes sense, e.g. reviews/media under events), forms with `simple_form`, layout with Bootstrap classes. Add a Stimulus controller only when real interactivity is needed.
 - **Design**: mobile first — the app is meant to be used on a phone at/after a concert. Build for small screens first, then add Bootstrap breakpoints for larger ones.
+- **Colors & theme**: the app is dark (`data-bs-theme="dark"` on `<html>`). Never hardcode colors: use the Figma tokens of `config/_colors.scss` (`$lm-green`, `$lm-surface`, `$lm-lavender`...) in SCSS, or Bootstrap theme classes in views (`btn-primary`, `text-success`, `bg-surface`, `btn-lavender`...). Theme colors and dark-mode variables are mapped in `config/_bootstrap_variables.scss`.
+- **Page layout** (see "Page layout" in Architecture): views never add their own `.container` / `py-*` wrapper, and components (cards, partials) have no outer margin — spacing is handled by the parent (`.page-stack`, `.card-grid`).
 - **Media**: `Media` will hold photos and videos stored on Cloudinary via Active Storage (`has_one_attached`), with `media_type` distinguishing photo/video.
 - **Seeds**: hand-written realistic concert halls, artists, and events; users, reviews, likes, and calendars generated with Faker. Seeds must run cleanly in the test env via `db:seed:replant` (run by `bin/ci`), so they must not depend on Cloudinary uploads or network access there.
 - **Events** will be created by users (exact rules — ownership, who can edit — not decided yet; ask before assuming).
@@ -48,7 +50,20 @@ This is a learning project (Le Wagon bootcamp): **do not code in our place — h
 
 **Auth**: `ApplicationController` runs `authenticate_user!` globally — every new controller requires login unless it calls `skip_before_action :authenticate_user!` (as `PagesController#home` does). It also permits extra Devise sign-up/update params (`nickname`, `address_street/zip/city/country`), which are profile columns on `users`.
 
-**Front end**: server-rendered ERB with Bootstrap 5 + `simple_form` (Bootstrap wrappers) and Font Awesome. Styles are SCSS via Sprockets/sassc-rails (`app/assets/stylesheets/application.scss` imports `config/`, `components/`, `pages/` partial folders — add new partials to the matching `_index.scss`). JS uses importmap + Hotwire (Turbo, Stimulus controllers in `app/javascript/controllers`). Shared partials (`_navbar`, `_flashes`) live in `app/views/shared`.
+**Front end**: server-rendered ERB with Bootstrap 5 + `simple_form` (Bootstrap wrappers) and Font Awesome. Styles are SCSS via Sprockets/sassc-rails (`app/assets/stylesheets/application.scss` imports `config/`, `components/`, `pages/` partial folders — add new partials to the matching `_index.scss`). JS uses importmap + Hotwire (Turbo, Stimulus controllers in `app/javascript/controllers`). Shared partials (`_navbar`, `_flashes`, `_searchbar`, event cards) live in `app/views/shared`.
+
+**Page layout** (`app/assets/stylesheets/components/_page.scss`, values in the "Layout" section of `config/_bootstrap_variables.scss`): the layout wraps every view in `<main class="page">` — same max width (1140px), side margins (20px mobile / 32px from md) and top/bottom padding on every page, so content does not move between pages. The navbar inner wrapper uses `.page-container`, so the logo lines up with the content. Building blocks:
+- `.page-stack` — vertical list of `<section>`s with a constant gap; to add a block to a page (e.g. the home), add a new `<section>` child, without margins on the partial.
+- `.section-title` — title of a section (`<h2>`); `.page-header` — page `<h1>` with an optional action button on the right.
+- `.card-grid` — responsive card grid (1 column mobile, 2 from md, 3 from xl).
+- `.page-narrow` — 720px column, left-aligned, for long text and forms (articles).
+- `content_for :page_class, "..."` adds classes to `<main>` for a page that really needs it.
+- CSS variables `--lm-gutter`, `--lm-page-padding-y`, `--lm-stack-gap` are available to components (e.g. the visitor welcome page uses them to fill exactly one screen).
+- Back links go at the top of the page as a small button (`btn btn-sm btn-outline-secondary mb-3`, "Retour"), not as a sticky bar.
+
+**Navbar & visitors**: the navbar is rendered only for signed-in users (fixed at the bottom on mobile/tablet with an offcanvas menu, sticky at the top with inline links from lg); `body.has-navbar` reserves its space. Visitors get the welcome page (`pages/_welcome`) on home and can use search (`SearchController#index`/`suggestions` skip authentication); show pages require login.
+
+**I18n**: default locale is `:fr` with fallback to `:en` (`config/application.rb`). Devise messages are in `config/locales/devise.fr.yml`; Rails validation messages are still English (no `rails-i18n` gem yet).
 
 **Storage**: Active Storage uses **Cloudinary in development and production** (credentials via `.env` / `CLOUDINARY_URL`, loaded by dotenv-rails); test uses local disk.
 
