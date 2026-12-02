@@ -1,2 +1,8 @@
 <h1>Medias#new</h1>
 <p>Find me in app/views/medias/new.html.erb</p>
+<%= simple_form_for @media, url: event_medias_path(@event), method: :post do |f| %>
+  <%= f.input :name %>
+  <%= f.input :content %>
+  <%= f.input :file, as: :file, label: "Image ou vidéo", input_html: { accept: "image/*,video/*" } %>
+  <%= f.button :submit, "Ajouter le média", class: "btn btn-primary" %>
+<% end %>

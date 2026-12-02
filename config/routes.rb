@@ -11,7 +11,7 @@ Rails.application.routes.draw do
   resources :concert_halls
   resources :artists
   resources :articles
-    resources :events do
+  resources :events do
     resources :medias, except: [:index]
   end
 

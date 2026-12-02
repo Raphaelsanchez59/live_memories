@@ -1,4 +1,13 @@
-<h1>Medias#show</h1>
-<p>Find me in app/views/medias/show.html.erb</p>
+<div class="container mt-5">
+<% if @media.file.attached? %>
+  <% if @media.file.video? %>
+    <%= cl_video_tag(@media.file.key, controls: true, width: 600) %>
+  <% elsif @media.file.image? %>
+    <%= cl_image_tag(@media.file.key, width: 600, crop: :fill) %>
+  <% end %>
+<% end %>
 
-<%= @media.name %>
+<h2><%= @media.name %></h2>
+<p><%= @media.content %></p>
+<%= @media.file.inspect %>
+</div>
