@@ -1,1 +1,59 @@
 // Specific CSS for your home-page
+
+// Welcome page for visitors (pages/_welcome) — mobile first, centered column
+.welcome {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh; // mobile browsers: ignores the address bar height
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 2rem 20px;
+}
+
+.welcome__logo {
+  margin-bottom: 1.5rem;
+}
+
+.welcome__title {
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.welcome__lead {
+  color: $lm-text-light;
+  font-size: 1.125rem;
+}
+
+.welcome__text {
+  color: $lm-placeholder;
+}
+
+.welcome__search {
+  display: flex;
+  margin: 1.5rem 0;
+}
+
+.welcome__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  .btn {
+    min-height: 44px; // touch target
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+@include media-breakpoint-up(md) {
+  .welcome__title {
+    font-size: 2.5rem;
+  }
+
+  .welcome__actions {
+    flex-direction: row;
+  }
+}

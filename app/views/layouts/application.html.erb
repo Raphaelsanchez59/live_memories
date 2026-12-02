@@ -23,7 +23,9 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body><%= render "shared/navbar" %>
+  <%# The navbar is only for signed-in users: visitors get the welcome page instead (pages/_welcome) %>
+  <body class="<%= "has-navbar" if user_signed_in? %>">
+    <%= render "shared/navbar" if user_signed_in? %>
 <%= render "shared/flashes" %>
 
     <%= yield %>

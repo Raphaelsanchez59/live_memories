@@ -1,4 +1,7 @@
 class SearchController < ApplicationController
+  # Visitors can search and see the results list; opening a result (show page) still requires login
+  skip_before_action :authenticate_user!, only: %i[index suggestions]
+
   def index
     skip_policy_scope
     @query = params[:query]

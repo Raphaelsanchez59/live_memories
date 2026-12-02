@@ -1,4 +1,14 @@
 <div class="container py-3">
+  <%# Visitors have no navbar: give them the logo (back to home) and the search bar here %>
+  <% unless user_signed_in? %>
+    <div class="d-flex align-items-center gap-2 mb-4">
+      <%= link_to root_path, aria: { label: "Live Memories — accueil" } do %>
+        <%= image_tag "logo-b.svg", alt: "Live Memories", width: 40, height: 40 %>
+      <% end %>
+      <%= render "shared/searchbar" %>
+    </div>
+  <% end %>
+
   <% if @query.present? %>
     <h1 class="h5 mb-3">
       <%= pluralize(@results.size, "résultat", plural: "résultats") %> pour « <%= @query %> »
@@ -10,6 +20,12 @@
       </div>
     <% else %>
       <p class="text-muted">Essaie avec un nom d'artiste, de salle ou une ville.</p>
+    <% end %>
+
+    <% unless user_signed_in? %>
+      <p class="text-muted small mt-3">
+        <%= link_to "Connectez-vous", new_user_session_path %> pour voir le détail des concerts.
+      </p>
     <% end %>
   <% end %>
 </div>

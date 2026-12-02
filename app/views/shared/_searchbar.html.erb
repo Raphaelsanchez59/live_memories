@@ -1,5 +1,5 @@
 <%= form_with url: search_path, method: :get,
-              class: "searchbar", role: "search",
+              class: "searchbar", html: { role: "search" },
               data: {
                 controller: "search",
                 search_url_value: search_suggestions_path,
