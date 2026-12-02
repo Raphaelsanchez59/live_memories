@@ -60,7 +60,7 @@
               <% if video %>
                 <%= video_tag url_for(medium.file), class: "w-100 h-100", style: "object-fit: cover;", muted: true, preload: "metadata" %>
               <% else %>
-                <%= image_tag medium.file, class: "w-100 h-100", style: "object-fit: cover;", alt: medium.title.presence || "Souvenir" %>
+                <%= image_tag medium.file, class: "w-100 h-100", style: "object-fit: cover;", alt: medium.name.presence || "Souvenir" %>
               <% end %>
             </button>
           </div>
