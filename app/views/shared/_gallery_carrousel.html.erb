@@ -20,7 +20,7 @@
     <div class="carousel-inner">
       <% photos.each_with_index do |photo, index| %>
         <div class="carousel-item <%= 'active' if index.zero? %>">
-          <%= image_tag photo.file, class: "d-block w-100 event-gallery-carousel__img", alt: event.title %>
+          <%= image_tag photo.file, class: "d-block w-100 event-gallery-carousel__img", alt: "Photo #{index +1}" %>
         </div>
       <% end %>
     </div>
