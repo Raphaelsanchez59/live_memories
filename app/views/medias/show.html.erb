@@ -1,5 +1,4 @@
-<div class="container p-5 border border-light rounded">
-<div class="row">
+<div class="row p-5 border border-light rounded">
   <% if @media.file.attached? %>
     <% if @media.file.video? %>
       <%= cl_video_tag(@media.file.key, controls: true) %>
@@ -13,5 +12,4 @@
   </div>
   <p class="text-end"></p>
   <p><%= @media.content %></p>
-  </div>
 </div>
