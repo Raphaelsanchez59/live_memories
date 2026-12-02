@@ -9,4 +9,9 @@ module CalendarHelper
       "text-bg-success"   # à venir : vert
     end
   end
+
+  # Texte du badge : "20:30 · La Fabrique Sonore" (ou juste la salle si pas d'heure)
+  def calendar_event_label(event)
+    [event.start_time&.strftime("%H:%M"), event.concert_hall.name].compact.join(" · ")
+  end
 end

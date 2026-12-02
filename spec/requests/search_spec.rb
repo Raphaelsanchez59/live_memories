@@ -30,4 +30,26 @@ RSpec.describe "Search", type: :request do
     get search_suggestions_path(query: "no")
     expect(response.body).to include("Aucun résultat")
   end
+
+  context "when the visitor is not signed in" do
+    before { sign_out :user }
+
+    it "GET /search lists the matching events" do
+      get search_path(query: "nova")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(event_path(event))
+    end
+
+    it "GET /search/suggestions works too" do
+      get search_suggestions_path(query: "nova")
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Nova Kid")
+    end
+
+    it "GET /events/:id asks to sign in" do
+      get event_path(event)
+      expect(response).to redirect_to(new_user_session_path)
+      expect(flash[:alert]).to eq("Vous devez vous connecter ou créer un compte pour continuer.")
+    end
+  end
 end
