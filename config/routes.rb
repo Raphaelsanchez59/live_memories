@@ -5,6 +5,7 @@ Rails.application.routes.draw do
       member do
         patch :avatar
       end
+      resources :media, only: :destroy, module: :users
     end
   root to: "pages#home"
   resources :concert_halls
