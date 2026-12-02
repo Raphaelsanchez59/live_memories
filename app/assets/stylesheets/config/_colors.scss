@@ -1,10 +1,23 @@
-// Define variables for your color scheme
+// Live Memories design tokens — taken from the Figma file "Live Memories" (variables panel).
+// Use these variables in every SCSS partial instead of hard-coded hex values,
+// so a color changed in Figma only has to be changed here.
 
-// For example:
-$red: #FD1015;
-$blue: #0D6EFD;
-$yellow: #FFC65A;
-$orange: #E67E22;
-$green: #1EDD88;
-$gray: #0E0000;
-$light-gray: #F4F4F4;
+// Backgrounds
+$lm-background:   #08090B; // Figma "Background"   — app background (dark)
+$lm-lavender:     #EADDFF; // Figma "Background 2" — search field, light surfaces
+$lm-surface:      #393E47; // Figma "Background 3" — cards, calendar
+
+// Text
+$lm-green:        #22C55E; // Figma "Text"   — brand green (titles, icons, active states)
+$lm-text-light:   #E5E7EB; // Figma "Text 2" — body text on dark backgrounds
+$lm-text-dark:    #1E1E1E; // text and icons on light backgrounds
+$lm-placeholder:  #B3B3B3; // placeholders, disabled text
+
+// Borders & accents
+$lm-border:       #CAC4D0; // Figma "Border"
+$lm-green-dark:   #14AE5C; // positive / success
+$lm-red:          #FF383C; // Figma "Accents/Red" — record button, errors
+
+// Not in Figma yet (kept from the Le Wagon template)
+$lm-yellow:       #FFC65A;
+$lm-orange:       #E67E22;

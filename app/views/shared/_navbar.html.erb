@@ -1,54 +1,78 @@
-<nav class="navbar navbar-expand-sm navbar-dark navbar-lewagon">
-  <div class="container-fluid">
-    <%= link_to root_path, class: "navbar-brand d-flex align-items-center gap-2" do %>
-      <i class="fa-solid fa-compact-disc navbar-green-icon"></i>
-      <span class="fw-bold text-white">Live Memories</span>
+<%# Mobile/tablet: fixed at the bottom of the screen (thumb zone), menu in a side panel (offcanvas). %>
+<%# Desktop (lg and up): sticky at the top, links displayed directly in the navbar. %>
+<%# Bootstrap does the switch itself: an .offcanvas inside a .navbar-expand-lg becomes inline from lg. %>
+<nav class="navbar navbar-expand-lg navbar-lm">
+  <div class="container-fluid flex-nowrap gap-2 p-0">
+    <%= link_to root_path, class: "navbar-brand navbar-lm-brand", aria: { label: "Live Memories — accueil" } do %>
+      <%= image_tag "logo-b.svg", alt: "Live Memories", width: 40, height: 40 %>
     <% end %>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
+    <%= render "shared/searchbar" %>
+
+    <button class="navbar-toggler navbar-lm-menu-btn" type="button" data-bs-toggle="offcanvas"
+            data-bs-target="#navbarMenu" aria-controls="navbarMenu" aria-label="Ouvrir le menu">
+      <i class="fa-solid fa-bars"></i>
     </button>
 
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav ms-auto d-flex flex-row justify-content-end align-items-center gap-3">
-        <% if user_signed_in? %>
-          <li class="nav-item">
-            <%= link_to root_path, class: "nav-link" do %>
-              <i class="fa-solid fa-house navbar-green-icon"></i>
-            <% end %>
-          </li>
-          <li class="nav-item">
-            <%= link_to "#", class: "nav-link" do %>
-              <i class="fa-solid fa-calendar-days navbar-green-icon"></i>
-            <% end %>
-          </li>
+    <div class="offcanvas offcanvas-end offcanvas-lm" tabindex="-1" id="navbarMenu" aria-labelledby="navbarMenuLabel">
+      <div class="offcanvas-header">
+        <%= link_to root_path, id: "navbarMenuLabel", class: "offcanvas-lm-title" do %>
+          <%= image_tag "logo-b.svg", alt: "", width: 32, height: 32 %>
+          <span>Live Memories</span>
         <% end %>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+      </div>
 
-        <li class="nav-item">
-          <%= link_to articles_path, class: "nav-link", title: "Newsletter", aria: { label: "Newsletter" } do %>
-            <i class="fa-solid fa-newspaper navbar-green-icon"></i>
+      <div class="offcanvas-body">
+        <ul class="navbar-nav navbar-lm-links ms-lg-auto">
+          <% if user_signed_in? %>
+            <li class="nav-item">
+              <%= link_to root_path, class: ["nav-link", ("active" if current_page?(root_path))],
+                                     title: "Accueil" do %>
+                <i class="fa-solid fa-house"></i>
+                <span class="navbar-lm-label">Accueil</span>
+              <% end %>
+            </li>
+            <li class="nav-item">
+              <%= link_to "#", class: "nav-link", title: "Mon calendrier" do %>
+                <i class="fa-solid fa-calendar-days"></i>
+                <span class="navbar-lm-label">Mon calendrier</span>
+              <% end %>
+            </li>
           <% end %>
-        </li>
-
-        <% if user_signed_in? %>
-          <li class="nav-item dropdown">
-            <a href="#" class="nav-link dropdown-toggle d-flex align-items-center" id="navbarDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-              <%= render "users/avatar", user: current_user, size: 32 %>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-              <li><%= link_to "Mon profil", user_path(current_user), class: "dropdown-item" %></li>
-              <li><%= link_to "Déconnexion", destroy_user_session_path, data: { turbo_method: :delete }, class: "dropdown-item" %></li>
-            </ul>
-          </li>
-        <% else %>
           <li class="nav-item">
-            <%= link_to new_user_session_path, class: "nav-link d-flex align-items-center gap-1" do %>
-              <i class="fa-solid fa-right-to-bracket navbar-green-icon"></i>
-              <span>Login</span>
+            <%= link_to articles_path, class: ["nav-link", ("active" if current_page?(articles_path))],
+                                       title: "Newsletter" do %>
+              <i class="fa-solid fa-newspaper"></i>
+              <span class="navbar-lm-label">Newsletter</span>
             <% end %>
           </li>
-        <% end %>
-      </ul>
+          <% if user_signed_in? %>
+            <li class="nav-item">
+              <%= link_to user_path(current_user),
+                          class: ["nav-link", ("active" if current_page?(user_path(current_user)))],
+                          title: "Mon profil" do %>
+                <%= render "users/avatar", user: current_user, size: 28 %>
+                <span class="navbar-lm-label">Mon profil</span>
+              <% end %>
+            </li>
+            <li class="nav-item">
+              <%= link_to destroy_user_session_path, data: { turbo_method: :delete },
+                                                     class: "nav-link", title: "Déconnexion" do %>
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span class="navbar-lm-label">Déconnexion</span>
+              <% end %>
+            </li>
+          <% else %>
+            <li class="nav-item">
+              <%= link_to new_user_session_path, class: "nav-link", title: "Connexion" do %>
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span class="navbar-lm-label navbar-lm-label-always">Connexion</span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      </div>
     </div>
   </div>
 </nav>

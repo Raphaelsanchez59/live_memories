@@ -12,7 +12,7 @@ User.destroy_all
 # ---------------------------------------------------------------------------
 puts "Création des users..."
 users_data = [
-  { nickname: "raph",  email: "raph@example.com",  address_city: "Lille" },
+  { nickname: "raph",  email: "raph@example.com",  address_city: "Lille", admin: true },
   { nickname: "lea",   email: "lea@example.com",   address_city: "Paris" },
   { nickname: "tom",   email: "tom@example.com",   address_city: "Lyon" },
   { nickname: "ines",  email: "ines@example.com",  address_city: "Nantes" },
