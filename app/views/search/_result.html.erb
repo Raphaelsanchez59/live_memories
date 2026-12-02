@@ -19,7 +19,7 @@
   <%= link_to event_path(result), class: "list-group-item list-group-item-action d-flex align-items-center gap-3" do %>
     <i class="fa-solid fa-ticket text-success"></i>
     <div>
-      <div class="fw-semibold"><%= result.artists.map(&:name).join(", ") %></div>
+      <div class="fw-semibold"><%= result.title %></div>
       <small class="text-muted">
         Concert · <%= result.concert_hall.name %><%= " · #{result.date.strftime('%d/%m/%Y')}" if result.date %>
       </small>

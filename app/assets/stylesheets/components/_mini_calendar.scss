@@ -1,0 +1,148 @@
+// Compact month calendar (Figma "Votre calendrier") — app/views/shared/_mini_calendar.html.erb
+
+// <turbo-frame> is inline by default: make it a block, and keep the calendar compact on large screens
+.mini-calendar-frame {
+  display: block;
+  max-width: 420px;
+}
+
+.mini-calendar {
+  padding: 16px 12px;
+  border-radius: $border-radius-xl;
+  background-color: var(--bs-tertiary-bg);
+}
+
+.mini-calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding: 0 4px;
+}
+
+.mini-calendar__month {
+  margin: 0;
+  color: $lm-text-light;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.mini-calendar__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mini-calendar__today-link {
+  margin-right: 4px;
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.mini-calendar__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: $border-radius;
+  color: $lm-text-light;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background-color: rgba($lm-green, 0.12);
+    color: $lm-green;
+  }
+}
+
+.mini-calendar__grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px; // space between the day squares
+  text-align: center;
+
+  th {
+    padding-bottom: 4px;
+    color: $lm-placeholder;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  td {
+    padding: 0;
+  }
+}
+
+.mini-calendar__day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  border: 1px solid transparent;
+  border-radius: $border-radius;
+  color: $lm-text-light;
+  font-size: 0.875rem;
+  text-decoration: none;
+
+  // Upcoming concert: green highlight
+  &--concert {
+    border-color: $lm-green;
+    background-color: rgba($lm-green, 0.18);
+    color: $lm-green;
+    font-weight: 700;
+  }
+
+  // Past concert: gray highlight (same logic as the badges of the big calendar)
+  &--past {
+    border-color: rgba($lm-placeholder, 0.6);
+    background-color: rgba($lm-placeholder, 0.12);
+  }
+
+  // Today: filled green (declared last so it wins over --concert when there is a concert today)
+  &--today {
+    border-color: $lm-green;
+    background-color: $lm-green;
+    color: $lm-text-dark;
+    font-weight: 700;
+  }
+}
+
+// Only days with a concert are links
+a.mini-calendar__day:hover,
+a.mini-calendar__day:focus-visible {
+  filter: brightness(1.2);
+}
+
+.mini-calendar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+  color: $lm-placeholder;
+  font-size: 0.75rem;
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.mini-calendar__swatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid;
+  border-radius: 3px;
+
+  &--concert {
+    border-color: $lm-green;
+    background-color: rgba($lm-green, 0.18);
+  }
+
+  &--past {
+    border-color: rgba($lm-placeholder, 0.6);
+    background-color: rgba($lm-placeholder, 0.12);
+  }
+}

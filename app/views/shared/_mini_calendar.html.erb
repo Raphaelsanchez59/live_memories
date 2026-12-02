@@ -1,0 +1,68 @@
+<%# Compact month calendar (Figma "Votre calendrier"): days with a concert are highlighted %>
+<%# Usage: render "shared/mini_calendar", events: @calendar_events, month: @month %>
+<%# events: the concerts of the month (with .includes(:concert_hall)); a highlighted day links to its first concert %>
+<%# month: any day of the month to show (today by default). The arrows reload only this frame with ?month=YYYY-MM %>
+
+<% month = local_assigns.fetch(:month, Date.current).beginning_of_month %>
+<% events_by_day = events.group_by(&:date) %>
+<% weeks = (month.beginning_of_week(:monday)..month.end_of_month.end_of_week(:monday)).each_slice(7) %>
+
+<%# Turbo Frame: changing month only replaces the calendar, the page does not reload or scroll %>
+<%= turbo_frame_tag "mini_calendar", class: "mini-calendar-frame" do %>
+  <div class="mini-calendar">
+    <div class="mini-calendar__header">
+      <h3 class="mini-calendar__month"><%= l(month, format: "%B %Y").capitalize %></h3>
+      <div class="mini-calendar__nav">
+        <% unless month == Date.current.beginning_of_month %>
+          <%= link_to "Aujourd'hui", url_for(month: nil), class: "mini-calendar__today-link" %>
+        <% end %>
+        <%= link_to url_for(month: month.prev_month.strftime("%Y-%m")),
+                    class: "mini-calendar__arrow", aria: { label: "Mois précédent" } do %>
+          <i class="fa-solid fa-chevron-left"></i>
+        <% end %>
+        <%= link_to url_for(month: month.next_month.strftime("%Y-%m")),
+                    class: "mini-calendar__arrow", aria: { label: "Mois suivant" } do %>
+          <i class="fa-solid fa-chevron-right"></i>
+        <% end %>
+      </div>
+    </div>
+
+    <table class="mini-calendar__grid">
+      <thead>
+        <tr>
+          <% I18n.t("date.day_names").rotate(1).each do |day_name| %>
+            <th scope="col" abbr="<%= day_name %>"><%= day_name.first.upcase %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% weeks.each do |week| %>
+          <tr>
+            <% week.each do |day| %>
+              <td>
+                <%# Days of the previous/next month stay empty (Figma) %>
+                <% if day.month == month.month %>
+                  <% day_events = events_by_day[day] %>
+                  <% if day_events %>
+                    <%= link_to day.day, event_path(day_events.first),
+                                class: mini_calendar_day_classes(day, day_events),
+                                title: mini_calendar_day_label(day, day_events),
+                                aria: { label: mini_calendar_day_label(day, day_events) },
+                                data: { turbo_frame: "_top" } %>
+                  <% else %>
+                    <span class="<%= mini_calendar_day_classes(day, nil).join(' ') %>"><%= day.day %></span>
+                  <% end %>
+                <% end %>
+              </td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mini-calendar__legend">
+    <span><span class="mini-calendar__swatch mini-calendar__swatch--concert"></span>Concert à venir</span>
+    <span><span class="mini-calendar__swatch mini-calendar__swatch--past"></span>Concert passé</span>
+  </div>
+<% end %>

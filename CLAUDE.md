@@ -43,6 +43,7 @@ This is a learning project (Le Wagon bootcamp): **do not code in our place — h
 **Data model** (see `db/schema.rb`):
 - `User` (Devise) has many `media`, `reviews`, `likes`, `calendars`, and `events` through `calendars`.
 - `Event` belongs to a `ConcertHall`; `Artist`s join events via `EventArtist` (with a `headliner` boolean; unique per event/artist).
+- `Event` has no title column: always display its name with **`event.title`** (artists, headliner first, e.g. "Marée Basse, Les Ombres"; falls back to the concert hall name). Never rebuild it in views with `artists.map(&:name)...`. When listing events, preload with `includes(event_artists: :artist)` to avoid N+1 queries.
 - `Calendar` is the user↔event join (a user's saved events; unique per user/event).
 - `Like` (`likeable`) and `Review` (`reviewable`, `rating`, `comment`) are **polymorphic** — they can attach to any model.
 - Model `Media` maps to the `media` table (note the singular/plural: `has_many :media`).
@@ -55,11 +56,15 @@ This is a learning project (Le Wagon bootcamp): **do not code in our place — h
 **Page layout** (`app/assets/stylesheets/components/_page.scss`, values in the "Layout" section of `config/_bootstrap_variables.scss`): the layout wraps every view in `<main class="page">` — same max width (1140px), side margins (20px mobile / 32px from md) and top/bottom padding on every page, so content does not move between pages. The navbar inner wrapper uses `.page-container`, so the logo lines up with the content. Building blocks:
 - `.page-stack` — vertical list of `<section>`s with a constant gap; to add a block to a page (e.g. the home), add a new `<section>` child, without margins on the partial.
 - `.section-title` — title of a section (`<h2>`); `.page-header` — page `<h1>` with an optional action button on the right.
-- `.card-grid` — responsive card grid (1 column mobile, 2 from md, 3 from xl).
+- `.card-grid` — responsive card grid: 1 column on mobile, then as many 280px+ columns as the available width allows from md (so it adapts inside a narrower column too).
+- `.page-columns` — two columns from lg: `.page-columns__main` (left) + `.page-columns__aside` (right, 380px, sticky under the navbar); below lg a vertical stack in HTML order (e.g. home: calendar aside first, so it comes before the concerts on mobile).
+- Sass gotcha: don't use CSS `min()`/`max()` with mixed units (`min(280px, 100%)`) — libsass evaluates them as Sass functions and the build fails.
 - `.page-narrow` — 720px column, left-aligned, for long text and forms (articles).
 - `content_for :page_class, "..."` adds classes to `<main>` for a page that really needs it.
 - CSS variables `--lm-gutter`, `--lm-page-padding-y`, `--lm-stack-gap` are available to components (e.g. the visitor welcome page uses them to fill exactly one screen).
 - Back links go at the top of the page as a small button (`btn btn-sm btn-outline-secondary mb-3`, "Retour"), not as a sticky bar.
+
+**Home (signed in)**: "Maintenant / Aujourd'hui" card (mobile), then `.page-columns`: the user's concerts (`current_user.events.spotlight_and_others`, the next upcoming one highlighted) and the mini calendar (`shared/_mini_calendar`, month via `?month=YYYY-MM` in a Turbo Frame, days with one of the user's concerts highlighted).
 
 **Navbar & visitors**: the navbar is rendered only for signed-in users (fixed at the bottom on mobile/tablet with an offcanvas menu, sticky at the top with inline links from lg); `body.has-navbar` reserves its space. Visitors get the welcome page (`pages/_welcome`) on home and can use search (`SearchController#index`/`suggestions` skip authentication); show pages require login.
 

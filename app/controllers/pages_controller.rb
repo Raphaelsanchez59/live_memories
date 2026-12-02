@@ -5,6 +5,23 @@ class PagesController < ApplicationController
     # Visitors only see the welcome text and the search bar: no need to load events for them
     return unless user_signed_in?
 
-    @spotlight_event, @other_events = Event.spotlight_and_others
+    # Only the concerts the user added to their calendar (a class method called on a relation
+    # runs inside that relation: spotlight_and_others only sees current_user.events)
+    @spotlight_event, @other_events = current_user.events.spotlight_and_others
+
+    # Mini calendar: concerts the user added to their calendar, for the displayed month only
+    @month = month_param
+    @calendar_events = current_user.events
+                                   .where(date: @month.all_month)
+                                   .includes(:concert_hall)
+  end
+
+  private
+
+  # "2026-12" (sent by the calendar arrows) => 1 Dec 2026. Current month if missing or invalid.
+  def month_param
+    Date.strptime(params[:month].to_s, "%Y-%m")
+  rescue Date::Error
+    Date.current
   end
 end

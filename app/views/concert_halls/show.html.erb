@@ -8,12 +8,12 @@
 </p>
 
 <h2 class="h6 text-uppercase text-muted">Concerts</h2>
-<% events = @concert_hall.events.includes(:artists).order(date: :desc) %>
+<% events = @concert_hall.events.includes(event_artists: :artist).order(date: :desc) %>
 <% if events.any? %>
   <div class="list-group">
     <% events.each do |event| %>
       <%= link_to event_path(event), class: "list-group-item list-group-item-action" do %>
-        <div class="fw-semibold"><%= event.artists.map(&:name).join(", ").presence || "Concert" %></div>
+        <div class="fw-semibold"><%= event.title %></div>
         <small class="text-muted"><%= event.date&.strftime("%d/%m/%Y") %></small>
       <% end %>
     <% end %>

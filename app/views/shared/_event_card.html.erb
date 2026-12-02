@@ -1,32 +1,33 @@
+<%# Title: Event#title (artists, headliner first). The headliner is still used for the genre %>
 <% main_artist = event.event_artists.find(&:headliner)&.artist || event.artists.first %>
-<% title = main_artist&.name || event.concert_hall&.name || "Événement" %>
 <% subtitle = [
      main_artist&.genre,
      event.concert_hall&.name,
      event.concert_hall&.address_city.present? ? "à #{event.concert_hall.address_city}" : nil
    ].compact.join(" · ") %>
-
 <%# Option: spotlight: true highlights the card (next upcoming event, first card of the home) %>
 <% spotlight = local_assigns.fetch(:spotlight, false) %>
-
+<% concert_day = event.date == Date.current %>
 <%= link_to event_path(event), class: ["event-card", ("event-card--spotlight" if spotlight)] do %>
   <div class="event-card__body">
     <div class="event-card__title">
-      <%# The color alone does not tell screen reader users that it is the spotlight event %>
       <% if spotlight %><span class="visually-hidden">À la une :</span><% end %>
-      <%= title %>
+      <%= event.title %>
     </div>
-
     <% if subtitle.present? %>
       <div class="event-card__subtitle">
         <%= subtitle %>
       </div>
     <% end %>
+    <% if concert_day %>
+      <div class="event-card__concert-day">
+        <i class="fa-solid fa-star" aria-hidden="true"></i> <%= concert_day_message(event) %>
+      </div>
+    <% end %>
   </div>
-
   <% if event.date.present? %>
     <div class="event-card__date">
-      <%= event.date.strftime("%d/%m/%Y") %>
+      <%= concert_day ? "Aujourd'hui" : event.date.strftime("%d/%m/%Y") %>
     </div>
   <% end %>
 <% end %>

@@ -3,18 +3,35 @@
   <%# To add a block, render it as a new child here (no margin needed on the partial itself). %>
   <div class="page-stack">
     <%= render "shared/now_card" %>
-    <% if @spotlight_event.present? %>
-      <section aria-labelledby="home-events-title">
-        <h2 id="home-events-title" class="section-title">Tous les concerts</h2>
-        <div class="card-grid">
-          <%# The spotlight event comes first: same card, highlighted background %>
-          <%= render "shared/event_card", event: @spotlight_event, spotlight: true %>
-          <% @other_events.each do |event| %>
-            <%= render "shared/event_card", event: event %>
+
+    <%# Desktop (lg+): concerts on the left, calendar in a side column on the right. %>
+    <%# Mobile: calendar first, then the concerts (HTML order). %>
+    <div class="page-columns">
+      <aside class="page-columns__aside" aria-labelledby="home-calendar-title">
+        <h2 id="home-calendar-title" class="section-title">Votre calendrier</h2>
+        <%= render "shared/mini_calendar", events: @calendar_events, month: @month %>
+      </aside>
+
+      <div class="page-columns__main page-stack">
+        <section aria-labelledby="home-events-title">
+          <h2 id="home-events-title" class="section-title">Tous vos concerts</h2>
+          <% if @spotlight_event.present? %>
+            <div class="card-grid">
+              <%# The spotlight event comes first: same card, highlighted background %>
+              <%= render "shared/event_card", event: @spotlight_event, spotlight: true %>
+              <% @other_events.each do |event| %>
+                <%= render "shared/event_card", event: event %>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-body-secondary">
+              Vous n'avez pas encore de concert dans votre calendrier.
+              Utilisez la recherche pour trouver vos prochains lives.
+            </p>
           <% end %>
-        </div>
-      </section>
-    <% end %>
+        </section>
+      </div>
+    </div>
   </div>
 <% else %>
   <%= render "pages/welcome" %>

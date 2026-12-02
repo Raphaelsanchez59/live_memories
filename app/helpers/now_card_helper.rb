@@ -23,4 +23,12 @@ module NowCardHelper
   def concert_starts_at(event)
     Time.zone.parse("#{event.date} #{event.start_time.strftime('%H:%M')}")
   end
+
+  # Message of the event card on the day of the concert (shared/_event_card)
+  # "C'est le jour J, le concert commence à 20h30 !" — or just "C'est le jour J !" without a start time
+  def concert_day_message(event)
+    return "C'est le jour J !" if event.start_time.blank?
+
+    "C'est le jour J, le concert commence à #{event.start_time.strftime('%Hh%M')} !"
+  end
 end
