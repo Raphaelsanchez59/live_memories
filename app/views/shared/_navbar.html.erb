@@ -6,14 +6,11 @@
     <%= link_to root_path, class: "navbar-brand navbar-lm-brand", aria: { label: "Live Memories — accueil" } do %>
       <%= image_tag "logo-b.svg", alt: "Live Memories", width: 40, height: 40 %>
     <% end %>
-
     <%= render "shared/searchbar" %>
-
     <button class="navbar-toggler navbar-lm-menu-btn" type="button" data-bs-toggle="offcanvas"
             data-bs-target="#navbarMenu" aria-controls="navbarMenu" aria-label="Ouvrir le menu">
       <i class="fa-solid fa-bars"></i>
     </button>
-
     <div class="offcanvas offcanvas-end offcanvas-lm" tabindex="-1" id="navbarMenu" aria-labelledby="navbarMenuLabel">
       <div class="offcanvas-header">
         <%= link_to root_path, id: "navbarMenuLabel", class: "offcanvas-lm-title" do %>
@@ -22,7 +19,6 @@
         <% end %>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
       </div>
-
       <div class="offcanvas-body">
         <ul class="navbar-nav navbar-lm-links ms-lg-auto">
           <% if user_signed_in? %>
@@ -33,14 +29,9 @@
                 <span class="navbar-lm-label">Accueil</span>
               <% end %>
             </li>
-            <li class="nav-item">
-              <%= link_to "#", class: "nav-link", title: "Mon calendrier" do %>
-                <i class="fa-solid fa-calendar-days"></i>
-                <span class="navbar-lm-label">Mon calendrier</span>
-              <% end %>
-            </li>
           <% end %>
-          <li class="nav-item">
+          <%# Newsletter: desktop only (hidden in the mobile menu) %>
+          <li class="nav-item d-none d-lg-block">
             <%= link_to articles_path, class: ["nav-link", ("active" if current_page?(articles_path))],
                                        title: "Newsletter" do %>
               <i class="fa-solid fa-newspaper"></i>
