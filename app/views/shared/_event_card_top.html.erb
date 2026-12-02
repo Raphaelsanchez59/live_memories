@@ -1,0 +1,27 @@
+<% main_artist = event.event_artists.find(&:headliner)&.artist || event.artists.first %>
+<% artist_name = main_artist&.name || event.concert_hall&.name || "Événement" %>
+<% subtitle = [
+     main_artist&.try(:genre),
+     event.concert_hall&.name,
+     event.concert_hall&.address_city.present? ? "à #{event.concert_hall.address_city}" : nil
+   ].compact.join(" · ") %>
+
+<%= link_to event_path(event), class: "event-card-top" do %>
+  <div class="event-card-top__body">
+    <div class="event-card-top__title">
+      <%= artist_name %>
+    </div>
+
+    <% if subtitle.present? %>
+      <div class="event-card-top__subtitle">
+        <%= subtitle %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if event.date.present? %>
+    <div class="event-card-top__date">
+      <%= event.date.strftime("%d/%m/%Y") %>
+    </div>
+  <% end %>
+<% end %>
