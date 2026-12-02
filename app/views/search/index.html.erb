@@ -15,7 +15,7 @@
 
   <% if @results.any? %>
     <div class="list-group">
-      <%= render partial: "search/result", collection: @results %>
+      <%= render partial: "search/result", collection: @results, locals: { calendar: :button } %>
     </div>
   <% else %>
     <p class="text-muted">Essaie avec un nom d'artiste, de salle ou une ville.</p>

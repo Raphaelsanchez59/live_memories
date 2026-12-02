@@ -1,0 +1,22 @@
+<%# "Add to my calendar" button, or "already in my calendar" status (signed-in users only) %>
+<%# Usage: render "events/calendar_button", event: event %>
+<%#   compact: true  -> short labels, for lists on small screens %>
+<%#   status_only: true -> no button, only the "already added" status (e.g. inside another <form>) %>
+<%#   form_class:    -> extra classes on the button_to form (e.g. to stay above a .stretched-link) %>
+<% compact = local_assigns.fetch(:compact, false) %>
+<% if user_signed_in? %>
+  <% if current_user.event_ids.include?(event.id) %>
+    <span class="text-success small text-nowrap flex-shrink-0" title="Déjà dans mon calendrier">
+      <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+      <%= compact ? "Ajouté" : "Déjà dans mon calendrier" %>
+    </span>
+  <% elsif !local_assigns[:status_only] %>
+    <%= button_to calendars_path(event_id: event.id),
+          class: "btn btn-primary btn-sm text-nowrap",
+          form_class: "flex-shrink-0 #{local_assigns[:form_class]}",
+          title: "Ajouter à mon calendrier" do %>
+      <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>
+      <%= compact ? "Ajouter" : "Ajouter à mon calendrier" %>
+    <% end %>
+  <% end %>
+<% end %>

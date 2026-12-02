@@ -16,6 +16,8 @@ Rails.application.routes.draw do
     resources :messages, only: [:index, :create]
   end
 
+  resources :calendars, only: :create
+  
   get "search", to: "search#index", as: :search
   get "search/suggestions", to: "search#suggestions", as: :search_suggestions
 

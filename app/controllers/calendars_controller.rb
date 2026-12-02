@@ -1,10 +1,14 @@
 class CalendarsController < ApplicationController
-  def new
-  end
-
   def create
-  end
+    event = Event.find(params[:event_id])
+    calendar = current_user.calendars.new(event: event)
+    authorize calendar
 
-  def destroy
+    if calendar.save
+      flash[:notice] = "Concert ajouté à votre calendrier."
+    else
+      flash[:alert] = "Ce concert est déjà dans votre calendrier."
+    end
+    redirect_back fallback_location: event_path(event)
   end
 end

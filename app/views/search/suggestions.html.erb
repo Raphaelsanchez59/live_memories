@@ -1,6 +1,7 @@
 <div class="list-group">
   <% if @results.any? %>
-    <%= render partial: "search/result", collection: @results %>
+    <%# Status only: these suggestions are inserted inside the searchbar <form>, so no button_to (nested form) here %>
+    <%= render partial: "search/result", collection: @results, locals: { calendar: :status } %>
     <%= link_to "Voir tous les résultats", search_path(query: @query),
                 class: "list-group-item list-group-item-action text-center text-success small" %>
   <% else %>
