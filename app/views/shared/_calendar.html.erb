@@ -37,7 +37,7 @@
                   <div class="small fw-semibold mb-1"><%= day.day %></div>
                   <% (events_by_day[day] || []).each do |event| %>
                     <%= link_to event.concert_hall.name, event_path(event),
-                          class: "badge text-bg-primary d-block text-truncate mb-1 text-decoration-none",
+                          class: "badge #{calendar_event_class(event)} d-block text-truncate mb-1 text-decoration-none",
                           data: { turbo_frame: "_top" } %>
                   <% end %>
                 </td>
@@ -46,6 +46,13 @@
           <% end %>
         </tbody>
       </table>
+    </div>
+
+    <%# Légende des couleurs %>
+    <div class="d-flex gap-3 mt-2 small text-muted">
+      <span><span class="badge text-bg-secondary">&nbsp;</span> Passé</span>
+      <span><span class="badge text-bg-warning">&nbsp;</span> Aujourd'hui</span>
+      <span><span class="badge text-bg-success">&nbsp;</span> À venir</span>
     </div>
   </div>
 <% end %>
