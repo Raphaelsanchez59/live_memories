@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   resources :articles
   resources :events do
     resources :medias, except: [:index]
+    resources :messages, only: [:index, :create]
   end
 
   get "search", to: "search#index", as: :search

@@ -1,0 +1,12 @@
+<%# Une bulle de message du chat d'un concert %>
+<%# data-author-id : sert au controller Stimulus "chat" pour mettre MES messages à droite en vert %>
+<div class="d-flex mb-2" data-chat-target="message" data-author-id="<%= message.user_id %>">
+  <div class="chat-bubble rounded-3 px-3 py-2 bg-secondary-subtle text-body" style="max-width: 75%;">
+    <div class="small fw-semibold">
+      <%= message.user.nickname %>
+      <span class="fw-normal text-muted ms-1"><%= message.created_at.strftime("%H:%M") %></span>
+    </div>
+    <%# text-break : coupe les mots trop longs ; pre-line : garde les retours à la ligne %>
+    <div class="text-break" style="white-space: pre-line;"><%= message.content %></div>
+  </div>
+</div>
