@@ -1,24 +1,22 @@
-<div class="container py-3">
-  <h1 class="h4 mb-1"><%= @artist.name %></h1>
-  <% if @artist.genre.present? %>
-    <p class="text-muted"><%= @artist.genre %></p>
-  <% end %>
-  <% if @artist.bio.present? %>
-    <p class="mb-4"><%= @artist.bio %></p>
-  <% end %>
+<h1 class="h4 mb-1"><%= @artist.name %></h1>
+<% if @artist.genre.present? %>
+  <p class="text-muted"><%= @artist.genre %></p>
+<% end %>
+<% if @artist.bio.present? %>
+  <p class="mb-4"><%= @artist.bio %></p>
+<% end %>
 
-  <h2 class="h6 text-uppercase text-muted">Concerts</h2>
-  <% events = @artist.events.includes(:concert_hall).order(date: :desc) %>
-  <% if events.any? %>
-    <div class="list-group">
-      <% events.each do |event| %>
-        <%= link_to event_path(event), class: "list-group-item list-group-item-action" do %>
-          <div class="fw-semibold"><%= event.concert_hall.name %></div>
-          <small class="text-muted"><%= event.date&.strftime("%d/%m/%Y") %></small>
-        <% end %>
+<h2 class="h6 text-uppercase text-muted">Concerts</h2>
+<% events = @artist.events.includes(:concert_hall).order(date: :desc) %>
+<% if events.any? %>
+  <div class="list-group">
+    <% events.each do |event| %>
+      <%= link_to event_path(event), class: "list-group-item list-group-item-action" do %>
+        <div class="fw-semibold"><%= event.concert_hall.name %></div>
+        <small class="text-muted"><%= event.date&.strftime("%d/%m/%Y") %></small>
       <% end %>
-    </div>
-  <% else %>
-    <p class="text-muted">Aucun concert pour le moment.</p>
-  <% end %>
-</div>
+    <% end %>
+  </div>
+<% else %>
+  <p class="text-muted">Aucun concert pour le moment.</p>
+<% end %>

@@ -1,25 +1,23 @@
-<div class="container py-3">
-  <h1 class="h4 mb-1"><%= @concert_hall.name %></h1>
-  <p class="text-muted mb-4">
-    <i class="fa-solid fa-location-dot"></i>
-    <%= [@concert_hall.address_street, @concert_hall.address_zip, @concert_hall.address_city].compact_blank.join(", ") %>
-    <% if @concert_hall.phone_number.present? %>
-      <br><i class="fa-solid fa-phone"></i> <%= @concert_hall.phone_number %>
-    <% end %>
-  </p>
-
-  <h2 class="h6 text-uppercase text-muted">Concerts</h2>
-  <% events = @concert_hall.events.includes(:artists).order(date: :desc) %>
-  <% if events.any? %>
-    <div class="list-group">
-      <% events.each do |event| %>
-        <%= link_to event_path(event), class: "list-group-item list-group-item-action" do %>
-          <div class="fw-semibold"><%= event.artists.map(&:name).join(", ").presence || "Concert" %></div>
-          <small class="text-muted"><%= event.date&.strftime("%d/%m/%Y") %></small>
-        <% end %>
-      <% end %>
-    </div>
-  <% else %>
-    <p class="text-muted">Aucun concert pour le moment.</p>
+<h1 class="h4 mb-1"><%= @concert_hall.name %></h1>
+<p class="text-muted mb-4">
+  <i class="fa-solid fa-location-dot"></i>
+  <%= [@concert_hall.address_street, @concert_hall.address_zip, @concert_hall.address_city].compact_blank.join(", ") %>
+  <% if @concert_hall.phone_number.present? %>
+    <br><i class="fa-solid fa-phone"></i> <%= @concert_hall.phone_number %>
   <% end %>
-</div>
+</p>
+
+<h2 class="h6 text-uppercase text-muted">Concerts</h2>
+<% events = @concert_hall.events.includes(:artists).order(date: :desc) %>
+<% if events.any? %>
+  <div class="list-group">
+    <% events.each do |event| %>
+      <%= link_to event_path(event), class: "list-group-item list-group-item-action" do %>
+        <div class="fw-semibold"><%= event.artists.map(&:name).join(", ").presence || "Concert" %></div>
+        <small class="text-muted"><%= event.date&.strftime("%d/%m/%Y") %></small>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <p class="text-muted">Aucun concert pour le moment.</p>
+<% end %>

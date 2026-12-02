@@ -3,7 +3,7 @@
 <%# Only rendered for signed-in users (see layouts/application). %>
 <%# Bootstrap does the switch itself: an .offcanvas inside a .navbar-expand-lg becomes inline from lg. %>
 <nav class="navbar navbar-expand-lg navbar-lm">
-  <div class="container-fluid flex-nowrap gap-2 p-0">
+  <div class="page-container d-flex flex-nowrap align-items-center gap-2">
     <%= link_to root_path, class: "navbar-brand navbar-lm-brand", aria: { label: "Live Memories — accueil" } do %>
       <%= image_tag "logo-b.svg", alt: "Live Memories", width: 40, height: 40 %>
     <% end %>

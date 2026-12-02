@@ -1,11 +1,21 @@
 <% if user_signed_in? %>
-  <% if @spotlight_event.present? %>
-    <%= render "shared/event_card_top", event: @spotlight_event %>
-  <% end %>
-  <% @other_events.each do |event| %>
-    <%= render "shared/event_card", event: event %>
-  <% end %>
-  <%= render "shared/now_card" %>
+  <%# Each block of the home is a section of .page-stack: the stack handles the space between them. %>
+  <%# To add a block, render it as a new child here (no margin needed on the partial itself). %>
+  <div class="page-stack">
+    <%= render "shared/now_card" %>
+    <% if @spotlight_event.present? %>
+      <section aria-labelledby="home-events-title">
+        <h2 id="home-events-title" class="section-title">Tous les concerts</h2>
+        <div class="card-grid">
+          <%# The spotlight event comes first: same card, highlighted background %>
+          <%= render "shared/event_card", event: @spotlight_event, spotlight: true %>
+          <% @other_events.each do |event| %>
+            <%= render "shared/event_card", event: event %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
+  </div>
 <% else %>
   <%= render "pages/welcome" %>
 <% end %>

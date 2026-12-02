@@ -1,26 +1,24 @@
 <% content_for :title, @user.nickname %>
 
-<div class="container py-5">
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <div class="d-flex align-items-center gap-3">
-      <%= render "users/avatar", user: @user, size: 72, editable: @user == current_user %>
-      <div>
-        <h1 class="h3 fw-bold mb-0"><%= @user.nickname %></h1>
-        <% if @user.address_city.present? %>
-          <p class="text-muted mb-0"><%= @user.address_city %></p>
-        <% end %>
-      </div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div class="d-flex align-items-center gap-3">
+    <%= render "users/avatar", user: @user, size: 72, editable: @user == current_user %>
+    <div>
+      <h1 class="h3 fw-bold mb-0"><%= @user.nickname %></h1>
+      <% if @user.address_city.present? %>
+        <p class="text-muted mb-0"><%= @user.address_city %></p>
+      <% end %>
     </div>
-
-    <% if @user == current_user %>
-      <%= link_to "Modifier mon profil", edit_user_registration_path, class: "btn btn-outline-primary" %>
-    <% end %>
   </div>
 
-  <%= render "users/stats", events: @events %>
-
-  <h2 class="h4 fw-bold mb-3">Calendrier des concerts</h2>
-  <%= render "shared/calendar", events: @events, month: @month %>
+  <% if @user == current_user %>
+    <%= link_to "Modifier mon profil", edit_user_registration_path, class: "btn btn-outline-primary" %>
+  <% end %>
 </div>
+
+<%= render "users/stats", events: @events %>
+
+<h2 class="h4 fw-bold mb-3">Calendrier des concerts</h2>
+<%= render "shared/calendar", events: @events, month: @month %>
 
 <%= render "users/avatar_modal", user: @user if @user == current_user %>

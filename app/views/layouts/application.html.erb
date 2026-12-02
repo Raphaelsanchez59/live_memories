@@ -26,8 +26,12 @@
   <%# The navbar is only for signed-in users: visitors get the welcome page instead (pages/_welcome) %>
   <body class="<%= "has-navbar" if user_signed_in? %>">
     <%= render "shared/navbar" if user_signed_in? %>
-<%= render "shared/flashes" %>
+    <%= render "shared/flashes" %>
 
-    <%= yield %>
+    <%# Every page is wrapped in .page (components/_page.scss): same width and margins everywhere, %>
+    <%# so views must not add their own .container. A view can add classes with content_for :page_class %>
+    <main class="page <%= yield(:page_class) %>">
+      <%= yield %>
+    </main>
   </body>
 </html>
