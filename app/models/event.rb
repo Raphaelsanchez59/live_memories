@@ -18,4 +18,16 @@ class Event < ApplicationRecord
   def concert_hall_name
     concert_hall.name
   end
+
+  def self.spotlight_and_others
+    events = includes(:concert_hall, event_artists: :artist).order(:date)
+
+    next_upcoming = events.find { |e| e.date.present? && e.date >= Date.current }
+    last_past = events.reverse.find { |e| e.date.present? && e.date < Date.current }
+
+    spotlight = next_upcoming || last_past || events.first
+    others = spotlight ? events.reject { |e| e.id == spotlight.id } : events
+
+    [spotlight, others]
+  end
 end
