@@ -1,4 +1,8 @@
 <div class="container py-3">
+  <%= link_to :back, class: "btn btn-outline-secondary btn-sm mb-3" do %>
+    <i class="fa-solid fa-arrow-left"></i> Retour
+  <% end %>
+
   <h1 class="h4 mb-1">
     <%= @event.artists.map(&:name).join(", ").presence || "Concert" %>
   </h1>
