@@ -1,10 +1,12 @@
 .alert {
   position: fixed;
-  bottom: $lm-navbar-height + 16px;
+  bottom: 16px;
   right: 16px;
   z-index: 1000;
+}
 
-  @include media-breakpoint-up(lg) {
-    bottom: 16px;
+@include media-breakpoint-down(lg) {
+  .has-navbar .alert {
+    bottom: $lm-navbar-height + 16px;
   }
 }

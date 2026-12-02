@@ -28,6 +28,12 @@ module LiveMemories
     # in config/environments, which are processed later.
     #
     config.time_zone = "Paris"
+
+    # The UI is in French. Missing French translations (e.g. Rails validation messages, not translated yet)
+    # fall back to English instead of showing "Translation missing".
+    config.i18n.default_locale = :fr
+    config.i18n.available_locales = %i[fr en]
+    config.i18n.fallbacks = [:en]
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

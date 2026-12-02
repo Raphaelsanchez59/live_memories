@@ -17,7 +17,8 @@
   }
 }
 
-body {
+// Keep the page content visible above the fixed navbar (only when the navbar is rendered)
+body.has-navbar {
   padding-bottom: $lm-navbar-height;
 }
 
@@ -111,7 +112,7 @@ body {
     }
   }
 
-  body {
+  body.has-navbar {
     padding-bottom: 0;
   }
 
@@ -126,7 +127,7 @@ body {
 }
 
 @include media-breakpoint-only(lg) {
-  .navbar-lm-label:not(.navbar-lm-label-always) {
+  .navbar-lm-label {
     @include visually-hidden;
   }
 }

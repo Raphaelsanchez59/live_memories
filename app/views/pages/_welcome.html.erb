@@ -1,0 +1,22 @@
+<%# Home page for visitors (not signed in): app presentation + search bar. No navbar. %>
+<div class="welcome">
+  <%= image_tag "logo-b.svg", alt: "Live Memories", width: 96, height: 96, class: "welcome__logo" %>
+
+  <h1 class="welcome__title">Vibrons ensemble.</h1>
+  <p class="welcome__lead">
+    Rencontrez celles et ceux qui partagent votre passion pour la musique.
+  </p>
+  <p class="welcome__text">
+    Live Memories, c'est votre carnet de concerts : trouvez les prochains lives près de chez vous,
+    ajoutez-les à votre calendrier et gardez les photos et vidéos de vos meilleurs souvenirs.
+  </p>
+
+  <div class="welcome__search">
+    <%= render "shared/searchbar" %>
+  </div>
+
+  <div class="welcome__actions">
+    <%= link_to "Créer un compte", new_user_registration_path, class: "btn btn-primary" %>
+    <%= link_to "Se connecter", new_user_session_path, class: "btn btn-outline-light" %>
+  </div>
+</div>
