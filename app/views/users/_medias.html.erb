@@ -1,0 +1,87 @@
+<%# Galerie "Mes souvenirs" du profil : médias du user, filtrables et triables %>
+<%# Utilisation : render "users/medias", user: @user, medias: @medias, genres: @genres %>
+
+<%# media-viewer : ouvre un souvenir en grand dans une modale %>
+<div data-controller="media-viewer">
+  <h2 class="h4 fw-bold mt-5 mb-3">Mes souvenirs</h2>
+
+  <%# Filtres : hors de la Turbo Frame pour que le champ de recherche garde le focus %>
+  <%# auto-submit : le formulaire s'envoie tout seul quand un filtre change %>
+  <%= form_with url: user_path(user), method: :get, class: "row g-2 mb-3",
+        data: { controller: "auto-submit", turbo_frame: "medias" } do %>
+    <div class="col-12 col-md-6">
+      <%= search_field_tag :q, params[:q], class: "form-control form-control-sm",
+            placeholder: "Salle ou artiste…",
+            data: { action: "input->auto-submit#debounce" } %>
+    </div>
+    <div class="col-4 col-md-2">
+      <%= select_tag :sort,
+            options_for_select([["Plus récent", "new"], ["Plus ancien", "old"]], params[:sort]),
+            class: "form-select form-select-sm",
+            data: { action: "change->auto-submit#submit" } %>
+    </div>
+    <div class="col-4 col-md-2">
+      <%= select_tag :kind,
+            options_for_select([["Photos et vidéos", ""], ["Photos", "image"], ["Vidéos", "video"]], params[:kind]),
+            class: "form-select form-select-sm",
+            data: { action: "change->auto-submit#submit" } %>
+    </div>
+    <div class="col-4 col-md-2">
+      <%= select_tag :genre,
+            options_for_select(genres, params[:genre]),
+            include_blank: "Tous les genres",
+            class: "form-select form-select-sm",
+            data: { action: "change->auto-submit#submit" } %>
+    </div>
+  <% end %>
+
+  <%# Turbo Frame : seule la grille est rechargée quand on filtre %>
+  <%= turbo_frame_tag "medias" do %>
+    <% photos = medias.select { |medium| medium.file.attached? } %>
+
+    <% if photos.any? %>
+      <%# Grille : 3 colonnes sur mobile, 4 sur ordinateur %>
+      <div class="row row-cols-3 row-cols-md-4 g-2">
+        <% photos.each do |medium| %>
+          <% video = medium.file.video? %>
+          <div class="col">
+            <%# Vignette cliquable : ouvre la modale et la remplit %>
+            <button type="button"
+                    class="ratio ratio-1x1 rounded overflow-hidden border-0 p-0 w-100"
+                    data-bs-toggle="modal"
+                    data-bs-target="#mediaViewerModal"
+                    data-action="click->media-viewer#open"
+                    data-url="<%= url_for(medium.file) %>"
+                    data-kind="<%= video ? 'video' : 'image' %>"
+                    data-caption="<%= "#{medium.event.concert_hall.name} · #{l(medium.event.date, format: :long, locale: :fr)}" %>">
+              <% if video %>
+                <%= video_tag url_for(medium.file), class: "w-100 h-100", style: "object-fit: cover;", muted: true, preload: "metadata" %>
+              <% else %>
+                <%= image_tag medium.file, class: "w-100 h-100", style: "object-fit: cover;", alt: medium.title.presence || "Souvenir" %>
+              <% end %>
+            </button>
+          </div>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-muted">Aucun souvenir ne correspond.</p>
+    <% end %>
+  <% end %>
+
+  <%# Modale unique, remplie par Stimulus au clic sur une vignette %>
+  <div class="modal fade" id="mediaViewerModal" tabindex="-1" aria-hidden="true"
+       data-action="hidden.bs.modal->media-viewer#close">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-body p-2">
+          <%# Ligne fine : salle · date à gauche, croix à droite %>
+          <div class="d-flex justify-content-between align-items-center px-1 mb-2">
+            <span class="small text-muted" data-media-viewer-target="caption"></span>
+            <button type="button" class="btn-close btn-sm" data-bs-dismiss="modal" aria-label="Fermer"></button>
+          </div>
+          <div data-media-viewer-target="body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

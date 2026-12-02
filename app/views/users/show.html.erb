@@ -21,6 +21,8 @@
 
   <h2 class="h4 fw-bold mb-3">Calendrier des concerts</h2>
   <%= render "shared/calendar", events: @events, month: @month %>
+
+  <%= render "users/medias", user: @user, medias: @medias, genres: @genres %>
 </div>
 
 <%= render "users/avatar_modal", user: @user if @user == current_user %>
