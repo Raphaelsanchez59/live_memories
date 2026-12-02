@@ -1,0 +1,12 @@
+.event-gallery-carousel {
+  margin-top: 24px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #141414;
+
+  &__img {
+    height: 380px;
+    object-fit: cover;
+  }
+}
