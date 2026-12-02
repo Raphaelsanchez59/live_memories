@@ -52,18 +52,18 @@ artists = [
 
 # ---------------------------------------------------------------------------
 puts "Création des events..."
-# [salle, date, [artiste tête d'affiche, premières parties...]]
+# [salle, date, heure de début, [artiste tête d'affiche, premières parties...]]
 events_data = [
-  [halls[0], Date.today + 10,  [artists[0], artists[4]]],
-  [halls[1], Date.today + 25,  [artists[1]]],
-  [halls[2], Date.today + 40,  [artists[2], artists[5]]],
-  [halls[3], Date.today - 15,  [artists[3], artists[4]]],
-  [halls[0], Date.today - 30,  [artists[5]]],
-  [halls[1], Date.today - 60,  [artists[0], artists[2], artists[1]]]
+  [halls[0], Date.today + 10, "20:30", [artists[0], artists[4]]],
+  [halls[1], Date.today + 25, "20:00", [artists[1]]],
+  [halls[2], Date.today + 40, "21:00", [artists[2], artists[5]]],
+  [halls[3], Date.today - 15, "19:30", [artists[3], artists[4]]],
+  [halls[0], Date.today - 30, "20:00", [artists[5]]],
+  [halls[1], Date.today - 60, "19:00", [artists[0], artists[2], artists[1]]]
 ]
 
-events = events_data.map do |hall, date, lineup|
-  event = Event.create!(concert_hall: hall, date: date)
+events = events_data.map do |hall, date, start_time, lineup|
+  event = Event.create!(concert_hall: hall, date: date, start_time: start_time)
   lineup.each_with_index do |artist, index|
     EventArtist.create!(event: event, artist: artist, headliner: index.zero?)
   end
@@ -77,6 +77,21 @@ events.each do |event|
     Calendar.create!(user: user, event: event)
   end
 end
+
+# ---------------------------------------------------------------------------
+puts "Création du concert du jour (carte « Aujourd'hui / Maintenant » de la home)..."
+# Starts 30 min after the seeds run: the camera opens 1h before the start (NowCardHelper),
+# so it is available right away for the demo. Date.current / Time.current use the app time zone (Paris), like the helper.
+today_event = Event.create!(
+  concert_hall: halls[2],
+  date: Date.current,
+  start_time: (Time.current + 30.minutes).strftime("%H:%M")
+)
+EventArtist.create!(event: today_event, artist: artists[1], headliner: true)
+EventArtist.create!(event: today_event, artist: artists[4], headliner: false)
+# raph (the demo account) and two other users are going
+users.first(3).each { |user| Calendar.create!(user: user, event: today_event) }
+events << today_event
 
 # ---------------------------------------------------------------------------
 # ---------------------------------------------------------------------------
