@@ -43,6 +43,7 @@ This is a learning project (Le Wagon bootcamp): **do not code in our place — h
 **Data model** (see `db/schema.rb`):
 - `User` (Devise) has many `media`, `reviews`, `likes`, `calendars`, and `events` through `calendars`.
 - `Event` belongs to a `ConcertHall`; `Artist`s join events via `EventArtist` (with a `headliner` boolean; unique per event/artist).
+- `Event` has no title column: always display its name with **`event.title`** (artists, headliner first, e.g. "Marée Basse, Les Ombres"; falls back to the concert hall name). Never rebuild it in views with `artists.map(&:name)...`. When listing events, preload with `includes(event_artists: :artist)` to avoid N+1 queries.
 - `Calendar` is the user↔event join (a user's saved events; unique per user/event).
 - `Like` (`likeable`) and `Review` (`reviewable`, `rating`, `comment`) are **polymorphic** — they can attach to any model.
 - Model `Media` maps to the `media` table (note the singular/plural: `has_many :media`).

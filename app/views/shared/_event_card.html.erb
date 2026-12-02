@@ -1,5 +1,5 @@
+<%# Title: Event#title (artists, headliner first). The headliner is still used for the genre %>
 <% main_artist = event.event_artists.find(&:headliner)&.artist || event.artists.first %>
-<% title = main_artist&.name || event.concert_hall&.name || "Événement" %>
 <% subtitle = [
      main_artist&.genre,
      event.concert_hall&.name,
@@ -12,7 +12,7 @@
   <div class="event-card__body">
     <div class="event-card__title">
       <% if spotlight %><span class="visually-hidden">À la une :</span><% end %>
-      <%= title %>
+      <%= event.title %>
     </div>
     <% if subtitle.present? %>
       <div class="event-card__subtitle">
