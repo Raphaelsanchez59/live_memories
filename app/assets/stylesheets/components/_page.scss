@@ -1,0 +1,89 @@
+// Page layout shared by every page: the layout wraps each view in <main class="page">
+// (app/views/layouts/application.html.erb), so margins and widths are the same everywhere
+// and the content does not move when navigating from one page to another.
+
+// Reserve the scrollbar space even on short pages: otherwise the content jumps sideways
+// between a page that scrolls and one that does not (Windows / Linux browsers)
+html {
+  scrollbar-gutter: stable;
+}
+
+// Values exposed as CSS variables so any component can reuse them (e.g. min-height of the welcome page)
+:root {
+  --lm-gutter: #{$lm-gutter};
+  --lm-page-padding-y: #{$lm-page-padding-y};
+  --lm-stack-gap: #{$lm-stack-gap};
+}
+
+@include media-breakpoint-up(md) {
+  :root {
+    --lm-gutter: #{$lm-gutter-lg};
+    --lm-page-padding-y: #{$lm-page-padding-y-lg};
+  }
+}
+
+// Centered column with the same side margins on every page (also used inside the navbar)
+.page-container {
+  width: 100%;
+  max-width: $lm-page-max-width;
+  margin-right: auto;
+  margin-left: auto;
+  padding-right: var(--lm-gutter);
+  padding-left: var(--lm-gutter);
+}
+
+// <main> of the layout: page container + vertical space
+.page {
+  @extend .page-container;
+  padding-top: var(--lm-page-padding-y);
+  padding-bottom: var(--lm-page-padding-y);
+}
+
+// Vertical list of sections: the space between them is handled here, not by each component.
+// Components (cards, partials...) have no outer margin, so they can be placed anywhere.
+.page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lm-stack-gap);
+}
+
+// Page title + optional action (button) on the right
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+
+  h1 {
+    margin-bottom: 0;
+  }
+}
+
+// Section title inside a page (e.g. "Tous les concerts" on the home)
+.section-title {
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+// Responsive grid of cards: 1 column on mobile, 2 from md, 3 from xl
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+
+  @include media-breakpoint-up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  @include media-breakpoint-up(xl) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// Readable width for long text and forms (articles), aligned on the left like the rest of the page
+.page-narrow {
+  max-width: 720px;
+}

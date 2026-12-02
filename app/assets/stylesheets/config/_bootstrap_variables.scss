@@ -55,7 +55,13 @@ $border-radius-xl:            1rem;   // 16px
 $border-radius-xxl:           2rem;   // 32px
 $border-radius-pill:          50rem;
 
-// Layout
-$lm-navbar-height: 76px; // Figma "Header" frame height
+// Layout — shared by every page (components/_page.scss) and the navbar, so nothing moves between pages
+$lm-navbar-height:    76px;   // Figma "Header" frame height
+$lm-page-max-width:   1140px; // content width on large screens (same as Bootstrap .container at xl)
+$lm-gutter:           20px;   // side margin on mobile (Figma)
+$lm-gutter-lg:        32px;   // side margin from md
+$lm-page-padding-y:   24px;   // space between the navbar and the content, on mobile
+$lm-page-padding-y-lg: 40px;  // same, from md
+$lm-stack-gap:        32px;   // space between two sections of a page
 
 // Override other variables below!
