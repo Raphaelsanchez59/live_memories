@@ -60,26 +60,56 @@ html {
   }
 }
 
-// Section title inside a page (e.g. "Tous les concerts" on the home)
+// Section title inside a page (e.g. "Tous vos concerts" on the home)
 .section-title {
   margin-bottom: 0.75rem;
   font-size: 1.25rem;
   font-weight: 700;
 }
 
-// Responsive grid of cards: 1 column on mobile, 2 from md, 3 from xl
+// Responsive grid of cards: as many 280px+ columns as the available width allows
+// (1 on mobile, 2 on tablet, 3 on a full-width desktop page, fewer inside a .page-columns main column)
 .card-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: 1fr; // mobile: always one column, even on very small screens
   gap: 12px;
 
   @include media-breakpoint-up(md) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 16px;
   }
+}
 
-  @include media-breakpoint-up(xl) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+// Two columns from lg: main content on the left, side column on the right (e.g. home: concerts + calendar).
+// Below lg it is a simple vertical stack in HTML order, so put the aside first if it must come first on mobile.
+// <div class="page-columns">
+//   <aside class="page-columns__aside">...</aside>
+//   <div class="page-columns__main">...</div>
+// </div>
+.page-columns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lm-stack-gap);
+
+  @include media-breakpoint-up(lg) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) $lm-aside-width;
+    align-items: start;
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  .page-columns__main {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  // Stays visible while scrolling the main column (below the sticky navbar)
+  .page-columns__aside {
+    position: sticky;
+    top: calc(#{$lm-navbar-height} + var(--lm-page-padding-y));
+    grid-row: 1;
+    grid-column: 2;
   }
 }
 
