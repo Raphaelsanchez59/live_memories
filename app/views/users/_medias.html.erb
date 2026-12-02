@@ -1,6 +1,8 @@
 <%# Galerie "Mes souvenirs" du profil : médias du user, filtrables et triables %>
 <%# Utilisation : render "users/medias", user: @user, medias: @medias, genres: @genres %>
 
+<% own_profile = user == current_user %>
+
 <%# media-viewer : ouvre un souvenir en grand dans une modale %>
 <div data-controller="media-viewer">
   <h2 class="h4 fw-bold mt-5 mb-3">Mes souvenirs</h2>
@@ -53,7 +55,8 @@
                     data-action="click->media-viewer#open"
                     data-url="<%= url_for(medium.file) %>"
                     data-kind="<%= video ? 'video' : 'image' %>"
-                    data-caption="<%= "#{medium.event.concert_hall.name} · #{l(medium.event.date, format: :long, locale: :fr)}" %>">
+                    data-caption="<%= "#{medium.event.concert_hall.name} · #{l(medium.event.date, format: :long, locale: :fr)}" %>"
+                    <% if own_profile %>data-delete-url="<%= user_media_path(user, medium) %>"<% end %>>
               <% if video %>
                 <%= video_tag url_for(medium.file), class: "w-100 h-100", style: "object-fit: cover;", muted: true, preload: "metadata" %>
               <% else %>
@@ -74,12 +77,43 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
       <div class="modal-content">
         <div class="modal-body p-2">
-          <%# Ligne fine : salle · date à gauche, croix à droite %>
+          <%# Ligne fine : salle · date à gauche, actions à droite %>
           <div class="d-flex justify-content-between align-items-center px-1 mb-2">
             <span class="small text-muted" data-media-viewer-target="caption"></span>
-            <button type="button" class="btn-close btn-sm" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            <div class="d-flex align-items-center gap-2">
+              <% if own_profile %>
+                <%# Poubelle : affiche la confirmation par-dessus l'image %>
+                <button type="button" class="btn btn-outline-danger btn-sm"
+                        data-action="media-viewer#askDelete"
+                        aria-label="Supprimer">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              <% end %>
+              <button type="button" class="btn-close btn-sm" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
           </div>
-          <div data-media-viewer-target="body"></div>
+
+          <%# Image + confirmation posée par-dessus %>
+          <div class="position-relative">
+            <div data-media-viewer-target="body"></div>
+
+            <% if own_profile %>
+              <%# Voile + carte de confirmation (animée en CSS, voir _media_viewer.scss) %>
+              <div class="media-confirm" data-media-viewer-target="confirm">
+                <div class="media-confirm__box bg-dark text-white text-center rounded-3 shadow border border-secondary p-4">
+                  <i class="fa-solid fa-trash text-danger fs-3 mb-2"></i>
+                  <p class="mb-3">Êtes-vous sûr de vouloir supprimer ce souvenir ?</p>
+                  <div class="d-flex justify-content-center gap-2">
+                    <a href="#" class="btn btn-danger btn-sm px-3"
+                       data-media-viewer-target="deleteLink"
+                       data-turbo-method="delete">Oui</a>
+                    <button type="button" class="btn btn-outline-light btn-sm px-3"
+                            data-action="media-viewer#cancelDelete">Non</button>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
         </div>
       </div>
     </div>
