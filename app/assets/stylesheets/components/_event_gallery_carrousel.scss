@@ -1,4 +1,5 @@
 .event-gallery-carousel {
+  position: relative;
   margin-top: 24px;
   border-radius: 14px;
   overflow: hidden;
@@ -6,7 +7,65 @@
   background: #141414;
 
   &__img {
-    height: 380px;
+    width: 100%;
+    height: auto;
+    max-height: 550px;
     object-fit: cover;
+  }
+
+  .carousel-control-prev-icon,
+  .carousel-control-next-icon {
+    display: none;
+  }
+
+  .lm-carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: auto;
+    height: auto;
+    padding: 8px 12px;
+    background: none;
+    border: none;
+    color: $lm-green;
+    opacity: 0.95;
+    z-index: 10;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9));
+
+    .event-gallery-carousel__icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: $lm-green;
+    }
+
+    &:hover .event-gallery-carousel__icon {
+      color: $lm-green-dark;
+    }
+  }
+
+  .carousel-control-prev.lm-carousel-btn {
+    left: 12px;
+    right: auto;
+  }
+
+  .carousel-control-next.lm-carousel-btn {
+    right: 12px;
+    left: auto;
+  }
+
+  .carousel-indicators .lm-carousel-dot {
+    width: 24px;
+    height: 6px;
+    border-radius: 999px;
+    background-color: $lm-green;
+    opacity: 0.55;
+    border: none;
+    text-indent: 0;
+
+    &.active {
+      width: 32px;
+      opacity: 1;
+    }
   }
 }
