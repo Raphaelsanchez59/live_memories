@@ -9,5 +9,6 @@ class User < ApplicationRecord
   has_many :calendars, dependent: :destroy
   has_many :events, through: :calendars
   has_many :articles, dependent: :destroy
+  has_many :messages, dependent: :destroy
   has_one_attached :avatar
 end

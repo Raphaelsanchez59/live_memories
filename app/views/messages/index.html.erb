@@ -1,0 +1,36 @@
+<% content_for :title, "Chat · #{@event.title}" %>
+
+<%# Abonnement au temps réel : les nouveaux messages de ce concert arrivent tout seuls %>
+<%= turbo_stream_from @event %>
+
+<div data-controller="chat" data-chat-current-user-id-value="<%= current_user&.id %>">
+  <%# En-tête : retour au concert + nom, salle, date %>
+  <div class="d-flex align-items-center gap-3 mb-3">
+    <%# chat#back : vrai retour arrière du navigateur (event_path reste en secours) %>
+    <%= link_to event_path(@event), class: "btn btn-outline-secondary btn-sm",
+          aria: { label: "Retour au concert" }, data: { action: "chat#back" } do %>
+      <i class="fa-solid fa-arrow-left"></i>
+    <% end %>
+    <div>
+      <h1 class="h5 fw-bold mb-0"><%= @event.title %></h1>
+      <p class="small text-muted mb-0">
+        <%= @event.concert_hall.name %> · <%= l(@event.date, format: :long, locale: :fr) %>
+      </p>
+    </div>
+  </div>
+
+  <%# Conversation : zone qui défile %>
+  <div id="messages" class="border rounded-3 p-3 mb-3" data-chat-target="list"
+       style="height: 60vh; overflow-y: auto;">
+    <%= render @messages %>
+  </div>
+
+  <%# Écrire : seulement pour les participants %>
+  <% if !user_signed_in? %>
+    <p class="text-muted small">Connecte-toi pour discuter avec la tribu.</p>
+  <% elsif policy(Message.new(event: @event)).create? %>
+    <%= render "messages/form", event: @event, message: Message.new %>
+  <% else %>
+    <p class="text-muted small">Ajoute ce concert à ton calendrier pour rejoindre la tribu et discuter.</p>
+  <% end %>
+</div>

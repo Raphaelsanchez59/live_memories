@@ -1,0 +1,44 @@
+import { Controller } from "@hotwired/stimulus"
+
+// Chat d'un concert : mes messages à droite, défilement auto, Entrée pour envoyer
+export default class extends Controller {
+  static targets = ["list", "message"]
+  static values = { currentUserId: Number }
+
+  connect() {
+    this.scrollToBottom()
+  }
+
+  // Appelé automatiquement pour chaque message affiché (au chargement ET en temps réel)
+  messageTargetConnected(element) {
+    if (Number(element.dataset.authorId) === this.currentUserIdValue) {
+      element.classList.add("justify-content-end")
+      const bubble = element.querySelector(".chat-bubble")
+      bubble.classList.remove("bg-secondary-subtle", "text-body")
+      bubble.classList.add("bg-success", "text-white")
+    }
+    this.scrollToBottom()
+  }
+
+  // Entrée = envoyer ; Maj + Entrée = retour à la ligne
+  send(event) {
+    if (event.shiftKey) return
+
+    event.preventDefault()
+    event.target.form.requestSubmit()
+  }
+
+  // Flèche ← : vrai retour arrière (sinon "Retour" de la page concert renverrait au chat)
+  back(event) {
+    if (window.history.length > 1) {
+      event.preventDefault()
+      window.history.back()
+    }
+  }
+
+  scrollToBottom() {
+    if (this.hasListTarget) {
+      this.listTarget.scrollTop = this.listTarget.scrollHeight
+    }
+  }
+}

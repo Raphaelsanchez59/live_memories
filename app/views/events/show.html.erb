@@ -1,4 +1,6 @@
-<%= link_to :back, class: "btn btn-outline-secondary btn-sm mb-3" do %>
+<%# Retour : vrai retour arrière du navigateur (controller Stimulus "back"), accueil en secours %>
+<%= link_to root_path, class: "btn btn-outline-secondary btn-sm mb-3",
+      data: { controller: "back", action: "back#go" } do %>
   <i class="fa-solid fa-arrow-left"></i> Retour
 <% end %>
 
@@ -11,6 +13,12 @@
     <br><i class="fa-solid fa-clock"></i> <%= @event.start_time.strftime("%H:%M") %>
   <% end %>
 </p>
+
+<%# Accès au chat de la tribu (page dédiée) %>
+<%= link_to event_messages_path(@event), class: "btn btn-success w-100 mb-4" do %>
+  <i class="fa-solid fa-comments me-1"></i> Chat de la tribu
+  <span class="badge text-bg-dark ms-1"><%= @event.messages.count %></span>
+<% end %>
 
 <h2 class="h6 text-uppercase text-muted">Salle</h2>
 <p class="mb-4">

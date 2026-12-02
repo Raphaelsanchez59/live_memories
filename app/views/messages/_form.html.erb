@@ -1,0 +1,11 @@
+<%# Formulaire d'envoi d'un message. L'id "message_form" permet au controller de le vider après envoi %>
+<div id="message_form">
+  <%= simple_form_for [event, message], html: { class: "d-flex gap-2 align-items-start" } do |f| %>
+    <%= f.input :content, label: false, wrapper_html: { class: "flex-grow-1 mb-0" },
+          input_html: { placeholder: "Écris ici…", autocomplete: "off", rows: 1, autofocus: true,
+                        data: { action: "keydown.enter->chat#send" } } %>
+    <%= f.button :button, class: "btn btn-success", aria: { label: "Envoyer" } do %>
+      <i class="fa-solid fa-paper-plane"></i>
+    <% end %>
+  <% end %>
+</div>

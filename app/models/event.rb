@@ -10,6 +10,7 @@ class Event < ApplicationRecord
   has_many :attendees, through: :calendars, source: :user
   has_many :medias, dependent: :destroy
   has_many :reviews, as: :reviewable, dependent: :destroy
+  has_many :messages, dependent: :destroy
 
   def artist_names
     artists.pluck(:name).join(" ")
