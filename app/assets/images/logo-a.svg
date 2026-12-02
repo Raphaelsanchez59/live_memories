@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="360" height="360" viewBox="0 0 360 360" role="img" aria-label="Live Memories">
+  <defs>
+    <path id="lm-arc-a" d="M 38 180 A 142 142 0 0 0 322 180"/>
+  </defs>
+  <circle cx="180" cy="180" r="174" fill="#08090B" stroke="#22C55E" stroke-width="8"/>
+  <g fill="none" stroke="#22C55E" stroke-width="10" stroke-linecap="round">
+    <path d="M150.3 130.3 A42 42 0 0 0 150.3 189.7"/>
+    <path d="M130.5 110.5 A70 70 0 0 0 130.5 209.5"/>
+    <path d="M209.7 130.3 A42 42 0 0 1 209.7 189.7"/>
+    <path d="M229.5 110.5 A70 70 0 0 1 229.5 209.5"/>
+  </g>
+  <circle cx="180" cy="160" r="24" fill="#FF383C"/>
+  <text font-family="Inter, Helvetica, sans-serif" font-weight="700" font-size="22" letter-spacing="5" fill="#E5E7EB">
+    <textPath href="#lm-arc-a" xlink:href="#lm-arc-a" startOffset="50%" text-anchor="middle">LIVE MEMORIES</textPath>
+  </text>
+</svg>
