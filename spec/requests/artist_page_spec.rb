@@ -53,6 +53,6 @@ RSpec.describe "Artist page", type: :request do
   it "links to the search of more concerts for the artist" do
     get artist_path(artist)
 
-    expect(response.body).to include(search_path(query: "Marée Basse"))
+    expect(response.body).to include(ERB::Util.html_escape(search_path(query: "Marée Basse", external: 1)))
   end
 end

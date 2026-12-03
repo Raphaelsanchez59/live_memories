@@ -10,7 +10,7 @@
 
   <div class="hero-actions">
     <%# The search page also lists this artist's upcoming concerts found on JamBase, ready to be added %>
-    <%= link_to search_path(query: @artist.name), class: "btn btn-success hero-actions__main" do %>
+    <%= link_to search_path(query: @artist.name, external: 1), class: "btn btn-success hero-actions__main" do %>
       <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Rechercher plus de concerts pour <%= @artist.name %>
     <% end %>
   </div>

@@ -41,9 +41,35 @@ RSpec.describe "Search", type: :request do
     expect(response.body).not_to include("<html")
   end
 
-  it "GET /search/suggestions links to the full results (and JamBase) when nothing is in the database" do
+  # The links contain "&", escaped in the HTML
+  def html_path(path)
+    ERB::Util.html_escape(path)
+  end
+
+  it "GET /search/suggestions says it searches Live Memories only, with a button for other concerts" do
+    get search_suggestions_path(query: "nova")
+
+    expect(response.body).to include("Sur Live Memories", "Nova Kid", "Chercher d'autres concerts")
+    expect(response.body).to include(html_path(search_path(query: "nova", external: 1)))
+  end
+
+  it "GET /search/suggestions keeps the button for other concerts when nothing is in the database" do
     get search_suggestions_path(query: "maree")
-    expect(response.body).to include("Aucun résultat sur Live Memories", search_path(query: "maree"))
+
+    expect(response.body).to include("Aucun résultat pour", html_path(search_path(query: "maree", external: 1)))
+  end
+
+  it "the searchbar searches other concerts on JamBase right away when submitted (Enter)" do
+    get search_path(query: "nova")
+
+    expect(response.body).to include('name="external"')
+  end
+
+  it "GET /search does not call JamBase without the button, but offers it" do
+    get search_path(query: "nova")
+
+    expect(JambaseClient).not_to have_received(:search)
+    expect(response.body).to include("Sur Live Memories", html_path(search_path(query: "nova", external: 1)))
   end
 
   it "GET /search/suggestions returns nothing under 3 characters" do
@@ -64,8 +90,8 @@ RSpec.describe "Search", type: :request do
 
     before { event.update!(jambase_id: "jambase:222") }
 
-    it "GET /search lists those that are not in the database yet, with an add button" do
-      get search_path(query: "orage")
+    it "GET /search with the button (external=1) lists those that are not in the database yet, with an add button" do
+      get search_path(query: "orage", external: 1)
 
       expect(response.body).to include("Autres concerts", "Orage Mécanique", "Le Phare, Nantes",
                                        "02/04/2027 à 21:00", "Concert data by JamBase", "https://www.jambase.com/show/orage")
@@ -88,10 +114,21 @@ RSpec.describe "Search", type: :request do
       expect(JambaseClient).not_to have_received(:search)
     end
 
-    it "GET /search/suggestions works too" do
+    it "GET /search/suggestions works too, without the button for other concerts" do
       get search_suggestions_path(query: "nova")
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Nova Kid")
+      expect(response.body).not_to include("external=1")
+    end
+
+    it "the searchbar does not send external=1" do
+      get search_path(query: "nova")
+      expect(response.body).not_to include('name="external"')
+    end
+
+    it "GET /search does not call JamBase, even with external=1" do
+      get search_path(query: "nova", external: 1)
+      expect(JambaseClient).not_to have_received(:search)
     end
 
     it "GET /events/:id asks to sign in" do
