@@ -50,13 +50,14 @@ gem "sassc-rails"
 gem "cloudinary"
 gem "pundit"
 gem "pg_search"
+# Used by db/seeds.rb, which also runs in production (demo): not only in development/test
+gem "faker"
 
 
 group :development, :test do
   gem "dotenv-rails"
   gem "rspec-rails"
   gem "factory_bot_rails"
-  gem "faker"
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[mri windows], require: "debug/prelude"
 

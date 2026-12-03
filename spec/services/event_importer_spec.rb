@@ -67,6 +67,13 @@ RSpec.describe EventImporter do
     expect { import }.not_to have_enqueued_job(AttachArtistPhotoJob)
   end
 
+  it "imports a concert already fetched (seeds) without calling the API" do
+    event = described_class.new("jambase:16000001", concert: concert).call
+
+    expect(event.title).to eq("Marée Basse, Les Ombres")
+    expect(JambaseClient).not_to have_received(:find)
+  end
+
   it "returns nil when JamBase does not know the concert" do
     allow(JambaseClient).to receive(:find).with("jambase:16000001").and_return(nil)
 

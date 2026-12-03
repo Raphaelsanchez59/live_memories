@@ -2,13 +2,18 @@
 # finds or creates its concert hall, its artists, the event and the event_artists.
 #
 #   EventImporter.new("jambase:16418832").call # => the Event, or nil if JamBase does not know this concert
+#
+# A concert already fetched (hash from JambaseClient, e.g. saved for the seeds) is imported without any API call:
+#
+#   EventImporter.new(concert[:id], concert: concert).call
 class EventImporter
-  def initialize(jambase_id)
+  def initialize(jambase_id, concert: nil)
     @jambase_id = jambase_id
+    @concert = concert
   end
 
   def call
-    concert = JambaseClient.find(@jambase_id)
+    concert = @concert || JambaseClient.find(@jambase_id)
     return nil if concert.nil? || concert[:date].nil? || concert.dig(:venue, :name).blank?
 
     # All or nothing: no hall left alone if an artist fails
