@@ -9,7 +9,11 @@
     <div class="page-columns">
       <div class="page-columns__main page-stack">
         <section aria-labelledby="home-events-title">
-          <h2 id="home-events-title" class="section-title">Mes concerts</h2>
+          <%# Titre + lien vers la page "Mes lives" (tous les concerts, onglets Passés / À venir) %>
+          <div class="d-flex justify-content-between align-items-baseline gap-3">
+            <h2 id="home-events-title" class="section-title">Mes concerts</h2>
+            <%= link_to "Tout voir", lives_user_path(current_user), class: "small fw-semibold text-nowrap" %>
+          </div>
           <% if @spotlight_event.present? %>
             <%# Onglets "À venir" / "Passés" (le prochain concert est mis en avant) %>
             <%= render "shared/my_concerts", events: [@spotlight_event, *@other_events] %>
