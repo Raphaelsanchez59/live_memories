@@ -6,7 +6,10 @@ class SearchController < ApplicationController
     skip_policy_scope
     @query = params[:query]
     @results = @query.present? ? search(@query) : []
-    @external_results = user_signed_in? && @query.present? ? external_search(@query) : []
+    # JamBase only when asked (external=1): Enter in the searchbar or the "Chercher d'autres concerts" button.
+    # The suggestions while typing search Live Memories only: each JamBase search costs API calls (1,000 a month)
+    @external_search = user_signed_in? && @query.present? && params[:external].present?
+    @external_results = @external_search ? external_search(@query) : []
   end
 
   def suggestions

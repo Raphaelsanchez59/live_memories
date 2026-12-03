@@ -52,3 +52,43 @@
     --bs-list-group-bg: #{$lm-surface};
   }
 }
+
+// Suggestions under the searchbar (search/suggestions): Live Memories results only,
+// then a distinct button to search other concerts (JamBase)
+.search-suggestions {
+  // "Sur Live Memories": tells where the suggestions come from
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: $lm-placeholder;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  // Green tinted, so it does not look like one more result
+  &__external {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: mix($lm-green, $lm-surface, 15%);
+    color: $lm-text-light;
+
+    &:hover,
+    &:focus-visible {
+      background: mix($lm-green, $lm-surface, 25%);
+      color: $lm-text-light;
+    }
+
+    i {
+      color: $lm-green;
+      font-size: 1.25rem;
+    }
+
+    small {
+      color: $lm-placeholder;
+    }
+  }
+}

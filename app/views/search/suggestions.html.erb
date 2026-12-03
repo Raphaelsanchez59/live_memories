@@ -1,17 +1,28 @@
-<div class="list-group">
+<%# Searchbar suggestions: Live Memories only (our database). Other concerts (JamBase) are searched only from
+    the "Chercher d'autres concerts" button, which opens the search page with external=1.
+    Status only for the calendar: these suggestions are inserted inside the searchbar <form>, so no button_to
+    (nested form) here %>
+<div class="list-group search-suggestions">
+  <div class="list-group-item search-suggestions__label">
+    <%= image_tag "logo-b.svg", alt: "", width: 16, height: 16 %> Sur Live Memories
+  </div>
+
   <% if @results.any? %>
-    <%# Status only: these suggestions are inserted inside the searchbar <form>, so no button_to (nested form) here %>
     <%= render partial: "search/result", collection: @results, locals: { calendar: :status } %>
-    <%= link_to "Voir tous les résultats", search_path(query: @query),
+    <%= link_to "Voir tous les résultats Live Memories", search_path(query: @query),
                 class: "list-group-item list-group-item-action text-center text-success small" %>
-  <% elsif user_signed_in? %>
-    <%# Nothing in our database, but the full results page also searches JamBase (signed-in users only) %>
-    <div class="list-group-item text-muted small">Aucun résultat sur Live Memories pour « <%= @query %> »</div>
-    <%= link_to search_path(query: @query),
-                class: "list-group-item list-group-item-action text-center text-success small" do %>
-      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Chercher d'autres concerts
-    <% end %>
   <% else %>
     <div class="list-group-item text-muted small">Aucun résultat pour « <%= @query %> »</div>
+  <% end %>
+
+  <% if user_signed_in? %>
+    <%= link_to search_path(query: @query, external: 1),
+                class: "list-group-item list-group-item-action search-suggestions__external" do %>
+      <i class="fa-solid fa-globe" aria-hidden="true"></i>
+      <span>
+        <span class="d-block fw-semibold">Chercher d'autres concerts</span>
+        <small>Concerts à venir en France, pas encore sur Live Memories</small>
+      </span>
+    <% end %>
   <% end %>
 </div>

@@ -1,27 +1,55 @@
 <% content_for :title, @user.nickname %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-  <div class="d-flex align-items-center gap-3">
-    <%= render "users/avatar", user: @user, size: 72, editable: @user == current_user %>
-    <div>
-      <h1 class="h3 fw-bold mb-0"><%= @user.nickname %></h1>
-      <% if @user.address_city.present? %>
-        <p class="text-muted mb-0"><%= @user.address_city %></p>
+<%# Ordinateur : carte d'identité à gauche, contenu à droite. Mobile : empilé (voir _profile.scss) %>
+<div class="profile-layout">
+  <aside>
+    <%= render "users/header", user: @user, stats: @stats %>
+  </aside>
+
+  <div class="page-stack">
+    <%# Profil d'un autre membre : nos concerts en commun %>
+    <% if @common_events %>
+      <%= render "users/common_lives", events: @common_events, count: @common_count %>
+    <% end %>
+
+    <%# Prochains lives : billets verts %>
+    <section>
+      <div class="d-flex justify-content-between align-items-baseline mb-2">
+        <h2 class="section-title mb-0">Prochains lives</h2>
+        <%= link_to "Tout voir", lives_user_path(@user, tab: "upcoming"), class: "small fw-semibold" %>
+      </div>
+      <% if @upcoming_events.any? %>
+        <div class="ticket-row">
+          <% @upcoming_events.first(6).each do |event| %>
+            <%= render "users/ticket", event: event %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-body-secondary small">Aucun concert à venir pour le moment.</p>
       <% end %>
-    </div>
+    </section>
+
+    <%# Derniers lives : billets gris, avec le nombre de photos %>
+    <section>
+      <div class="d-flex justify-content-between align-items-baseline mb-2">
+        <h2 class="section-title mb-0">Derniers lives</h2>
+        <%= link_to "Tout voir", lives_user_path(@user, tab: "past"), class: "small fw-semibold" %>
+      </div>
+      <% if @past_events.any? %>
+        <div class="ticket-row">
+          <% @past_events.first(6).each do |event| %>
+            <%= render "users/ticket", event: event, memories_count: @memories_by_event[event.id] || 0 %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-body-secondary small">Aucun concert passé pour le moment.</p>
+      <% end %>
+    </section>
+
+    <%# Galerie "Mes souvenirs" (filtres, affichage en grand, suppression) %>
+    <%= render "users/medias", user: @user, medias: @medias, genres: @genres %>
   </div>
-
-  <% if @user == current_user %>
-    <%= link_to "Modifier mon profil", edit_user_registration_path, class: "btn btn-outline-primary" %>
-  <% end %>
 </div>
-
-<%= render "users/stats", events: @events %>
-
-<h2 class="h4 fw-bold mb-3">Calendrier des concerts</h2>
-<%= render "shared/calendar", events: @events, month: @month %>
-
-<%= render "users/medias", user: @user, medias: @medias, genres: @genres %>
 
 <%= render "users/avatar_modal", user: @user if @user == current_user %>

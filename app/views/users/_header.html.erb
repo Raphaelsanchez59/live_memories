@@ -1,0 +1,28 @@
+<%# Carte d'identité du profil : avatar, pseudo, ville, parcours de fan, bouton Modifier %>
+<%# Utilisation : render "users/header", user: @user, stats: @stats %>
+
+<% own_profile = user == current_user %>
+
+<div class="profile-card">
+  <div class="d-flex align-items-center gap-3 flex-lg-column align-items-lg-start">
+    <%= render "users/avatar", user: user, size: 84, editable: own_profile %>
+    <div>
+      <h1 class="h3 fw-bold mb-0"><%= user.nickname %></h1>
+      <p class="text-body-secondary small mb-0">
+        <%= [user.address_city.presence, "fan depuis #{l(user.created_at.to_date, format: '%B %Y', locale: :fr)}"].compact.join(" · ") %>
+      </p>
+    </div>
+  </div>
+
+  <%# Parcours de fan %>
+  <div class="profile-stats">
+    <div class="profile-stats__item"><strong><%= stats[:concerts] %></strong><span>concerts vus</span></div>
+    <div class="profile-stats__item"><strong><%= stats[:halls] %></strong><span>salles</span></div>
+    <div class="profile-stats__item"><strong><%= stats[:artists] %></strong><span>artistes</span></div>
+    <div class="profile-stats__item"><strong><%= stats[:memories] %></strong><span>souvenirs</span></div>
+  </div>
+
+  <% if own_profile %>
+    <%= link_to "Modifier le profil", edit_user_registration_path, class: "btn btn-outline-light btn-sm" %>
+  <% end %>
+</div>

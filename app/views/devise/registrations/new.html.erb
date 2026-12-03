@@ -13,8 +13,28 @@
           <%= f.input :nickname, label: "Pseudo", required: true, autofocus: true %>
           <%= f.input :email, label: "E-mail", required: true,
                 input_html: { autocomplete: "email" } %>
-          <%= f.input :address_city, label: "Ville", required: false,
-                hint: "Pour vous proposer les concerts près de chez vous." %>
+
+          <%# Ville + code postal : chacun peut remplir l'autre (Stimulus city-autocomplete, API geo.api.gouv.fr) %>
+          <div class="row g-2" data-controller="city-autocomplete">
+            <div class="col-8 position-relative">
+              <%= f.input :address_city, label: "Ville", required: false,
+                    input_html: { autocomplete: "off",
+                                  data: { city_autocomplete_target: "input",
+                                          action: "input->city-autocomplete#search blur->city-autocomplete#close keydown.esc->city-autocomplete#close" } } %>
+              <%# Suggestions, posées juste sous le champ Ville %>
+              <div class="list-group position-absolute shadow d-none"
+                   style="z-index: 1050; top: calc(100% - 1rem); left: calc(var(--bs-gutter-x) * .5); right: calc(var(--bs-gutter-x) * .5);"
+                   data-city-autocomplete-target="list"></div>
+            </div>
+            <div class="col-4">
+              <%= f.input :address_zip, label: "Code postal", required: false,
+                    input_html: { autocomplete: "postal-code", inputmode: "numeric",
+                                  data: { city_autocomplete_target: "zip",
+                                          action: "input->city-autocomplete#searchByZip" } } %>
+            </div>
+            <div class="col-12 form-text mt-n2 mb-3">Pour vous proposer les concerts près de chez vous.</div>
+          </div>
+
           <%= f.input :password, label: "Mot de passe", required: true,
                 hint: ("#{@minimum_password_length} caractères minimum" if @minimum_password_length),
                 input_html: { autocomplete: "new-password" } %>

@@ -54,6 +54,6 @@ RSpec.describe "Concert hall page", type: :request do
   it "links to the search of more concerts in the hall" do
     get concert_hall_path(hall)
 
-    expect(response.body).to include(search_path(query: "La Cigale"))
+    expect(response.body).to include(ERB::Util.html_escape(search_path(query: "La Cigale", external: 1)))
   end
 end
