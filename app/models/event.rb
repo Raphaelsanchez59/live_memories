@@ -11,6 +11,7 @@ class Event < ApplicationRecord
   has_many :medias, dependent: :destroy
   has_many :reviews, as: :reviewable, dependent: :destroy
   has_many :messages, dependent: :destroy
+  has_many :drafts, dependent: :destroy
 
   validates :jambase_id, uniqueness: true, allow_nil: true
   # One concert per hall and per day

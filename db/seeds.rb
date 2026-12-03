@@ -5,6 +5,8 @@
 ActiveJob::Base.queue_adapter = :inline unless Rails.env.test?
 
 puts "Nettoyage de la base..."
+Draft.destroy_all
+Article.destroy_all
 Like.destroy_all
 Review.destroy_all
 Media.destroy_all
