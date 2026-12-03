@@ -11,6 +11,11 @@
                      autocomplete: "off",
                      aria: { label: "Rechercher" },
                      data: { search_target: "input", action: "input->search#suggest" } %>
+  <%# Enter (or the magnifying glass) also searches other concerts on JamBase right away, like the
+      "Chercher d'autres concerts" button of the suggestions (signed-in users only, see SearchController) %>
+  <% if user_signed_in? %>
+    <%= hidden_field_tag :external, 1, id: nil %>
+  <% end %>
   <%= f.button type: "submit", class: "searchbar-btn", name: nil, aria: { label: "Rechercher" } do %>
     <i class="fa-solid fa-magnifying-glass"></i>
   <% end %>
