@@ -4,6 +4,13 @@
     <%= render partial: "search/result", collection: @results, locals: { calendar: :status } %>
     <%= link_to "Voir tous les résultats", search_path(query: @query),
                 class: "list-group-item list-group-item-action text-center text-success small" %>
+  <% elsif user_signed_in? %>
+    <%# Nothing in our database, but the full results page also searches JamBase (signed-in users only) %>
+    <div class="list-group-item text-muted small">Aucun résultat sur Live Memories pour « <%= @query %> »</div>
+    <%= link_to search_path(query: @query),
+                class: "list-group-item list-group-item-action text-center text-success small" do %>
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Chercher d'autres concerts
+    <% end %>
   <% else %>
     <div class="list-group-item text-muted small">Aucun résultat pour « <%= @query %> »</div>
   <% end %>

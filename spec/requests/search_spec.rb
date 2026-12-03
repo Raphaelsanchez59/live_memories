@@ -7,7 +7,11 @@ RSpec.describe "Search", type: :request do
   let(:artist) { Artist.create!(name: "Nova Kid", genre: "Électro") }
   let!(:event) { Event.create!(concert_hall: hall, date: Date.new(2026, 12, 24)) }
 
+  # Never call the real API (dotenv also loads .env in tests): no JamBase concert by default
+  let(:jambase_concerts) { [] }
+
   before do
+    allow(JambaseClient).to receive(:search).and_return(jambase_concerts)
     EventArtist.create!(event: event, artist: artist, headliner: true)
     sign_in create(:user)
   end
@@ -37,9 +41,37 @@ RSpec.describe "Search", type: :request do
     expect(response.body).not_to include("<html")
   end
 
+  it "GET /search/suggestions links to the full results (and JamBase) when nothing is in the database" do
+    get search_suggestions_path(query: "maree")
+    expect(response.body).to include("Aucun résultat sur Live Memories", search_path(query: "maree"))
+  end
+
   it "GET /search/suggestions returns nothing under 3 characters" do
     get search_suggestions_path(query: "no")
     expect(response.body).to include("Aucun résultat")
+  end
+
+  context "with concerts found on JamBase" do
+    let(:jambase_concerts) do
+      [
+        { id: "jambase:111", name: "Orage Mécanique at Le Phare", url: "https://www.jambase.com/show/orage",
+          date: Date.new(2027, 4, 2), start_time: "21:00", venue: { id: "jambase:1", name: "Le Phare", city: "Nantes" },
+          artists: [{ id: "jambase:7", name: "Orage Mécanique", genre: "Rock", headliner: true }] },
+        { id: "jambase:222", name: "Déjà importé", url: nil, date: Date.new(2027, 4, 3), start_time: nil,
+          venue: { id: "jambase:2", name: "Le Hangar 42", city: "Paris" }, artists: [] }
+      ]
+    end
+
+    before { event.update!(jambase_id: "jambase:222") }
+
+    it "GET /search lists those that are not in the database yet, with an add button" do
+      get search_path(query: "orage")
+
+      expect(response.body).to include("Autres concerts", "Orage Mécanique", "Le Phare, Nantes",
+                                       "02/04/2027 à 21:00", "Concert data by JamBase", "https://www.jambase.com/show/orage")
+      expect(response.body).to include(calendars_path(jambase_id: "jambase:111"))
+      expect(response.body).not_to include("Déjà importé")
+    end
   end
 
   context "when the visitor is not signed in" do
@@ -49,6 +81,11 @@ RSpec.describe "Search", type: :request do
       get search_path(query: "nova")
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(event_path(event))
+    end
+
+    it "GET /search does not call JamBase" do
+      get search_path(query: "nova")
+      expect(JambaseClient).not_to have_received(:search)
     end
 
     it "GET /search/suggestions works too" do

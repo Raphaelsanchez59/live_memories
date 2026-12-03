@@ -9,21 +9,41 @@
 <% end %>
 
 <% if @query.present? %>
-  <h1 class="h5 mb-3">
-    <%= pluralize(@results.size, "résultat", plural: "résultats") %> pour « <%= @query %> »
-  </h1>
+  <div class="page-stack">
+    <section>
+      <h1 class="h5 mb-3">
+        <%= pluralize(@results.size + @external_results.size, "résultat", plural: "résultats") %>
+        pour « <%= @query %> »
+      </h1>
 
-  <% if @results.any? %>
-    <div class="list-group">
-      <%= render partial: "search/result", collection: @results, locals: { calendar: :button } %>
-    </div>
-  <% else %>
-    <p class="text-muted">Essaie avec un nom d'artiste, de salle ou une ville.</p>
-  <% end %>
+      <% if @results.any? %>
+        <div class="list-group">
+          <%= render partial: "search/result", collection: @results, locals: { calendar: :button } %>
+        </div>
+      <% elsif @external_results.empty? %>
+        <p class="text-muted">Essaie avec un nom d'artiste, de salle ou une ville.</p>
+      <% end %>
 
-  <% unless user_signed_in? %>
-    <p class="text-muted small mt-3">
-      <%= link_to "Connectez-vous", new_user_session_path %> pour voir le détail des concerts.
-    </p>
-  <% end %>
+      <% unless user_signed_in? %>
+        <p class="text-muted small mt-3">
+          <%= link_to "Connectez-vous", new_user_session_path %> pour voir le détail des concerts.
+        </p>
+      <% end %>
+    </section>
+
+    <%# Concerts found on JamBase that are not in our database yet (signed-in users only) %>
+    <% if @external_results.any? %>
+      <section>
+        <h2 class="section-title">Autres concerts</h2>
+        <%# JamBase attribution rules: visible credit linking to jambase.com, with rel="nofollow" %>
+        <p class="text-muted small">
+          Pas encore sur Live Memories.
+          <%= link_to "Concert data by JamBase", "https://www.jambase.com", target: "_blank", rel: "nofollow noopener" %>
+        </p>
+        <div class="list-group">
+          <%= render partial: "search/external_result", collection: @external_results, as: :concert %>
+        </div>
+      </section>
+    <% end %>
+  </div>
 <% end %>

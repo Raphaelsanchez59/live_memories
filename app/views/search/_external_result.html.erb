@@ -1,0 +1,24 @@
+<%# A JamBase concert not in our database yet: a hash from JambaseClient, so no show page of ours to link to. %>
+<%# The button imports it (without duplicates) and adds it to the user's calendar: see CalendarsController#create %>
+<%# JamBase attribution rules: link to its concert page, with rel="nofollow" %>
+<% artist_names = concert[:artists].pluck(:name).join(", ") %>
+<% venue = [concert.dig(:venue, :name), concert.dig(:venue, :city)].compact.join(", ") %>
+<div class="list-group-item d-flex align-items-center gap-3">
+  <i class="fa-solid fa-ticket text-lavender" aria-hidden="true"></i>
+  <div class="flex-grow-1">
+    <div class="fw-semibold"><%= artist_names.presence || concert[:name] %></div>
+    <small class="text-muted d-block">
+      Concert · <%= venue %><%= " · #{concert[:date].strftime('%d/%m/%Y')}" if concert[:date] %><%= " à #{concert[:start_time]}" if concert[:start_time] %>
+      <% if concert[:url].present? %>
+        · <%= link_to "JamBase", concert[:url], target: "_blank", rel: "nofollow noopener" %>
+      <% end %>
+    </small>
+  </div>
+  <%= button_to calendars_path(jambase_id: concert[:id]),
+        class: "btn btn-primary btn-sm text-nowrap",
+        form_class: "flex-shrink-0",
+        title: "Ajouter à mon calendrier" do %>
+    <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>
+    Ajouter
+  <% end %>
+</div>
