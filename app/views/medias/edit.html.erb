@@ -1,2 +1,7 @@
 <h1>Medias#edit</h1>
 <p>Find me in app/views/medias/edit.html.erb</p>
+<%= simple_form_for @media, url: event_media_path(@event, @media), method: :patch do |f| %>
+  <%= f.input :name %>
+  <%= f.input :content %>
+  <%= f.button :submit, "Modifier le média", class: "btn btn-primary" %>
+<% end %>
