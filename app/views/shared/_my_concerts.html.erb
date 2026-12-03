@@ -1,0 +1,64 @@
+<%# Concerts de l'utilisateur sur l'accueil, filtrés par onglets "À venir" / "Passés" %>
+<%# Utilisation : render "shared/my_concerts", events: [@spotlight_event, *@other_events] %>
+
+<% today = Date.current %>
+<% max_per_tab = 4 %>
+<%# À venir : aujourd'hui inclus, du plus proche au plus lointain (sans date = à la fin) %>
+<% upcoming = events.select { |event| event.date.nil? || event.date >= today }
+                    .sort_by { |event| event.date || Date.new(9999) } %>
+<%# Passés : du plus récent au plus ancien %>
+<% past = events.select { |event| event.date.present? && event.date < today }
+                .sort_by(&:date).reverse %>
+
+<%# concert-tabs : après un changement d'onglet, fait défiler la page pour montrer la liste %>
+<div data-controller="concert-tabs" style="scroll-margin-top: 1rem; scroll-margin-bottom: 6rem;">
+
+  <%# Onglets Bootstrap : le changement d'onglet se fait sans recharger la page %>
+  <%# Les compteurs affichent le nombre total, même si on n'affiche que les 4 premiers %>
+  <ul class="nav nav-pills nav-fill mb-3 p-1 rounded-3 border border-secondary-subtle bg-body-tertiary" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active" type="button" role="tab"
+              data-bs-toggle="tab" data-bs-target="#concerts-upcoming"
+              aria-controls="concerts-upcoming" aria-selected="true">
+        À venir <span class="badge text-bg-dark ms-1"><%= upcoming.size %></span>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link" type="button" role="tab"
+              data-bs-toggle="tab" data-bs-target="#concerts-past"
+              aria-controls="concerts-past" aria-selected="false">
+        Passés <span class="badge text-bg-dark ms-1"><%= past.size %></span>
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <%# Onglet "À venir" (affiché par défaut) : les 4 plus proches, aujourd'hui compris %>
+    <div class="tab-pane fade show active" id="concerts-upcoming" role="tabpanel">
+      <% if upcoming.any? %>
+        <div class="card-grid">
+          <% upcoming.first(max_per_tab).each_with_index do |event, index| %>
+            <%# Le prochain concert est mis en avant %>
+            <%= render "shared/event_card", event: event, spotlight: index.zero? %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-body-secondary">Aucun concert à venir. Utilisez la recherche pour trouver vos prochains lives.</p>
+      <% end %>
+    </div>
+
+    <%# Onglet "Passés" : les 4 plus récents %>
+    <div class="tab-pane fade" id="concerts-past" role="tabpanel">
+      <% if past.any? %>
+        <div class="card-grid">
+          <% past.first(max_per_tab).each do |event| %>
+            <%= render "shared/event_card", event: event %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="text-body-secondary">Aucun concert passé pour le moment.</p>
+      <% end %>
+    </div>
+  </div>
+
+</div>

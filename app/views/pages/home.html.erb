@@ -4,25 +4,15 @@
   <div class="page-stack">
     <%= render "shared/now_card" %>
 
-    <%# Desktop (lg+): concerts on the left, calendar in a side column on the right. %>
-    <%# Mobile: calendar first, then the concerts (HTML order). %>
+    <%# Desktop (lg+): concerts on the left, calendar in a side column on the right (placed by grid-column in _page.scss). %>
+    <%# Mobile: concerts first, then the calendar (HTML order). %>
     <div class="page-columns">
-      <aside class="page-columns__aside" aria-labelledby="home-calendar-title">
-        <h2 id="home-calendar-title" class="section-title">Votre calendrier</h2>
-        <%= render "shared/mini_calendar", events: @calendar_events, month: @month %>
-      </aside>
-
       <div class="page-columns__main page-stack">
         <section aria-labelledby="home-events-title">
-          <h2 id="home-events-title" class="section-title">Tous vos concerts</h2>
+          <h2 id="home-events-title" class="section-title">Mes concerts</h2>
           <% if @spotlight_event.present? %>
-            <div class="card-grid">
-              <%# The spotlight event comes first: same card, highlighted background %>
-              <%= render "shared/event_card", event: @spotlight_event, spotlight: true %>
-              <% @other_events.each do |event| %>
-                <%= render "shared/event_card", event: event %>
-              <% end %>
-            </div>
+            <%# Onglets "À venir" / "Passés" (le prochain concert est mis en avant) %>
+            <%= render "shared/my_concerts", events: [@spotlight_event, *@other_events] %>
           <% else %>
             <p class="text-body-secondary">
               Vous n'avez pas encore de concert dans votre calendrier.
@@ -31,6 +21,11 @@
           <% end %>
         </section>
       </div>
+
+      <aside class="page-columns__aside" aria-labelledby="home-calendar-title">
+        <h2 id="home-calendar-title" class="section-title">Votre calendrier</h2>
+        <%= render "shared/mini_calendar", events: @calendar_events, month: @month %>
+      </aside>
     </div>
   </div>
 <% else %>
