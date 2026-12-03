@@ -1,14 +1,14 @@
 <%# Card du concert du jour (mobile uniquement) %>
 <%# "Aujourd'hui" + heure du concert, puis "Maintenant" + appareil photo à partir d'1h avant le début %>
 <%# Utilisation : render "shared/now_card" %>
-<%# Pour l'instant, la photo/vidéo n'est pas envoyée (couche visuelle seulement) %>
+<%# Appareil photo : Stimulus "camera" (les photos restent en mémoire, prêtes pour le futur brouillon) %>
 
 <% event = local_assigns.fetch(:event) { todays_concert_for(current_user) } %>
 
 <% if event %>
   <% in_progress = concert_in_progress?(event) %>
 
-  <section class="d-md-none">
+  <section class="d-md-none" data-controller="camera">
     <h2 class="section-title"><%= in_progress ? "Maintenant" : "Aujourd'hui" %></h2>
 
     <div class="card">
@@ -22,18 +22,59 @@
         <% end %>
 
         <% if in_progress %>
-          <%# Bouton rouge : ouvre l'appareil photo (photo ou vidéo) %>
-          <label class="btn btn-danger rounded-circle d-flex align-items-center justify-content-center ms-3"
-                 style="width: 56px; height: 56px;"
-                 aria-label="Enregistrer un média">
+          <%# Bouton rouge : ouvre l'appareil photo dans l'app %>
+          <button type="button" class="btn btn-danger rounded-circle d-flex align-items-center justify-content-center ms-3"
+                  style="width: 56px; height: 56px;"
+                  aria-label="Ouvrir l'appareil photo"
+                  data-action="camera#open">
             <i class="fa-solid fa-camera"></i>
-            <input type="file" accept="image/*,video/*" capture="environment" class="d-none">
-          </label>
+          </button>
+          <%# Secours si la caméra n'est pas disponible : sélecteur de fichier du téléphone %>
+          <input type="file" accept="image/*,video/*" capture="environment" class="d-none"
+                 data-camera-target="fallback">
         <% else %>
           <%# Avant l'ouverture : on affiche l'heure du concert %>
           <span class="badge text-bg-success fs-6 ms-3"><%= event.start_time.strftime("%H:%M") %></span>
         <% end %>
       </div>
     </div>
+
+    <%# Message si l'accès à la caméra est refusé ou impossible %>
+    <p class="d-none small text-danger mt-2 mb-0" data-camera-target="error" role="alert"></p>
+
+    <% if in_progress %>
+      <%# Vue caméra plein écran, cachée tant qu'on n'a pas cliqué sur le bouton rouge %>
+      <div class="d-none position-fixed top-0 start-0 w-100 h-100 bg-black" style="z-index: 2000;"
+           data-camera-target="overlay" role="dialog" aria-label="Appareil photo">
+        <div class="d-flex flex-column h-100">
+          <%# Barre du haut : fermer, nombre de photos, changer de caméra %>
+          <div class="d-flex justify-content-between align-items-center p-3 text-white">
+            <button type="button" class="btn btn-outline-light rounded-circle" style="width: 44px; height: 44px;"
+                    aria-label="Fermer l'appareil photo" data-action="camera#close">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+            <span class="small"><span data-camera-target="count">0</span> photo(s) · <%= event.title %></span>
+            <button type="button" class="btn btn-outline-light rounded-circle" style="width: 44px; height: 44px;"
+                    aria-label="Changer de caméra" data-action="camera#flip">
+              <i class="fa-solid fa-camera-rotate"></i>
+            </button>
+          </div>
+
+          <%# Image de la caméra en direct %>
+          <video class="flex-grow-1 w-100" style="min-height: 0; object-fit: cover;"
+                 playsinline muted autoplay data-camera-target="video"></video>
+
+          <%# Barre du bas : miniatures des photos prises + déclencheur %>
+          <div class="p-3 d-flex flex-column gap-3">
+            <div class="d-flex gap-2 overflow-auto" style="min-height: 56px;" data-camera-target="thumbs"></div>
+            <div class="d-flex justify-content-center">
+              <button type="button" class="rounded-circle border border-4 border-light bg-white"
+                      style="width: 76px; height: 76px;"
+                      aria-label="Prendre une photo" data-action="camera#capture"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
   </section>
 <% end %>
