@@ -2,6 +2,7 @@
   <%# Each block of the home is a section of .page-stack: the stack handles the space between them. %>
   <%# To add a block, render it as a new child here (no margin needed on the partial itself). %>
   <div class="page-stack">
+    <%= render "shared/install_banner" %>
     <%= render "shared/now_card" %>
 
     <%# Desktop (lg+): concerts on the left, calendar in a side column on the right (placed by grid-column in _page.scss). %>

@@ -1,0 +1,22 @@
+<%# Bannière "Installer l'app" (PWA) : cachée par défaut, le controller Stimulus "install" l'affiche
+    seulement si l'installation est possible (Chrome / Android) ou si on est sur iPhone %>
+<%# Utilisation : render "shared/install_banner" %>
+
+<div data-controller="install">
+  <div class="d-none card border-success" data-install-target="button">
+    <div class="card-body d-flex align-items-center gap-3 py-2">
+      <i class="fa-solid fa-mobile-screen-button text-success fs-4" aria-hidden="true"></i>
+      <div class="flex-grow-1 small">
+        <strong class="d-block">Installe Live Memories</strong>
+        <span class="text-body-secondary">Pour capturer tes concerts en un geste.</span>
+      </div>
+      <button type="button" class="btn btn-success btn-sm" data-action="install#install">Installer</button>
+    </div>
+
+    <%# Marche à suivre sur iPhone (Safari ne permet pas d'ouvrir la fenêtre d'installation) %>
+    <div class="d-none card-footer small text-body-secondary" data-install-target="iosHelp">
+      Dans Safari, touche <i class="fa-solid fa-arrow-up-from-bracket" aria-label="Partager"></i>
+      puis <strong>« Sur l'écran d'accueil »</strong>.
+    </div>
+  </div>
+</div>
