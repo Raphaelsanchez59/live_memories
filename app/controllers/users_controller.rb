@@ -1,9 +1,11 @@
 class UsersController < ApplicationController
+  include ConcertLists
+
   before_action :set_user, only: [:show, :avatar, :lives, :app_installed]
 
   def show
     authorize @user
-    load_lives(@user)
+    load_lives
 
     # Parcours de fan : chiffres calculés à partir des concerts passés
     past_ids = @past_events.map(&:id)
@@ -29,7 +31,7 @@ class UsersController < ApplicationController
   # Page "Mes lives" : tous les concerts, onglets Passés / À venir
   def lives
     authorize @user, :show?
-    load_lives(@user)
+    load_lives
     @memories_by_event = @user.media.where(event_id: @past_events.map(&:id)).group(:event_id).count
   end
 
@@ -57,11 +59,10 @@ class UsersController < ApplicationController
     @user = User.find(params[:id])
   end
 
-  # Concerts du user séparés en "à venir" (aujourd'hui inclus) et "passés"
-  def load_lives(user)
-    events = user.events.includes(:concert_hall, event_artists: :artist)
-    @upcoming_events = events.where("date >= ?", Date.current).order(:date)
-    @past_events = events.where("date < ?", Date.current).order(date: :desc)
+  # Concerts du user : @upcoming_events, @past_events (plus récent d'abord)
+  # et @my_event_ids (ceux qui sont aussi dans le calendrier du visiteur), voir ConcertLists
+  def load_lives
+    load_concerts(@user.events.includes(:concert_hall, event_artists: :artist))
   end
 
   # Concerts que le visiteur et ce membre ont en commun
