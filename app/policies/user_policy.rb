@@ -12,4 +12,9 @@ class UserPolicy < ApplicationPolicy
   def avatar?
     record == user
   end
+
+  # Seul l'utilisateur lui-même peut signaler qu'il a installé l'app
+  def app_installed?
+    record == user
+  end
 end

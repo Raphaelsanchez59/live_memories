@@ -5,6 +5,7 @@ Rails.application.routes.draw do
       member do
         patch :avatar
         get :lives
+        patch :app_installed
       end
       resources :media, only: :destroy, module: :users
     end
