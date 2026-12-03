@@ -1,6 +1,7 @@
 class ReviewsController < ApplicationController
-  before_action :set_media, only: [:new, :create, :destroy]
-  before_action :set_event, only: [:new, :create, :destroy]
+  before_action :set_media
+  before_action :set_event
+  before_action :set_review, only: [:edit, :update, :destroy]
   before_action :authenticate_user!
 
   def show
@@ -23,9 +24,17 @@ class ReviewsController < ApplicationController
   end
 
   def edit
+    authorize @review
   end
 
   def update
+    authorize @review
+
+    if @review.update(review_params)
+      redirect_to event_media_path(@event, @media), notice: "Commentaire modifié !"
+    else
+      render :edit, status: :unprocessable_entity
+    end
   end
 
   def destroy
@@ -41,6 +50,11 @@ class ReviewsController < ApplicationController
   end
 
   private
+
+  def set_review
+    @review = @media.reviews.find(params[:id])
+  end
+
 
   def set_media
     @media = Media.find(params[:media_id])

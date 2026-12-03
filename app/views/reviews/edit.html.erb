@@ -1,2 +1,16 @@
-<h1>Reviews#edit</h1>
-<p>Find me in app/views/reviews/edit.html.erb</p>
+<%= turbo_frame_tag dom_id(@review) do %>
+  <div class="bg-surface p-3 mt-2 rounded border border-light">
+    <h4>Modifier mon commentaire</h4>
+
+    <%= simple_form_for [@event, @media, @review] do |f| %>
+      <%= f.input :rating, label: "Note :" %>
+      <%= f.input :comment, label: "Commentaire :" %>
+
+      <%= f.button :submit, "Enregistrer", class: "btn btn-primary" %>
+
+      <%= link_to "Annuler",
+          event_media_path(@event, @media),
+          class: "btn btn-secondary" %>
+    <% end %>
+  </div>
+<% end %>
