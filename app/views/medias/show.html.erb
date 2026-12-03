@@ -72,19 +72,21 @@
     <h2>Les commentaires</h2>
     <% @media.reviews.each do |review| %>
     <div class="bg-surface p-2 mt-2 rounded border border-light">
-      <strong><%= link_to @media.user.nickname.capitalize, user_path(@media.user), class: "text-decoration-none" %></strong>
-      <p>Note : <%= review.rating %>/5</p>
-      <p><%= review.comment %></p>
+      <div class="d-flex justify-content-between">
+      <strong><%= link_to review.user.nickname.capitalize, user_path(review.user), class: "text-decoration-none" %></strong>
       <% if policy(review).destroy? %>
         <%= link_to "X", event_media_review_path(@event, @media, review), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "btn btn-danger" %>
       <% end %>
+      </div>
+      <p>Note : <%= review.rating %></p>
+      <p><%= review.comment %></p>
     </div>
     <% end %>
   </div>
   <div class="col-lg-6">
     <%= simple_form_for [@event, @media, @review] do |f| %>
-      <%= f.input :rating %>
-      <%= f.input :comment %>
+      <%= f.input :rating, label: "Note :" %>
+      <%= f.input :comment, label: "Commentaire :" %>
       <%= f.button :submit, "Ajouter un commentaire", class: "btn btn-primary" %>
     <% end %>
   </div>
