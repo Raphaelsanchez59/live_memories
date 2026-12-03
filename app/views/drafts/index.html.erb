@@ -1,0 +1,43 @@
+<%# Page "Mes brouillons" : photos prises avec l'appareil photo de l'app, regroupées par concert %>
+<%# La publication en souvenir viendra plus tard (autre carte du kanban) %>
+
+<div class="container py-4 d-flex flex-column gap-4">
+  <div class="d-flex align-items-center gap-3">
+    <button type="button" class="btn btn-outline-light" aria-label="Retour" data-controller="back" data-action="back#go">
+      <i class="fa-solid fa-arrow-left"></i>
+    </button>
+    <div>
+      <h1 class="section-title mb-0">Mes brouillons</h1>
+      <p class="small text-muted mb-0"><%= pluralize(@drafts.size, "photo") %> en attente de publication</p>
+    </div>
+  </div>
+
+  <% if @drafts.empty? %>
+    <p class="text-muted">Aucun brouillon pour l'instant. Pendant un concert, ouvre l'appareil photo depuis l'accueil.</p>
+  <% end %>
+
+  <% @drafts.group_by(&:event).each do |event, drafts| %>
+    <section class="d-flex flex-column gap-2">
+      <div class="d-flex justify-content-between align-items-baseline">
+        <%= link_to event.title, event_path(event), class: "fw-semibold text-success text-decoration-none" %>
+        <span class="small text-muted"><%= l(event.date, format: :long) %></span>
+      </div>
+
+      <div class="row row-cols-3 g-2">
+        <% drafts.each do |draft| %>
+          <div class="col">
+            <div class="position-relative ratio ratio-1x1 rounded-3 overflow-hidden">
+              <%= image_tag draft.photo, alt: "Brouillon du #{l(draft.created_at, format: :short)}", class: "w-100 h-100", style: "object-fit: cover;" %>
+              <%= button_to draft_path(draft), method: :delete,
+                    class: "btn btn-sm btn-dark position-absolute top-0 end-0 m-1 rounded-circle",
+                    form: { class: "position-absolute top-0 end-0 w-auto h-auto" },
+                    aria: { label: "Supprimer ce brouillon" } do %>
+                <i class="fa-solid fa-xmark"></i>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_150101) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_150640) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -91,6 +91,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_150101) do
     t.string "jambase_id"
     t.index ["jambase_id"], name: "index_concert_halls_on_jambase_id", unique: true
     t.index ["name_key", "address_zip"], name: "index_concert_halls_on_name_key_and_address_zip", unique: true
+  end
+
+  create_table "drafts", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "event_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id"], name: "index_drafts_on_event_id"
+    t.index ["user_id"], name: "index_drafts_on_user_id"
   end
 
   create_table "event_artists", force: :cascade do |t|
@@ -366,6 +375,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_150101) do
   add_foreign_key "articles", "users"
   add_foreign_key "calendars", "events"
   add_foreign_key "calendars", "users"
+  add_foreign_key "drafts", "events"
+  add_foreign_key "drafts", "users"
   add_foreign_key "event_artists", "artists"
   add_foreign_key "event_artists", "events"
   add_foreign_key "events", "concert_halls"

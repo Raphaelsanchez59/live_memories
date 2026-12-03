@@ -1,14 +1,16 @@
 <%# Card du concert du jour (mobile uniquement) %>
 <%# "Aujourd'hui" + heure du concert, puis "Maintenant" + appareil photo à partir d'1h avant le début %>
 <%# Utilisation : render "shared/now_card" %>
-<%# Appareil photo : Stimulus "camera" (les photos restent en mémoire, prêtes pour le futur brouillon) %>
+<%# Appareil photo : Stimulus "camera", chaque photo est enregistrée en brouillon (DraftsController) %>
 
 <% event = local_assigns.fetch(:event) { todays_concert_for(current_user) } %>
 
 <% if event %>
   <% in_progress = concert_in_progress?(event) %>
 
-  <section class="d-md-none" data-controller="camera">
+  <section class="d-md-none" data-controller="camera"
+           data-camera-upload-url-value="<%= event_drafts_path(event) %>"
+           data-camera-drafts-url-value="<%= drafts_path %>">
     <h2 class="section-title"><%= in_progress ? "Maintenant" : "Aujourd'hui" %></h2>
 
     <div class="card">
@@ -29,9 +31,9 @@
                   data-action="camera#open">
             <i class="fa-solid fa-camera"></i>
           </button>
-          <%# Secours si la caméra n'est pas disponible : sélecteur de fichier du téléphone %>
-          <input type="file" accept="image/*,video/*" capture="environment" class="d-none"
-                 data-camera-target="fallback">
+          <%# Secours si la caméra n'est pas disponible : sélecteur de photos du téléphone %>
+          <input type="file" accept="image/*" multiple capture="environment" class="d-none"
+                 data-camera-target="fallback" data-action="change->camera#pick">
         <% else %>
           <%# Avant l'ouverture : on affiche l'heure du concert %>
           <span class="badge text-bg-success fs-6 ms-3"><%= event.start_time.strftime("%H:%M") %></span>
@@ -47,13 +49,16 @@
       <div class="d-none position-fixed top-0 start-0 w-100 h-100 bg-black" style="z-index: 2000;"
            data-camera-target="overlay" role="dialog" aria-label="Appareil photo">
         <div class="d-flex flex-column h-100">
-          <%# Barre du haut : fermer, nombre de photos, changer de caméra %>
+          <%# Barre du haut : fermer, nombre de photos + lien brouillons, changer de caméra %>
           <div class="d-flex justify-content-between align-items-center p-3 text-white">
             <button type="button" class="btn btn-outline-light rounded-circle" style="width: 44px; height: 44px;"
                     aria-label="Fermer l'appareil photo" data-action="camera#close">
               <i class="fa-solid fa-xmark"></i>
             </button>
-            <span class="small"><span data-camera-target="count">0</span> photo(s) · <%= event.title %></span>
+            <div class="text-center small">
+              <div><span data-camera-target="count">0</span> photo(s) en brouillon</div>
+              <%= link_to "Mes brouillons", drafts_path, class: "link-light", data: { turbo_frame: "_top" } %>
+            </div>
             <button type="button" class="btn btn-outline-light rounded-circle" style="width: 44px; height: 44px;"
                     aria-label="Changer de caméra" data-action="camera#flip">
               <i class="fa-solid fa-camera-rotate"></i>
@@ -72,6 +77,21 @@
                       style="width: 76px; height: 76px;"
                       aria-label="Prendre une photo" data-action="camera#capture"></button>
             </div>
+          </div>
+        </div>
+
+        <%# Photo en grand (clic sur une miniature), par-dessus la caméra %>
+        <div class="d-none position-absolute top-0 start-0 w-100 h-100 bg-black d-flex flex-column"
+             data-camera-target="viewer">
+          <img class="flex-grow-1 w-100" style="min-height: 0; object-fit: contain;" alt="Photo prise"
+               data-camera-target="viewerImage">
+          <div class="d-flex justify-content-between p-3 gap-2">
+            <button type="button" class="btn btn-outline-light flex-grow-1" data-action="camera#closeViewer">
+              <i class="fa-solid fa-arrow-left me-1"></i> Retour
+            </button>
+            <button type="button" class="btn btn-danger flex-grow-1" data-action="camera#remove">
+              <i class="fa-solid fa-trash me-1"></i> Supprimer
+            </button>
           </div>
         </div>
       </div>
