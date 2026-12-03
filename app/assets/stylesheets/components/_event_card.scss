@@ -55,6 +55,7 @@
   // Spotlight variant (render "shared/event_card", event: event, spotlight: true):
   // same card, green-tinted background and green border
   &--spotlight {
+    grid-column: 1 / -1; // full width of its .card-grid row, the other cards below
     border-color: $lm-green;
     background: mix($lm-green, $lm-background, 18%);
 
