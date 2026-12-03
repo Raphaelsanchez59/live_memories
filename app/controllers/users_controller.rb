@@ -1,9 +1,24 @@
 class UsersController < ApplicationController
+  before_action :set_user, only: [:show, :avatar, :lives]
+
   def show
-    @user = User.find(params[:id])
     authorize @user
-    @events = @user.events.includes(:concert_hall)
-    @month = params[:month] ? Date.parse("#{params[:month]}-01") : Date.current
+    load_lives(@user)
+
+    # Parcours de fan : chiffres calculés à partir des concerts passés
+    past_ids = @past_events.map(&:id)
+    @stats = {
+      concerts: past_ids.size,
+      halls: @past_events.map(&:concert_hall_id).uniq.size,
+      artists: EventArtist.where(event_id: past_ids).distinct.count(:artist_id),
+      memories: @user.media.count
+    }
+
+    # Nombre de photos de l'utilisateur par concert (affiché sur les billets "Derniers lives")
+    @memories_by_event = @user.media.where(event_id: past_ids).group(:event_id).count
+
+    # Profil d'un autre membre : nos concerts en commun (à venir d'abord, puis passés)
+    load_common_lives if user_signed_in? && @user != current_user
 
     # Galerie "Mes souvenirs" : médias du user, filtrés et triés
     @medias = filtered_medias(@user)
@@ -11,8 +26,14 @@ class UsersController < ApplicationController
     @genres = Artist.distinct.order(:genre).pluck(:genre).compact
   end
 
+  # Page "Mes lives" : tous les concerts, onglets Passés / À venir
+  def lives
+    authorize @user, :show?
+    load_lives(@user)
+    @memories_by_event = @user.media.where(event_id: @past_events.map(&:id)).group(:event_id).count
+  end
+
   def avatar
-    @user = User.find(params[:id])
     authorize @user
     if params[:avatar].present?
       @user.avatar.attach(params[:avatar])
@@ -23,6 +44,26 @@ class UsersController < ApplicationController
   end
 
   private
+
+  def set_user
+    @user = User.find(params[:id])
+  end
+
+  # Concerts du user séparés en "à venir" (aujourd'hui inclus) et "passés"
+  def load_lives(user)
+    events = user.events.includes(:concert_hall, event_artists: :artist)
+    @upcoming_events = events.where("date >= ?", Date.current).order(:date)
+    @past_events = events.where("date < ?", Date.current).order(date: :desc)
+  end
+
+  # Concerts que le visiteur et ce membre ont en commun
+  def load_common_lives
+    common = @user.events.where(id: current_user.events.select(:id)).includes(:concert_hall, event_artists: :artist)
+    upcoming = common.where("date >= ?", Date.current).order(:date)
+    past = common.where("date < ?", Date.current).order(date: :desc)
+    @common_count = common.count
+    @common_events = (upcoming.to_a + past.to_a).first(2)
+  end
 
   def filtered_medias(user)
     medias = user.media.includes(event: :concert_hall, file_attachment: :blob)
