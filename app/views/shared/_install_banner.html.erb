@@ -1,0 +1,39 @@
+<%# Bannière "Installer l'app" (PWA) : cachée par défaut, le controller Stimulus "install" l'affiche
+    seulement si l'installation est possible (Chrome / Android) ou si on est sur iPhone.
+    "Plus tard" la masque pendant 7 jours. Jamais affichée si le compte a déjà installé l'app. %>
+<%# Utilisation : render "shared/install_banner" %>
+
+<% unless current_user&.app_installed? %>
+  <div data-controller="install"
+       <% if current_user %>data-install-installed-url-value="<%= app_installed_user_path(current_user) %>"<% end %>>
+    <section class="d-none rounded-4 border border-success p-4 shadow" data-install-target="button"
+             style="background: linear-gradient(135deg, #0f2a1a 0%, #0b0e11 70%);"
+             aria-label="Installer l'application">
+      <div class="d-flex align-items-center gap-3 mb-3">
+        <%= image_tag "/icon.png?v=2", alt: "", width: 56, height: 56, class: "flex-shrink-0" %>
+        <div>
+          <h2 class="h5 fw-bold text-white mb-1">Installe Live Memories</h2>
+          <p class="small text-body-secondary mb-0">L'app sur ton écran d'accueil, comme une vraie application.</p>
+        </div>
+      </div>
+
+      <ul class="list-unstyled small text-white-50 mb-3 d-flex flex-column gap-1">
+        <li><i class="fa-solid fa-camera text-success me-2" aria-hidden="true"></i>Capture tes concerts en un geste</li>
+        <li><i class="fa-solid fa-bolt text-success me-2" aria-hidden="true"></i>Ouverture instantanée, en plein écran</li>
+      </ul>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="button" class="btn btn-success fw-semibold px-4" data-action="install#install">
+          <i class="fa-solid fa-download me-1" aria-hidden="true"></i> Installer l'app
+        </button>
+        <button type="button" class="btn btn-link text-body-secondary btn-sm" data-action="install#dismiss">Plus tard</button>
+      </div>
+
+      <%# Marche à suivre sur iPhone (Safari ne permet pas d'ouvrir la fenêtre d'installation) %>
+      <p class="d-none small text-white-50 mt-3 mb-0" data-install-target="iosHelp">
+        Dans Safari, touche <i class="fa-solid fa-arrow-up-from-bracket" aria-label="Partager"></i>
+        puis <strong class="text-white">« Sur l'écran d'accueil »</strong>.
+      </p>
+    </section>
+  </div>
+<% end %>

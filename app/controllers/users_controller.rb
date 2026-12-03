@@ -1,5 +1,5 @@
 class UsersController < ApplicationController
-  before_action :set_user, only: [:show, :avatar, :lives]
+  before_action :set_user, only: [:show, :avatar, :lives, :app_installed]
 
   def show
     authorize @user
@@ -41,6 +41,14 @@ class UsersController < ApplicationController
     else
       redirect_to user_path(@user), alert: "Aucune image reçue."
     end
+  end
+
+  # L'app a été ouverte depuis l'écran d'accueil : on retient qu'elle est installée
+  # (appelé en arrière-plan par le Stimulus "install", pas de page à renvoyer)
+  def app_installed
+    authorize @user
+    @user.update(app_installed: true)
+    head :ok
   end
 
   private

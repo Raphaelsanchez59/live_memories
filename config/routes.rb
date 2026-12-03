@@ -5,6 +5,7 @@ Rails.application.routes.draw do
       member do
         patch :avatar
         get :lives
+        patch :app_installed
       end
       resources :media, only: :destroy, module: :users
     end
@@ -15,9 +16,11 @@ Rails.application.routes.draw do
   resources :events do
     resources :medias, except: [:index]
     resources :messages, only: [:index, :create]
+    resources :drafts, only: :create # Brouillons : photo prise pendant le concert
   end
 
   resources :calendars, only: :create
+  resources :drafts, only: [:index, :destroy] # Brouillons : liste et suppression
 
   get "search", to: "search#index", as: :search
   get "search/suggestions", to: "search#suggestions", as: :search_suggestions
@@ -28,8 +31,8 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
   # root "posts#index"
