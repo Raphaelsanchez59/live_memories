@@ -1,13 +1,15 @@
 <%# One concert as a ticket: date on the left, title and details on the right (artist and concert hall pages).
     locals: event, title (hall name on the artist page, artists on the hall page),
-            details (array of strings, optional: city, genre...), saved (true if in the user's calendar) %>
+            details (array of strings, optional: city, genre...), saved (true if in the user's calendar),
+            spotlight (optional, true for the next upcoming concert: full row of the list, green tint, like the home) %>
 <% today = event.date == Date.current %>
+<% spotlight = local_assigns.fetch(:spotlight, false) %>
 <% meta = [
      *local_assigns.fetch(:details, []),
      (event.date.year.to_s if event.date && event.date.year != Date.current.year),
      event.start_time&.strftime("%H:%M")
    ].compact_blank.join(" · ") %>
-<%= link_to event_path(event), class: ["concert-ticket", ("concert-ticket--today" if today)] do %>
+<%= link_to event_path(event), class: ["concert-ticket", ("concert-ticket--today" if today), ("concert-ticket--spotlight" if spotlight)] do %>
   <div class="concert-ticket__date">
     <% if today %>
       <span class="concert-ticket__month">Ce soir</span>
@@ -19,7 +21,10 @@
     <% end %>
   </div>
   <div class="concert-ticket__body">
-    <div class="concert-ticket__title"><%= title %></div>
+    <div class="concert-ticket__title">
+      <% if spotlight %><span class="visually-hidden">À la une :</span><% end %>
+      <%= title %>
+    </div>
     <% if meta.present? %>
       <div class="concert-ticket__meta"><%= meta %></div>
     <% end %>

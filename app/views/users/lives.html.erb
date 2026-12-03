@@ -2,12 +2,14 @@
 
 <% upcoming_first = params[:tab] == "upcoming" %>
 
-<div class="d-flex align-items-center gap-3 mb-3">
-  <%= link_to user_path(@user), class: "btn btn-outline-secondary btn-sm", aria: { label: "Retour au profil" } do %>
-    <i class="fa-solid fa-arrow-left"></i>
-  <% end %>
+<%# Retour au profil, même bouton que sur les autres pages %>
+<%= link_to user_path(@user), class: "btn btn-sm btn-outline-secondary mb-3" do %>
+  <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour
+<% end %>
+
+<div class="page-header mb-3">
   <div>
-    <h1 class="h4 fw-bold mb-0"><%= @user == current_user ? "Mes lives" : "Lives de #{@user.nickname}" %></h1>
+    <h1 class="h4 fw-bold"><%= @user == current_user ? "Mes lives" : "Lives de #{@user.nickname}" %></h1>
     <p class="small text-body-secondary mb-0"><%= @past_events.size %> passés · <%= @upcoming_events.size %> à venir</p>
   </div>
 </div>
@@ -32,26 +34,13 @@
 
 <div class="tab-content">
   <div class="tab-pane fade <%= 'show active' unless upcoming_first %>" id="lives-past" role="tabpanel">
-    <% if @past_events.any? %>
-      <div class="ticket-grid">
-        <% @past_events.each do |event| %>
-          <%= render "users/ticket", event: event, memories_count: @memories_by_event[event.id] || 0 %>
-        <% end %>
-      </div>
-    <% else %>
-      <p class="text-body-secondary small">Aucun concert passé pour le moment.</p>
-    <% end %>
+    <%= render "users/concert_list", user: @user, events: @past_events, past: true,
+               saved_ids: @my_event_ids, memories_by_event: @memories_by_event,
+               empty_message: "Aucun concert passé pour le moment." %>
   </div>
 
   <div class="tab-pane fade <%= 'show active' if upcoming_first %>" id="lives-upcoming" role="tabpanel">
-    <% if @upcoming_events.any? %>
-      <div class="ticket-grid">
-        <% @upcoming_events.each do |event| %>
-          <%= render "users/ticket", event: event %>
-        <% end %>
-      </div>
-    <% else %>
-      <p class="text-body-secondary small">Aucun concert à venir pour le moment.</p>
-    <% end %>
+    <%= render "users/concert_list", user: @user, events: @upcoming_events, past: false,
+               saved_ids: @my_event_ids, empty_message: "Aucun concert à venir pour le moment." %>
   </div>
 </div>

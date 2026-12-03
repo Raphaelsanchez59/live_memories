@@ -10,17 +10,11 @@
   </div>
 
   <% if events.any? %>
-    <div class="d-flex flex-column gap-2">
+    <div class="concert-tickets">
       <% events.each do |event| %>
-        <% past = event.date < Date.current %>
-        <%= link_to event_path(event), class: "d-flex justify-content-between align-items-center gap-3 p-3 rounded-3 border text-decoration-none" do %>
-          <span class="d-flex flex-column">
-            <span class="badge align-self-start mb-1 <%= past ? 'text-bg-secondary' : 'text-bg-success' %>"><%= past ? "Passé" : "À venir" %></span>
-            <strong class="text-success"><%= event.title %></strong>
-            <small class="text-body-secondary"><%= event.concert_hall.name %> · <%= event.concert_hall.address_city %></small>
-          </span>
-          <small class="fw-bold text-success text-nowrap"><%= l(event.date, format: "%d/%m") %></small>
-        <% end %>
+        <%# Tous ces concerts sont dans le calendrier du visiteur : pas de badge "Dans mon calendrier" %>
+        <%= render "shared/concert_ticket", event: event, title: event.title,
+                   details: [event.concert_hall.name, event.concert_hall.address_city], saved: false %>
       <% end %>
     </div>
   <% else %>
