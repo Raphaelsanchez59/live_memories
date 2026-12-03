@@ -15,10 +15,9 @@ class Media < ApplicationRecord
     if file.content_type.start_with?('image/')
       update_column(:media_type, 'image')
     elsif file.content_type.start_with?('video/')
-      file.open do |tempfile|
-        test = Cloudinary::Uploader.upload(tempfile.path, resource_type: :video)
-        update_columns(media_type: 'video', duration: test["duration"])
-      end
+      # No Cloudinary call here: the video is already uploaded by Active Storage. Sending it again only to read
+      # its duration left an orphan copy on Cloudinary for each video (duration is not displayed anywhere)
+      update_column(:media_type, 'video')
     else
       update_column(:media_type, 'autre')
     end

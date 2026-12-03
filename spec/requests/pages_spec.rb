@@ -68,6 +68,15 @@ RSpec.describe "Pages", type: :request do
           expect(response.body).to include('<span class="mini-calendar__day">20</span>')
         end
 
+        it "lists the most followed upcoming concerts with their number of users" do
+          Calendar.create!(user: create(:user), event: my_event)
+
+          get root_path
+
+          expect(response.body).to include("Les plus suivis sur Live Memories", "Le Hangar 42 · 2 inscrits")
+          expect(response.body).to include("Dans mon calendrier")
+        end
+
         it "falls back to the current month when the month param is invalid" do
           get root_path(month: "n'importe quoi")
 

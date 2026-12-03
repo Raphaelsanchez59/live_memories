@@ -3,7 +3,6 @@
   <%# To add a block, render it as a new child here (no margin needed on the partial itself). %>
   <div class="page-stack">
     <%= render "shared/now_card" %>
-
     <%# Desktop (lg+): concerts on the left, calendar in a side column on the right (placed by grid-column in _page.scss). %>
     <%# Mobile: concerts first, then the calendar (HTML order). %>
     <div class="page-columns">
@@ -11,7 +10,7 @@
         <section aria-labelledby="home-events-title">
           <%# Titre + lien vers la page "Mes lives" (tous les concerts, onglets Passés / À venir) %>
           <div class="d-flex justify-content-between align-items-baseline gap-3">
-            <h2 id="home-events-title" class="section-title">Mes concerts</h2>
+            <h2 id="home-events-title" class="section-title">Mes Lives</h2>
             <%= link_to "Tout voir", lives_user_path(current_user), class: "small fw-semibold text-nowrap" %>
           </div>
           <% if @spotlight_event.present? %>
@@ -24,8 +23,23 @@
             </p>
           <% end %>
         </section>
-      </div>
 
+        <% if @popular_events.any? %>
+          <%# Top 5 des concerts à venir avec le plus d'inscrits (Event.most_followed) %>
+          <section aria-labelledby="home-popular-title">
+            <h2 id="home-popular-title" class="section-title">Les plus suivis sur Live Memories</h2>
+            <div class="concert-tickets">
+              <% @popular_events.each do |event| %>
+                <%# plural: is required: Rails has no French plural rules ("3 inscrit" otherwise) %>
+                <%= render "shared/concert_ticket", event: event, title: event.title,
+                           details: [event.concert_hall.name,
+                                     pluralize(event.attendees_count, "inscrit", plural: "inscrits")],
+                           saved: @popular_saved_ids.include?(event.id) %>
+              <% end %>
+            </div>
+          </section>
+        <% end %>
+      </div>
       <aside class="page-columns__aside" aria-labelledby="home-calendar-title">
         <h2 id="home-calendar-title" class="section-title">Votre calendrier</h2>
         <%= render "shared/mini_calendar", events: @calendar_events, month: @month %>

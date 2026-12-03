@@ -1,0 +1,290 @@
+[
+  {
+    "id": "jambase:16018438",
+    "name": "Orelsan at Le Dôme de Marseille",
+    "url": "https://www.jambase.com/show/orelsan-le-dome-de-marseille-20261203",
+    "date": "2026-12-03",
+    "start_time": "19:30",
+    "venue": {
+      "id": "jambase:423002",
+      "name": "Le Dôme de Marseille",
+      "street": "48, avenue Saint Just",
+      "zip": "13004",
+      "city": "Marseille",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15008327",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261209",
+    "date": "2026-12-09",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15008324",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261210",
+    "date": "2026-12-10",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15077833",
+    "name": "Superbus at Arkéa Arena",
+    "url": "https://www.jambase.com/show/superbus-arkea-arena-20261209",
+    "date": "2026-12-09",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:3538278",
+      "name": "Arkéa Arena",
+      "street": "48-50 Avenue Jean Alfonséa",
+      "zip": "33270",
+      "city": "Floirac",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:270177",
+        "name": "Superbus",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:15077830",
+    "name": "Superbus at Le Liberté (Main Hall)",
+    "url": "https://www.jambase.com/show/superbus-le-liberte-main-hall-20261210",
+    "date": "2026-12-10",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:9104226",
+      "name": "Le Liberté (Main Hall)",
+      "street": "1 Esplanade Charles de Gaulle",
+      "zip": "35000",
+      "city": "Rennes",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:270177",
+        "name": "Superbus",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:15077836",
+    "name": "Superbus at Zenith Nantes Metropole",
+    "url": "https://www.jambase.com/show/superbus-zenith-nantes-metropole-20261216",
+    "date": "2026-12-16",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:423103",
+      "name": "Zenith Nantes Metropole",
+      "street": "ZAC d'Ar Mor, Boulevard du Zénith",
+      "zip": "44800",
+      "city": "Saint-Herblain",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:270177",
+        "name": "Superbus",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:16079892",
+    "name": "Magic System at Zenith",
+    "url": "https://www.jambase.com/show/magic-system-zenith-20270205",
+    "date": "2027-02-05",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:423093",
+      "name": "Zenith",
+      "street": "99 bis Avenue de l'Hippodrome",
+      "zip": "80000",
+      "city": "Amiens",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:8667018",
+        "name": "Magic System",
+        "genre": "Edm",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:16079953",
+    "name": "Magic System at Le Galaxie",
+    "url": "https://www.jambase.com/show/magic-system-le-galaxie-20270206",
+    "date": "2027-02-06",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:672673",
+      "name": "Le Galaxie",
+      "street": "57360 Rue des Artistes",
+      "zip": "57360",
+      "city": "Amneville",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:8667018",
+        "name": "Magic System",
+        "genre": "Edm",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:16079895",
+    "name": "Magic System at Zenith",
+    "url": "https://www.jambase.com/show/magic-system-zenith-20270207",
+    "date": "2027-02-07",
+    "start_time": "19:00",
+    "venue": {
+      "id": "jambase:423187",
+      "name": "Zenith",
+      "street": "Rue de Colchide",
+      "zip": "21000",
+      "city": "Dijon",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:8667018",
+        "name": "Magic System",
+        "genre": "Edm",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:16709463",
+    "name": "Charlie Winston at Espace Culturel le Champilambart",
+    "url": "https://www.jambase.com/show/charlie-winston-espace-culturel-le-champilambart-20261204",
+    "date": "2026-12-04",
+    "start_time": "20:30",
+    "venue": {
+      "id": "jambase:9228193",
+      "name": "Espace Culturel le Champilambart",
+      "street": "13 Route des Dorices",
+      "zip": "44330",
+      "city": "Vallet",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:266668",
+        "name": "Charlie Winston",
+        "genre": "Indie",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2017/02/charlie-winston-charlie-winston-8b868a89-fd62-47a3-b8d6-dab460b30f69_240961_TABLET_LANDSCAPE_LARGE_16_9-1480x832.jpg"
+      }
+    ]
+  },
+  {
+    "id": "jambase:16643826",
+    "name": "Charlie Winston at Le Carre D’argent",
+    "url": "https://www.jambase.com/show/charlie-winston-le-carre-dargent-20261205",
+    "date": "2026-12-05",
+    "start_time": "20:30",
+    "venue": {
+      "id": "jambase:423284",
+      "name": "Le Carre D’argent",
+      "street": "Allée du Brivet",
+      "zip": "44160",
+      "city": "Pontchâteau",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:266668",
+        "name": "Charlie Winston",
+        "genre": "Indie",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2017/02/charlie-winston-charlie-winston-8b868a89-fd62-47a3-b8d6-dab460b30f69_240961_TABLET_LANDSCAPE_LARGE_16_9-1480x832.jpg"
+      }
+    ]
+  },
+  {
+    "id": "jambase:16763457",
+    "name": "Charlie Winston at Theater of Eden",
+    "url": "https://www.jambase.com/show/charlie-winston-theater-of-eden-20261219",
+    "date": "2026-12-19",
+    "start_time": "20:45",
+    "venue": {
+      "id": "jambase:14865784",
+      "name": "Theater of Eden",
+      "street": "28 Avenue Jean Jaurès",
+      "zip": "13560",
+      "city": "Sénas",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:266668",
+        "name": "Charlie Winston",
+        "genre": "Indie",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2017/02/charlie-winston-charlie-winston-8b868a89-fd62-47a3-b8d6-dab460b30f69_240961_TABLET_LANDSCAPE_LARGE_16_9-1480x832.jpg"
+      }
+    ]
+  }
+]
