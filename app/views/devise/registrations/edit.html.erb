@@ -12,10 +12,27 @@
           <h2 class="h6 text-uppercase text-muted mb-3">Profil</h2>
           <%= f.input :nickname, label: "Pseudo", required: true %>
           <%= f.input :address_street, label: "Rue", required: false %>
-          <div class="row">
-            <div class="col-5"><%= f.input :address_zip, label: "Code postal", required: false %></div>
-            <div class="col-7"><%= f.input :address_city, label: "Ville", required: false %></div>
+
+          <%# Code postal + ville : chacun peut remplir l'autre (Stimulus city-autocomplete, API geo.api.gouv.fr) %>
+          <div class="row" data-controller="city-autocomplete">
+            <div class="col-5">
+              <%= f.input :address_zip, label: "Code postal", required: false,
+                    input_html: { autocomplete: "postal-code", inputmode: "numeric",
+                                  data: { city_autocomplete_target: "zip",
+                                          action: "input->city-autocomplete#searchByZip" } } %>
+            </div>
+            <div class="col-7 position-relative">
+              <%= f.input :address_city, label: "Ville", required: false,
+                    input_html: { autocomplete: "off",
+                                  data: { city_autocomplete_target: "input",
+                                          action: "input->city-autocomplete#search blur->city-autocomplete#close keydown.esc->city-autocomplete#close" } } %>
+              <%# Suggestions, posées juste sous le champ Ville %>
+              <div class="list-group position-absolute shadow d-none"
+                   style="z-index: 1050; top: calc(100% - 1rem); left: calc(var(--bs-gutter-x) * .5); right: calc(var(--bs-gutter-x) * .5);"
+                   data-city-autocomplete-target="list"></div>
+            </div>
           </div>
+
           <%= f.input :address_country, label: "Pays", required: false, as: :string %>
 
           <h2 class="h6 text-uppercase text-muted mt-4 mb-3">Compte</h2>
