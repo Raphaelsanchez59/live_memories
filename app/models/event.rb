@@ -1,7 +1,7 @@
 class Event < ApplicationRecord
   include PgSearch::Model
 
-  multisearchable against: %i[artist_names concert_hall_name]
+  multisearchable against: %i[name artist_names concert_hall_name]
 
   belongs_to :concert_hall
   has_many :event_artists, dependent: :destroy
@@ -12,19 +12,25 @@ class Event < ApplicationRecord
   has_many :reviews, as: :reviewable, dependent: :destroy
   has_many :messages, dependent: :destroy
 
+  validates :jambase_id, uniqueness: true, allow_nil: true
+  # One concert per hall and per day
+  validates :date, uniqueness: { scope: :concert_hall_id }, allow_nil: true
+
+  # Text indexed by the search. name_key is added because PgSearch drops apostrophes:
+  # "L'Écho" alone becomes "lecho", and "echo" would not find it
   def artist_names
-    artists.pluck(:name).join(" ")
+    artists.pluck(:name, :name_key).flatten.compact.join(" ")
   end
 
   def concert_hall_name
-    concert_hall.name
+    [concert_hall.name, concert_hall.name_key].compact.join(" ")
   end
 
-  # Display name of the concert (there is no title column): its artists, headliner first
-  # e.g. "Marée Basse, Les Ombres" — falls back to the concert hall name when there is no artist yet
+  # Display name of the concert: its artists, headliner first (e.g. "Marée Basse, Les Ombres"),
+  # else its name (JamBase event name, e.g. "Orelsan at Le Dôme"), else the concert hall name
   def title
     names = event_artists.sort_by { |event_artist| event_artist.headliner ? 0 : 1 }.map { |ea| ea.artist.name }
-    names.join(", ").presence || concert_hall.name
+    names.join(", ").presence || name.presence || concert_hall.name
   end
 
   def self.spotlight_and_others

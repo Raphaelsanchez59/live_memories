@@ -1,0 +1,42 @@
+{
+  "@type": "Concert",
+  "name": "Marée Basse at La Cigale",
+  "identifier": "jambase:16000001",
+  "url": "https://www.jambase.com/show/maree-basse-la-cigale-20270304",
+  "eventStatus": "scheduled",
+  "startDate": "2027-03-04T20:30:00",
+  "endDate": "2027-03-04",
+  "doorTime": "",
+  "location": {
+    "@type": "Venue",
+    "name": "La Cigale",
+    "identifier": "jambase:9500001",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "120 Boulevard de Rochechouart",
+      "addressLocality": "Paris",
+      "postalCode": "75018 ",
+      "addressCountry": { "@type": "Country", "identifier": "FR", "name": "France", "alternateName": "FRA" },
+      "x-timezone": "Europe/Paris"
+    }
+  },
+  "performer": [
+    {
+      "@type": "MusicGroup",
+      "name": "Les Ombres",
+      "identifier": "jambase:50002",
+      "genre": ["indie"],
+      "x-performanceRank": 2,
+      "x-isHeadliner": false
+    },
+    {
+      "@type": "MusicGroup",
+      "name": "Marée Basse",
+      "identifier": "jambase:50001",
+      "image": "https://www.jambase.com/wp-content/uploads/2027/01/maree-basse-1480x832.jpg",
+      "genre": ["hip-hop-rap", "rock"],
+      "x-performanceRank": 1,
+      "x-isHeadliner": true
+    }
+  ]
+}

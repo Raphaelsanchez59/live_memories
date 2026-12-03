@@ -10,9 +10,10 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_155504) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_150100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "unaccent"
 
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
@@ -61,6 +62,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_155504) do
     t.text "bio"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "name_key"
+    t.string "jambase_id"
+    t.index ["jambase_id"], name: "index_artists_on_jambase_id", unique: true
+    t.index ["name_key"], name: "index_artists_on_name_key", unique: true
   end
 
   create_table "calendars", force: :cascade do |t|
@@ -82,6 +87,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_155504) do
     t.string "phone_number"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "name_key"
+    t.string "jambase_id"
+    t.index ["jambase_id"], name: "index_concert_halls_on_jambase_id", unique: true
+    t.index ["name_key", "address_zip"], name: "index_concert_halls_on_name_key_and_address_zip", unique: true
   end
 
   create_table "event_artists", force: :cascade do |t|
@@ -101,7 +110,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_155504) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.time "start_time"
+    t.string "jambase_id"
+    t.string "name"
+    t.index ["concert_hall_id", "date"], name: "index_events_on_concert_hall_id_and_date", unique: true
     t.index ["concert_hall_id"], name: "index_events_on_concert_hall_id"
+    t.index ["jambase_id"], name: "index_events_on_jambase_id", unique: true
   end
 
   create_table "likes", force: :cascade do |t|

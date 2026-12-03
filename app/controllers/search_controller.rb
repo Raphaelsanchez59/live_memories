@@ -6,6 +6,7 @@ class SearchController < ApplicationController
     skip_policy_scope
     @query = params[:query]
     @results = @query.present? ? search(@query) : []
+    @external_results = user_signed_in? && @query.present? ? external_search(@query) : []
   end
 
   def suggestions
@@ -19,5 +20,11 @@ class SearchController < ApplicationController
 
   def search(query, limit: nil)
     PgSearch.multisearch(query).includes(:searchable).limit(limit).map(&:searchable)
+  end
+
+  def external_search(query)
+    concerts = JambaseClient.search(query)
+    known_ids = Event.where(jambase_id: concerts.pluck(:id)).pluck(:jambase_id)
+    concerts.reject { |concert| known_ids.include?(concert[:id]) }
   end
 end

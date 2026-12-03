@@ -1,0 +1,128 @@
+// Page header (shared/_hero), mobile first: photo with the title on top, or a gradient with an icon
+// without photo. Used by the artist and concert hall pages.
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3; // taller on a phone, the photo fills the screen width
+  border-radius: 1.25rem;
+  // Shown when there is no photo
+  background: linear-gradient(135deg, mix($lm-green, $lm-surface, 35%), $lm-background);
+
+  @include media-breakpoint-up(md) {
+    aspect-ratio: 21 / 9; // wide banner on larger screens
+    max-height: 420px;
+  }
+
+  // JamBase press photos are landscape (1480x832), faces usually in the upper part
+  &__photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+  }
+
+  &__icon {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 4rem;
+    color: rgba($lm-text-light, 0.25);
+  }
+
+  // Dark gradient at the bottom so the title stays readable on any photo
+  &__overlay {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 4rem 1.25rem 1.25rem;
+    background: linear-gradient(to top, rgba($lm-background, 0.95), rgba($lm-background, 0));
+
+    @include media-breakpoint-up(md) {
+      padding: 6rem 2rem 1.75rem;
+    }
+  }
+
+  &__chip {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: $lm-lavender;
+    color: $lm-text-dark;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+    overflow-wrap: anywhere; // long names never overflow on a small screen
+
+    @include media-breakpoint-up(md) {
+      font-size: 3rem;
+    }
+  }
+
+  &__subtitle {
+    margin: 0.5rem 0 0;
+    color: $lm-text-light;
+    font-size: 0.9rem;
+  }
+
+  // Without photo (e.g. concert halls): a compact banner as tall as its text, the icon in the corner
+  &--no-photo {
+    display: flex;
+    align-items: flex-end;
+    aspect-ratio: auto;
+    min-height: 12rem;
+
+    .hero__overlay {
+      position: relative;
+      width: 100%;
+      padding-top: 4rem;
+      background: none;
+    }
+
+    .hero__icon {
+      top: 1.25rem;
+      right: 1.25rem;
+      left: auto;
+      transform: none;
+      font-size: 3rem;
+    }
+  }
+}
+
+// Buttons under the hero. On a phone: main action full width, the others share the next row.
+// From md: buttons side by side, normal size.
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  > .btn {
+    flex: 1 1 0;
+    white-space: nowrap;
+  }
+
+  > .hero-actions__main {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+
+  @include media-breakpoint-up(md) {
+    > .btn,
+    > .hero-actions__main {
+      flex: 0 0 auto;
+    }
+  }
+}
