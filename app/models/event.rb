@@ -16,12 +16,14 @@ class Event < ApplicationRecord
   # One concert per hall and per day
   validates :date, uniqueness: { scope: :concert_hall_id }, allow_nil: true
 
+  # Text indexed by the search. name_key is added because PgSearch drops apostrophes:
+  # "L'Écho" alone becomes "lecho", and "echo" would not find it
   def artist_names
-    artists.pluck(:name).join(" ")
+    artists.pluck(:name, :name_key).flatten.compact.join(" ")
   end
 
   def concert_hall_name
-    concert_hall.name
+    [concert_hall.name, concert_hall.name_key].compact.join(" ")
   end
 
   # Display name of the concert: its artists, headliner first (e.g. "Marée Basse, Les Ombres"),

@@ -20,6 +20,17 @@ RSpec.describe "Search", type: :request do
     expect(response.body).to include(concert_hall_path(hall), event_path(event))
   end
 
+  it "GET /search ignores accents and leading articles with an apostrophe" do
+    echo = ConcertHall.create!(name: "L'Écho", address_zip: "69007")
+    maree = Artist.create!(name: "Marée Basse")
+
+    get search_path(query: "maree")
+    expect(response.body).to include(artist_path(maree))
+
+    get search_path(query: "echo")
+    expect(response.body).to include(concert_hall_path(echo))
+  end
+
   it "GET /search/suggestions renders suggestions without the layout" do
     get search_suggestions_path(query: "nova")
     expect(response.body).to include("Nova Kid")

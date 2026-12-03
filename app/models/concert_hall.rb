@@ -2,7 +2,8 @@ class ConcertHall < ApplicationRecord
   include PgSearch::Model
   include NameKeyable
 
-  multisearchable against: %i[name address_street address_city address_zip]
+  # name_key: PgSearch drops apostrophes ("L'Écho" -> "lecho"), the key keeps "echo"
+  multisearchable against: %i[name name_key address_street address_city address_zip]
 
   has_many :events, dependent: :destroy
   has_many :reviews, as: :reviewable, dependent: :destroy
