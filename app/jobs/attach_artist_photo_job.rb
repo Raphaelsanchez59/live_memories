@@ -16,8 +16,20 @@ class AttachArtistPhotoJob < ApplicationJob
     return unless uri.is_a?(URI::HTTPS) && uri.host == IMAGE_HOST
 
     file = uri.open(open_timeout: 5, read_timeout: 10)
-    return unless file.content_type.start_with?("image/") && file.size <= MAX_SIZE
+    # JamBase can lie (a JPEG named .png and sent as image/png): trust the bytes, not the URL or the header
+    content_type = Marcel::MimeType.for(file)
+    return unless content_type.start_with?("image/") && file.size <= MAX_SIZE
 
-    artist.photo.attach(io: file, filename: File.basename(uri.path), content_type: file.content_type)
+    artist.photo.attach(io: file, filename: filename_for(uri, content_type), content_type: content_type)
+  end
+
+  private
+
+  # The extension must match the real format: Cloudinary stores the image in its real format, and Active Storage
+  # downloads it back with the filename's extension to analyze it. With a wrong extension, Cloudinary converts the
+  # image, the checksum no longer matches and the analysis fails (ActiveStorage::IntegrityError).
+  def filename_for(uri, content_type)
+    extension = Marcel::Magic.new(content_type).extensions.first
+    "#{File.basename(uri.path, '.*')}.#{extension}"
   end
 end
