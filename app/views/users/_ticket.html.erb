@@ -1,0 +1,26 @@
+<%# Billet d'un concert (profil, page "Mes lives") %>
+<%# Utilisation : render "users/ticket", event: event, memories_count: 3 (memories_count seulement pour un concert passé) %>
+
+<% past = event.date < Date.current %>
+<% days = (event.date - Date.current).to_i %>
+<% tag = if past
+           count = local_assigns.fetch(:memories_count, 0)
+           "#{count} #{count > 1 ? 'photos' : 'photo'}"
+         elsif days.zero? then "Ce soir"
+         elsif days == 1 then "Demain"
+         else "J-#{days}"
+         end %>
+
+<%= link_to event_path(event), class: "ticket #{'ticket--past' if past}" do %>
+  <span class="ticket__top">
+    <span class="d-flex flex-column">
+      <span class="ticket__day"><%= event.date.strftime("%d") %></span>
+      <span class="ticket__month"><%= l(event.date, format: "%b", locale: :fr).delete(".").upcase %></span>
+    </span>
+    <span class="ticket__tag"><%= tag %></span>
+  </span>
+  <span class="ticket__body">
+    <span class="ticket__title"><%= event.title %></span>
+    <span class="ticket__place"><%= [event.concert_hall.name, event.concert_hall.address_city].compact.join(" · ") %></span>
+  </span>
+<% end %>

@@ -1,0 +1,29 @@
+<%# Profil d'un autre membre : nos concerts en commun (2 max, à venir d'abord) %>
+<%# Utilisation : render "users/common_lives", events: @common_events, count: @common_count %>
+
+<section>
+  <div class="d-flex justify-content-between align-items-baseline mb-2">
+    <h2 class="section-title mb-0">Vos concerts en commun</h2>
+    <% if count > 2 %>
+      <span class="small text-body-secondary"><%= count %> au total</span>
+    <% end %>
+  </div>
+
+  <% if events.any? %>
+    <div class="d-flex flex-column gap-2">
+      <% events.each do |event| %>
+        <% past = event.date < Date.current %>
+        <%= link_to event_path(event), class: "d-flex justify-content-between align-items-center gap-3 p-3 rounded-3 border text-decoration-none" do %>
+          <span class="d-flex flex-column">
+            <span class="badge align-self-start mb-1 <%= past ? 'text-bg-secondary' : 'text-bg-success' %>"><%= past ? "Passé" : "À venir" %></span>
+            <strong class="text-success"><%= event.title %></strong>
+            <small class="text-body-secondary"><%= event.concert_hall.name %> · <%= event.concert_hall.address_city %></small>
+          </span>
+          <small class="fw-bold text-success text-nowrap"><%= l(event.date, format: "%d/%m") %></small>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-body-secondary small">Aucun concert en commun pour l'instant.</p>
+  <% end %>
+</section>

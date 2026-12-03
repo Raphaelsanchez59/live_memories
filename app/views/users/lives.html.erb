@@ -1,0 +1,57 @@
+<% content_for :title, "Lives de #{@user.nickname}" %>
+
+<% upcoming_first = params[:tab] == "upcoming" %>
+
+<div class="d-flex align-items-center gap-3 mb-3">
+  <%= link_to user_path(@user), class: "btn btn-outline-secondary btn-sm", aria: { label: "Retour au profil" } do %>
+    <i class="fa-solid fa-arrow-left"></i>
+  <% end %>
+  <div>
+    <h1 class="h4 fw-bold mb-0"><%= @user == current_user ? "Mes lives" : "Lives de #{@user.nickname}" %></h1>
+    <p class="small text-body-secondary mb-0"><%= @past_events.size %> passés · <%= @upcoming_events.size %> à venir</p>
+  </div>
+</div>
+
+<%# Onglets Bootstrap : Passés en premier (ouvert par défaut), À venir ensuite %>
+<ul class="nav nav-pills nav-fill mb-3 p-1 rounded-3 border border-secondary-subtle bg-body-tertiary" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link <%= 'active' unless upcoming_first %>" type="button" role="tab"
+            data-bs-toggle="tab" data-bs-target="#lives-past"
+            aria-controls="lives-past" aria-selected="<%= !upcoming_first %>">
+      Passés <span class="badge text-bg-dark ms-1"><%= @past_events.size %></span>
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link <%= 'active' if upcoming_first %>" type="button" role="tab"
+            data-bs-toggle="tab" data-bs-target="#lives-upcoming"
+            aria-controls="lives-upcoming" aria-selected="<%= upcoming_first %>">
+      À venir <span class="badge text-bg-dark ms-1"><%= @upcoming_events.size %></span>
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content">
+  <div class="tab-pane fade <%= 'show active' unless upcoming_first %>" id="lives-past" role="tabpanel">
+    <% if @past_events.any? %>
+      <div class="ticket-grid">
+        <% @past_events.each do |event| %>
+          <%= render "users/ticket", event: event, memories_count: @memories_by_event[event.id] || 0 %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-body-secondary small">Aucun concert passé pour le moment.</p>
+    <% end %>
+  </div>
+
+  <div class="tab-pane fade <%= 'show active' if upcoming_first %>" id="lives-upcoming" role="tabpanel">
+    <% if @upcoming_events.any? %>
+      <div class="ticket-grid">
+        <% @upcoming_events.each do |event| %>
+          <%= render "users/ticket", event: event %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-body-secondary small">Aucun concert à venir pour le moment.</p>
+    <% end %>
+  </div>
+</div>
