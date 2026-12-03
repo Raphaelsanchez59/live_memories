@@ -4,8 +4,9 @@ class MediasController < ApplicationController
 
 
   def show
-    authorize @media
     @event = @media.event
+    @review = Review.new
+    authorize @media
   end
 
   def new
@@ -42,7 +43,8 @@ class MediasController < ApplicationController
     authorize @media
 
     @media.destroy
-    redirect_to event_path(@event)
+    redirect_to event_path(@event), notice: "Media supprimée !"
+
   end
 
   private
@@ -53,10 +55,6 @@ class MediasController < ApplicationController
 
   def set_media
     @media = Media.find(params[:id])
-  end
-
-  def set_media_data
-
   end
 
   def media_params

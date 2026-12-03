@@ -14,13 +14,18 @@ Rails.application.routes.draw do
   resources :artists
   resources :articles
   resources :events do
-    resources :medias, except: [:index]
+    resources :medias, except: [:index] do
+      resources :reviews
+    end
     resources :messages, only: [:index, :create]
     resources :drafts, only: :create # Brouillons : photo prise pendant le concert
   end
 
   resources :calendars, only: :create
+<<<<<<< Updated upstream
   resources :drafts, only: [:index, :destroy] # Brouillons : liste et suppression
+=======
+>>>>>>> Stashed changes
 
   get "search", to: "search#index", as: :search
   get "search/suggestions", to: "search#suggestions", as: :search_suggestions
