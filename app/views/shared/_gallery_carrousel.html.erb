@@ -1,6 +1,8 @@
 <% medias = event.medias.includes(file_attachment: :blob).select { |medium| medium.file.attached? } %>
 <% if medias.any? %>
-  <div id="eventGalleryCarousel" class="carousel slide event-gallery-carousel">
+  <div id="eventGalleryCarousel" class="carousel slide event-gallery-carousel"
+        data-controller="carousel-video"
+        data-action="slid.bs.carousel->carousel-video#playActive">
     <% if medias.size > 1 %>
       <div class="carousel-indicators">
         <% medias.each_with_index do |_medium, index| %>
@@ -19,17 +21,28 @@
     <div class="carousel-inner">
       <% medias.each_with_index do |medium, index| %>
         <div class="carousel-item <%= 'active' if index.zero? %>">
-          <%= link_to event_media_path(event, medium), class: "d-block event-gallery-carousel__link" do %>
-            <% if medium.file.video? %>
-              <div class="event-gallery-carousel__video">
+          <% if medium.file.video? %>
+            <%# Instagram-like preview: muted loop, played by Stimulus when its slide is visible; tap opens the show %>
+            <div class="position-relative">
+              <%= link_to event_media_path(event, medium),
+                    class: "d-block event-gallery-carousel__link",
+                    aria: { label: "Voir la vidéo" } do %>
                 <%= video_tag url_for(medium.file),
                       class: "d-block w-100 event-gallery-carousel__img",
-                      muted: true, playsinline: true, preload: "metadata" %>
-                <span class="event-gallery-carousel__play" aria-hidden="true">
-                  <i class="fa-solid fa-play"></i>
-                </span>
-              </div>
-            <% else %>
+                      muted: true, loop: true, playsinline: true, preload: "metadata",
+                      data: { carousel_video_target: "video" } %>
+              <% end %>
+              <%# Sound toggle: next to the link (a button can't live inside a link) %>
+              <button type="button"
+                      class="btn btn-link text-primary fs-4 position-absolute bottom-0 end-0 m-2"
+                      aria-label="Activer le son"
+                      data-carousel-video-target="soundButton"
+                      data-action="carousel-video#toggleSound">
+                <i class="fa-solid fa-volume-xmark" aria-hidden="true"></i>
+              </button>
+            </div>
+          <% else %>
+            <%= link_to event_media_path(event, medium), class: "d-block event-gallery-carousel__link" do %>
               <%= image_tag medium.file, class: "d-block w-100 event-gallery-carousel__img", alt: "Média #{index + 1}" %>
             <% end %>
           <% end %>

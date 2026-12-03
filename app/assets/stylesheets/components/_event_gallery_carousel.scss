@@ -13,6 +13,12 @@
     object-fit: cover;
   }
 
+  // Media show page: keep the original ratio (no crop), e.g. vertical phone videos
+  &__img--original {
+    max-height: 80vh;
+    object-fit: contain;
+  }
+
   &__video {
     position: relative;
   }
