@@ -12,15 +12,16 @@ class MediaPolicy < ApplicationPolicy
   end
 
   def update?
-    true
+    record.user == user
   end
 
   def destroy?
-    true
+    record.user == user
   end
   class Scope < ApplicationPolicy::Scope
     def resolve
       scope.all
     end
   end
+
 end

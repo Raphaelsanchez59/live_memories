@@ -6,10 +6,18 @@
       <%= cl_image_tag(@media.file.key, crop: :fill) %>
     <% end %>
   <% end %>
-  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mt-3">
     <h2><%= @media.name %></h2>
     <p class="fw-bold">Crée le : <%= @media.created_at.strftime("%d/%m/%Y à %H:%M") %> posté par <%= link_to @media.user.nickname, user_path(@media.user), class: "text-decoration-none" %></p>
   </div>
   <p class="text-end"></p>
   <p><%= @media.content %></p>
+  <div class="d-flex  justify-content-between">
+    <% if policy(@media).edit? %>
+      <%= link_to "Modifier le media", edit_event_media_path, class: "btn btn-primary" %>
+    <% end %>
+    <% if policy(@media).edit? %>
+      <%= link_to "Supprimer le media", event_media_path(@event, @media), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "btn btn-danger" %>
+    <% end %>
+  </div>
 </div>
