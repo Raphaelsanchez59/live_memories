@@ -33,6 +33,18 @@ class Event < ApplicationRecord
     names.join(", ").presence || name.presence || concert_hall.name
   end
 
+  # Upcoming concerts with the most users who added them to their calendar, the soonest first in case of a tie.
+  # Each event gets a virtual attendees_count attribute (COUNT computed by the database in one query)
+  def self.most_followed(limit = 5)
+    joins(:calendars)
+      .where(date: Date.current..)
+      .group(:id)
+      .select("events.*, COUNT(calendars.id) AS attendees_count")
+      .order("attendees_count DESC", :date)
+      .limit(limit)
+      .includes(:concert_hall, event_artists: :artist)
+  end
+
   def self.spotlight_and_others
     events = includes(:concert_hall, event_artists: :artist).order(:date)
 

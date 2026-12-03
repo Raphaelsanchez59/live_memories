@@ -14,6 +14,11 @@ class PagesController < ApplicationController
     @calendar_events = current_user.events
                                    .where(date: @month.all_month)
                                    .includes(:concert_hall)
+
+    # Top 5 of the upcoming concerts with the most users on Live Memories,
+    # plus the ones already in the user's calendar (one query)
+    @popular_events = Event.most_followed
+    @popular_saved_ids = current_user.calendars.where(event_id: @popular_events.map(&:id)).pluck(:event_id)
   end
 
   private

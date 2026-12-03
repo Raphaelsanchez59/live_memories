@@ -23,6 +23,40 @@ RSpec.describe Event, type: :model do
     end
   end
 
+  describe ".most_followed" do
+    let(:hall) { ConcertHall.create!(name: "Le Phare", address_zip: "44000") }
+    let(:users) { create_list(:user, 3) }
+
+    def event_with_attendees(date, count)
+      Event.create!(concert_hall: hall, date: date).tap do |event|
+        users.first(count).each { |user| Calendar.create!(user: user, event: event) }
+      end
+    end
+
+    it "lists the upcoming concerts with the most users first, the soonest first in case of a tie" do
+      later_tie = event_with_attendees(Date.current + 20, 2)
+      popular = event_with_attendees(Date.current + 30, 3)
+      sooner_tie = event_with_attendees(Date.current + 10, 2)
+
+      expect(Event.most_followed).to eq([popular, sooner_tie, later_tie])
+      expect(Event.most_followed.first.attendees_count).to eq(3)
+    end
+
+    it "leaves out past concerts and concerts nobody follows" do
+      event_with_attendees(Date.current - 1, 3)
+      event_with_attendees(Date.current + 5, 0)
+      today = event_with_attendees(Date.current, 1)
+
+      expect(Event.most_followed).to eq([today])
+    end
+
+    it "returns 5 concerts at most" do
+      6.times { |i| event_with_attendees(Date.current + i, 1) }
+
+      expect(Event.most_followed.to_a.size).to eq(5)
+    end
+  end
+
   describe "duplicates" do
     let(:hall) { ConcertHall.create!(name: "Le Phare", address_zip: "44000") }
 

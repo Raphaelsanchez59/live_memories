@@ -11,6 +11,7 @@ Rails 8.1 app (Ruby 3.3.5, PostgreSQL) generated from the Le Wagon `devise` rail
 - `bin/setup` — install gems, prepare DB, start server (`--skip-server` to skip starting it)
 - `bin/dev` — run the dev server
 - `bin/rails db:migrate` / `bin/rails db:seed`
+- `bin/rails jambase:export_seeds` — fetch real upcoming concerts from JamBase into `db/seeds/jambase_concerts.json` for the seeds (a few API calls; artists listed in `lib/tasks/jambase.rake`)
 - `bundle exec rspec` — all specs (RSpec + FactoryBot + Faker; no Minitest). Single file: `bundle exec rspec spec/models/user_spec.rb`; single example: `bundle exec rspec spec/models/user_spec.rb:4`. Factories live in `spec/factories/` and `FactoryBot::Syntax::Methods` is included (`build(:user)`, `create(:user)`). Rails generators are configured to produce specs and factories, not fixtures. Specs refuse to run while migrations are pending.
 - `bin/rubocop` — lint (config in `.rubocop.yml`; `test/`, `db/`, `config/`, `bin/` are excluded; max line length 120)
 - `bin/brakeman`, `bin/bundler-audit`, `bin/importmap audit` — security checks
@@ -35,7 +36,7 @@ This is a learning project (Le Wagon bootcamp): **do not code in our place — h
 - **Colors & theme**: the app is dark (`data-bs-theme="dark"` on `<html>`). Never hardcode colors: use the Figma tokens of `config/_colors.scss` (`$lm-green`, `$lm-surface`, `$lm-lavender`...) in SCSS, or Bootstrap theme classes in views (`btn-primary`, `text-success`, `bg-surface`, `btn-lavender`...). Theme colors and dark-mode variables are mapped in `config/_bootstrap_variables.scss`.
 - **Page layout** (see "Page layout" in Architecture): views never add their own `.container` / `py-*` wrapper, and components (cards, partials) have no outer margin — spacing is handled by the parent (`.page-stack`, `.card-grid`).
 - **Media**: `Media` will hold photos and videos stored on Cloudinary via Active Storage (`has_one_attached`), with `media_type` distinguishing photo/video.
-- **Seeds**: hand-written realistic concert halls, artists, and events; users, reviews, likes, and calendars generated with Faker. Seeds must run cleanly in the test env via `db:seed:replant` (run by `bin/ci`), so they must not depend on Cloudinary uploads or network access there.
+- **Seeds** (`db/seeds.rb`): they run in development, in the test env (`db:seed:replant`, run by `bin/ci`) **and in production for the demo**, so they must work in all three. Any realistic source is fine: hand-written records, data generated with Faker (`faker` is in the main Gemfile group for that reason), real concerts from JamBase saved in `db/seeds/jambase_concerts.json` (refresh with `bin/rails jambase:export_seeds` when the dates are past) and imported through `EventImporter`, Cloudinary uploads (media, artist photos). Only constraints: no network call in the test env (no API call, no download, no Cloudinary: test uses local disk), and no live JamBase API call in the seeds (use the saved JSON). Seeds start by wiping the database: running them in production deletes every user's data.
 - **Events** will be created by users (exact rules — ownership, who can edit — not decided yet; ask before assuming).
 
 ## Architecture
