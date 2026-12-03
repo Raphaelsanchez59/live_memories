@@ -1,11 +1,57 @@
 <div class="row p-5 border border-light rounded">
-  <% if @media.file.attached? %>
-    <% if @media.file.video? %>
-      <%= cl_video_tag(@media.file.key, controls: true) %>
-    <% elsif @media.file.image? %>
-      <%= cl_image_tag(@media.file.key, crop: :fill) %>
+  <%# Retour : vrai retour arrière du navigateur (controller Stimulus "back"), carrousel de l'event en secours %>
+  <div class="d-flex justify-content-end mb-2 p-0">
+    <%= link_to event_path(@event, anchor: "eventGalleryCarousel"),
+          class: "btn btn-primary rounded-circle",
+          aria: { label: "Retour" },
+          data: { controller: "back", action: "back#go" } do %>
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
     <% end %>
-  <% end %>
+  </div>
+
+  <%# Same frame as the event gallery carousel; mt-0/p-0 cancel its top margin and the .row gutter %>
+  <div class="event-gallery-carousel mt-0 p-0">
+    <% if @media.file.attached? %>
+      <% if @media.file.video? %>
+        <%# Custom player (Stimulus "video-player"): tap on the video = play/pause, themed controls below %>
+        <div class="position-relative" data-controller="video-player">
+          <%= cl_video_tag(@media.file.key, playsinline: true, preload: "metadata",
+                class: "d-block w-100 event-gallery-carousel__img event-gallery-carousel__img--original",
+                data: {
+                  video_player_target: "video",
+                  action: "click->video-player#toggle play->video-player#update pause->video-player#update " \
+                          "volumechange->video-player#update timeupdate->video-player#progress " \
+                          "loadedmetadata->video-player#progress"
+                }) %>
+
+          <span class="position-absolute top-50 start-50 translate-middle display-4 text-primary pe-none"
+                data-video-player-target="overlay" aria-hidden="true">
+            <i class="fa-solid fa-circle-play"></i>
+          </span>
+
+          <div class="position-absolute bottom-0 start-0 end-0 d-flex align-items-center gap-2 px-2 py-1 bg-body bg-opacity-75">
+            <button type="button" class="btn btn-link text-primary p-1" aria-label="Lecture / pause"
+                    data-action="video-player#toggle">
+              <i class="fa-solid fa-play" data-video-player-target="playIcon" aria-hidden="true"></i>
+            </button>
+            <input type="range" class="form-range flex-grow-1" min="0" max="100" step="0.1" value="0"
+                   aria-label="Progression" data-video-player-target="progress" data-action="input->video-player#seek">
+            <small class="text-body-secondary text-nowrap" data-video-player-target="time">0:00</small>
+            <button type="button" class="btn btn-link text-primary p-1" aria-label="Son"
+                    data-action="video-player#toggleSound">
+              <i class="fa-solid fa-volume-high" data-video-player-target="soundIcon" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-link text-primary p-1" aria-label="Plein écran"
+                    data-action="video-player#fullscreen">
+              <i class="fa-solid fa-expand" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      <% elsif @media.file.image? %>
+        <%= cl_image_tag(@media.file.key, crop: :fill, class: "d-block w-100 event-gallery-carousel__img event-gallery-carousel__img--original") %>
+      <% end %>
+    <% end %>
+  </div>
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mt-3">
     <h2><%= @media.name %></h2>
     <p class="fw-bold">Crée le : <%= @media.created_at.strftime("%d/%m/%Y à %H:%M") %> posté par <%= link_to @media.user.nickname, user_path(@media.user), class: "text-decoration-none" %></p>
