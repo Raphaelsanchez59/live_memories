@@ -22,10 +22,7 @@ Rails.application.routes.draw do
   end
 
   resources :calendars, only: :create
-<<<<<<< Updated upstream
   resources :drafts, only: [:index, :destroy] # Brouillons : liste et suppression
-=======
->>>>>>> Stashed changes
 
   get "search", to: "search#index", as: :search
   get "search/suggestions", to: "search#suggestions", as: :search_suggestions
