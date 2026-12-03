@@ -16,6 +16,7 @@ class JambaseClient
   BASE_URL = "https://api.data.jambase.com/v3"
   TIMEOUT = 5 # seconds
   ID_FORMAT = /\Ajambase:\d+\z/ # e.g. "jambase:16418832"
+  DEFAULT_IMAGE = "jambase-default-band-image" # ".../jambase-default-band-image-bw-1480x832.png"
 
   def self.search(keyword, size: 10)
     return [] if keyword.blank?
@@ -106,18 +107,26 @@ class JambaseClient
     }
   end
 
-  # Top of the bill first (x-performanceRank 1); genre slug "hip-hop-rap" -> "Hip hop rap"
+  # Top of the bill first (x-performanceRank 1); genre slug "hip-hop-rap" -> "Hip hop rap";
+  # image: URL of a press photo on www.jambase.com
   def self.parse_artists(performers)
     performers.sort_by { |performer| performer["x-performanceRank"] || Float::INFINITY }.map do |performer|
       {
         id: performer["identifier"],
         name: performer["name"],
         genre: Array(performer["genre"]).first.to_s.tr("-", " ").capitalize.presence,
-        headliner: performer["x-isHeadliner"] == true
+        headliner: performer["x-isHeadliner"] == true,
+        image: parse_image(performer["image"])
       }
     end
   end
 
+  # Without a photo, JamBase gives every artist the same black and white placeholder: not worth storing,
+  # nor showing as their photo
+  def self.parse_image(url)
+    url.presence unless url.to_s.include?(DEFAULT_IMAGE)
+  end
+
   private_class_method :search_events, :get, :http_get, :warn_and_return_nil,
-                       :parse_event, :parse_date, :parse_venue, :parse_artists
+                       :parse_event, :parse_date, :parse_venue, :parse_artists, :parse_image
 end

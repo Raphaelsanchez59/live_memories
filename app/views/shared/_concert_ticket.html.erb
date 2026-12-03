@@ -1,0 +1,33 @@
+<%# One concert as a ticket: date on the left, title and details on the right (artist and concert hall pages).
+    locals: event, title (hall name on the artist page, artists on the hall page),
+            details (array of strings, optional: city, genre...), saved (true if in the user's calendar) %>
+<% today = event.date == Date.current %>
+<% meta = [
+     *local_assigns.fetch(:details, []),
+     (event.date.year.to_s if event.date && event.date.year != Date.current.year),
+     event.start_time&.strftime("%H:%M")
+   ].compact_blank.join(" · ") %>
+<%= link_to event_path(event), class: ["concert-ticket", ("concert-ticket--today" if today)] do %>
+  <div class="concert-ticket__date">
+    <% if today %>
+      <span class="concert-ticket__month">Ce soir</span>
+    <% elsif event.date %>
+      <span class="concert-ticket__day"><%= event.date.day %></span>
+      <span class="concert-ticket__month"><%= l(event.date, format: "%b") %></span>
+    <% else %>
+      <span class="concert-ticket__month">Date à venir</span>
+    <% end %>
+  </div>
+  <div class="concert-ticket__body">
+    <div class="concert-ticket__title"><%= title %></div>
+    <% if meta.present? %>
+      <div class="concert-ticket__meta"><%= meta %></div>
+    <% end %>
+    <% if saved %>
+      <div class="concert-ticket__saved">
+        <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Dans mon calendrier
+      </div>
+    <% end %>
+  </div>
+  <i class="fa-solid fa-chevron-right concert-ticket__chevron" aria-hidden="true"></i>
+<% end %>

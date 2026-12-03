@@ -43,9 +43,21 @@ RSpec.describe JambaseClient do
       artists = described_class.search("marée basse").first[:artists]
 
       expect(artists).to eq([
-                              { id: "jambase:50001", name: "Marée Basse", genre: "Hip hop rap", headliner: true },
-                              { id: "jambase:50002", name: "Les Ombres", genre: "Indie", headliner: false }
+                              { id: "jambase:50001", name: "Marée Basse", genre: "Hip hop rap", headliner: true,
+                                image: "https://www.jambase.com/wp-content/uploads/2027/01/maree-basse-1480x832.jpg" },
+                              { id: "jambase:50002", name: "Les Ombres", genre: "Indie", headliner: false, image: nil }
                             ])
+    end
+
+    it "ignores the placeholder JamBase gives to artists without a photo" do
+      event_json["performer"].each do |performer|
+        performer["image"] = "https://www.jambase.com/wp-content/uploads/2021/08/jambase-default-band-image-bw-1480x832.png"
+      end
+      stub_http(response({ "events" => [event_json] }))
+
+      artists = described_class.search("marée basse").first[:artists]
+
+      expect(artists.pluck(:image)).to eq([nil, nil])
     end
 
     it "searches upcoming concerts in France by artist name, with the key in the headers" do

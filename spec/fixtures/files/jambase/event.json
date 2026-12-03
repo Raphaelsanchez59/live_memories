@@ -33,6 +33,7 @@
       "@type": "MusicGroup",
       "name": "Marée Basse",
       "identifier": "jambase:50001",
+      "image": "https://www.jambase.com/wp-content/uploads/2027/01/maree-basse-1480x832.jpg",
       "genre": ["hip-hop-rap", "rock"],
       "x-performanceRank": 1,
       "x-isHeadliner": true

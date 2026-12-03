@@ -58,9 +58,21 @@ class EventImporter
   # 1. Same JamBase id, 2. same name written differently, 3. new artist
   def find_or_create_artist(data)
     artist = find_by_jambase_id(Artist, data[:id]) || Artist.same_name_as(data[:name]).first
-    return remember_jambase_id(artist, data[:id]) if artist
+    artist = if artist
+               remember_jambase_id(artist, data[:id])
+             else
+               Artist.create!(jambase_id: data[:id], name: data[:name], genre: data[:genre])
+             end
+    attach_photo_later(artist, data[:image])
+    artist
+  end
 
-    Artist.create!(jambase_id: data[:id], name: data[:name], genre: data[:genre])
+  # Downloaded in the background (the user does not wait for it). Rails runs the job once the import transaction
+  # is committed, so the artist exists in the database when the job looks for it
+  def attach_photo_later(artist, image_url)
+    return if image_url.blank? || artist.photo.attached?
+
+    AttachArtistPhotoJob.perform_later(artist.id, image_url)
   end
 
   # Without this guard, find_by(jambase_id: nil) would return any record created by hand

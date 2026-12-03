@@ -1,23 +1,55 @@
-<h1 class="h4 mb-1"><%= @concert_hall.name %></h1>
-<p class="text-muted mb-4">
-  <i class="fa-solid fa-location-dot"></i>
-  <%= [@concert_hall.address_street, @concert_hall.address_zip, @concert_hall.address_city].compact_blank.join(", ") %>
-  <% if @concert_hall.phone_number.present? %>
-    <br><i class="fa-solid fa-phone"></i> <%= @concert_hall.phone_number %>
-  <% end %>
-</p>
+<%# Retour : vrai retour arrière du navigateur (controller Stimulus "back"), accueil en secours %>
+<%= link_to root_path, class: "btn btn-outline-secondary btn-sm mb-3",
+      data: { controller: "back", action: "back#go" } do %>
+  <i class="fa-solid fa-arrow-left"></i> Retour
+<% end %>
 
-<h2 class="h6 text-uppercase text-muted">Concerts</h2>
-<% events = @concert_hall.events.includes(event_artists: :artist).order(date: :desc) %>
-<% if events.any? %>
-  <div class="list-group">
-    <% events.each do |event| %>
-      <%= link_to event_path(event), class: "list-group-item list-group-item-action" do %>
-        <div class="fw-semibold"><%= event.title %></div>
-        <small class="text-muted"><%= event.date&.strftime("%d/%m/%Y") %></small>
+<div class="page-stack">
+  <%# No photo for the halls yet (JamBase has none): gradient header %>
+  <%= render "shared/hero", title: @concert_hall.name, chip: @concert_hall.address_city,
+                            subtitle: @concert_hall.address, icon: "building-columns" %>
+
+  <div class="hero-actions">
+    <%# The search page also lists the hall's upcoming concerts found on JamBase (search by venue name) %>
+    <%= link_to search_path(query: @concert_hall.name), class: "btn btn-success hero-actions__main" do %>
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Rechercher plus de concerts à <%= @concert_hall.name %>
+    <% end %>
+    <%= link_to concert_hall_maps_url(@concert_hall), class: "btn btn-outline-secondary",
+                target: "_blank", rel: "noopener" do %>
+      <i class="fa-solid fa-route" aria-hidden="true"></i> Itinéraire
+    <% end %>
+    <% if @concert_hall.phone_number.present? %>
+      <%= link_to "tel:#{@concert_hall.phone_number.delete(' ')}", class: "btn btn-outline-secondary" do %>
+        <i class="fa-solid fa-phone" aria-hidden="true"></i> Appeler
       <% end %>
     <% end %>
   </div>
-<% else %>
-  <p class="text-muted">Aucun concert pour le moment.</p>
-<% end %>
+
+  <section>
+    <h2 class="section-title">Prochains concerts</h2>
+    <% if @upcoming_events.any? %>
+      <div class="concert-tickets">
+        <% @upcoming_events.each do |event| %>
+          <%= render "shared/concert_ticket", event: event, title: event.title,
+                     details: [event.event_artists.find(&:headliner)&.artist&.genre],
+                     saved: @my_event_ids.include?(event.id) %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="text-muted mb-0">Aucun concert à venir sur Live Memories pour le moment.</p>
+    <% end %>
+  </section>
+
+  <% if @past_events.any? %>
+    <section>
+      <h2 class="section-title">Concerts passés</h2>
+      <div class="concert-tickets concert-tickets--past">
+        <% @past_events.each do |event| %>
+          <%= render "shared/concert_ticket", event: event, title: event.title,
+                     details: [event.event_artists.find(&:headliner)&.artist&.genre],
+                     saved: @my_event_ids.include?(event.id) %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

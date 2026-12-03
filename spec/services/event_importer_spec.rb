@@ -7,10 +7,12 @@ RSpec.describe EventImporter do
       venue: { id: "jambase:9500001", name: "LA CIGALE", street: "120 Boulevard de Rochechouart", zip: "75018",
                city: "Paris", country: "France" },
       artists: [
-        { id: "jambase:50001", name: "Marée Basse", genre: "Rock", headliner: true },
-        { id: "jambase:50002", name: "Les Ombres", genre: "Indie", headliner: false }
+        { id: "jambase:50001", name: "Marée Basse", genre: "Rock", headliner: true, image: photo_url },
+        { id: "jambase:50002", name: "Les Ombres", genre: "Indie", headliner: false, image: nil }
       ] }
   end
+
+  let(:photo_url) { "https://www.jambase.com/wp-content/uploads/2027/01/maree-basse-1480x832.jpg" }
 
   before { allow(JambaseClient).to receive(:find).with("jambase:16000001").and_return(concert) }
 
@@ -52,6 +54,17 @@ RSpec.describe EventImporter do
     expect(import).to eq(event)
     expect(event.reload.jambase_id).to eq("jambase:16000001")
     expect(event.event_artists.where(headliner: true).count).to eq(1)
+  end
+
+  it "downloads in the background the photo of the artists who have one" do
+    expect { import }.to have_enqueued_job(AttachArtistPhotoJob).with(kind_of(Integer), photo_url).exactly(:once)
+  end
+
+  it "does not download a photo again for an artist who already has one" do
+    artist = Artist.create!(name: "Marée Basse")
+    artist.photo.attach(io: file_fixture("artist.png").open, filename: "artist.png", content_type: "image/png")
+
+    expect { import }.not_to have_enqueued_job(AttachArtistPhotoJob)
   end
 
   it "returns nil when JamBase does not know the concert" do

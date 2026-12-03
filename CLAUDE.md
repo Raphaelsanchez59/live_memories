@@ -47,11 +47,17 @@ This is a learning project (Le Wagon bootcamp): **do not code in our place — h
 - `Calendar` is the user↔event join (a user's saved events; unique per user/event).
 - `Like` (`likeable`) and `Review` (`reviewable`, `rating`, `comment`) are **polymorphic** — they can attach to any model.
 - Model `Media` maps to the `media` table (note the singular/plural: `has_many :media`).
-- Most models currently declare only `belongs_to`; inverse `has_many` associations and validations still need adding on `Artist`, `ConcertHall`, `Event`.
+- **No duplicates** in `artists`, `concert_halls`, `events`: `Artist` and `ConcertHall` include `NameKeyable` (normalized `name_key`: no accents, case, punctuation or leading article, so "L'Impératrice" = "Imperatrice"; unique index, per zip code for halls; `same_name_as` scope). Imported records also keep their `jambase_id` (unique). One event per hall and per day. Never create these records from external data by hand: go through `EventImporter`.
+- `Artist` `has_one_attached :photo`: JamBase press photo, see "External concerts".
 
 **Auth**: `ApplicationController` runs `authenticate_user!` globally — every new controller requires login unless it calls `skip_before_action :authenticate_user!` (as `PagesController#home` does). It also permits extra Devise sign-up/update params (`nickname`, `address_street/zip/city/country`), which are profile columns on `users`.
 
 **Front end**: server-rendered ERB with Bootstrap 5 + `simple_form` (Bootstrap wrappers) and Font Awesome. Styles are SCSS via Sprockets/sassc-rails (`app/assets/stylesheets/application.scss` imports `config/`, `components/`, `pages/` partial folders — add new partials to the matching `_index.scss`). JS uses importmap + Hotwire (Turbo, Stimulus controllers in `app/javascript/controllers`). Shared partials (`_navbar`, `_flashes`, `_searchbar`, event cards) live in `app/views/shared`.
+
+**Detail pages (artist, concert hall)** share the same pieces, reuse them for a new detail page:
+- `shared/_hero` — page header (`.hero`): photo with the title on top, or a compact gradient banner with an icon without photo (locals `title`, `icon`, optional `photo`, `chip`, `subtitle`). Buttons under it go in `.hero-actions` (`.hero-actions__main` = full width on mobile).
+- `shared/_concert_ticket` — a concert as a ticket (date block, title, details, "Dans mon calendrier"), inside a `.concert-tickets` list (`--past` for past concerts).
+- The `ConcertLists` controller concern: `load_concerts(events)` sets `@upcoming_events`, `@past_events` (most recent first) and `@my_event_ids` (one query).
 
 **Page layout** (`app/assets/stylesheets/components/_page.scss`, values in the "Layout" section of `config/_bootstrap_variables.scss`): the layout wraps every view in `<main class="page">` — same max width (1140px), side margins (20px mobile / 32px from md) and top/bottom padding on every page, so content does not move between pages. The navbar inner wrapper uses `.page-container`, so the logo lines up with the content. Building blocks:
 - `.page-stack` — vertical list of `<section>`s with a constant gap; to add a block to a page (e.g. the home), add a new `<section>` child, without margins on the partial.
@@ -69,6 +75,8 @@ This is a learning project (Le Wagon bootcamp): **do not code in our place — h
 **Navbar & visitors**: the navbar is rendered only for signed-in users (fixed at the bottom on mobile/tablet with an offcanvas menu, sticky at the top with inline links from lg); `body.has-navbar` reserves its space. Visitors get the welcome page (`pages/_welcome`) on home and can use search (`SearchController#index`/`suggestions` skip authentication); show pages require login.
 
 **I18n**: default locale is `:fr` with fallback to `:en` (`config/application.rb`). Devise messages are in `config/locales/devise.fr.yml`; Rails validation messages are still English (no `rails-i18n` gem yet).
+
+**External concerts (JamBase Data API v3)**: signed-in users' searches also query JamBase (`JambaseClient`, upcoming concerts in France). Adding one of these concerts to a calendar imports it with `EventImporter` (hall, artists, event, dedup rules above), then `AttachArtistPhotoJob` downloads the artists' photos in the background (only from `www.jambase.com`; JamBase's default placeholder image is ignored). Key `JAMBASE_API_KEY` in `.env` (each developer has their own). Free plan: 1,000 calls/month, non-commercial, "Concert data by JamBase" credit with `rel="nofollow"` links required. `JambaseClient` never raises (returns `[]`/`nil` and logs `[JamBase]`). Specs must never call the API or download images: stub `JambaseClient` / the HTTP call (dotenv also loads `.env` in tests).
 
 **Storage**: Active Storage uses **Cloudinary in development and production** (credentials via `.env` / `CLOUDINARY_URL`, loaded by dotenv-rails); test uses local disk.
 
