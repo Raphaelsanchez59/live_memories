@@ -2,6 +2,7 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 
 <%# Ordinateur : carte d'identité à gauche, contenu à droite. Mobile : empilé (voir _profile.scss) %>
+
 <div class="profile-layout">
   <aside>
     <%= render "users/header", user: @user, stats: @stats %>
@@ -22,11 +23,11 @@
       <nav class="nav nav-underline nav-justified mb-3" aria-label="Galerie">
         <%= link_to "Souvenirs · #{@user.media.count}", user_path(@user),
               class: "nav-link #{'active' if tab == 'souvenirs'}",
-              aria: { current: ("page" if tab == "souvenirs") } %>
+              aria: { current: ("page" if tab == "souvenirs") }, data: { turbo_action: "replace" } %>
         <% if own_profile %>
           <%= link_to "Brouillons · #{current_user.drafts.count}", user_path(@user, tab: "brouillons"),
                 class: "nav-link #{'active' if tab == 'brouillons'}",
-                aria: { current: ("page" if tab == "brouillons") } %>
+                aria: { current: ("page" if tab == "brouillons") }, data: { turbo_action: "replace" } %>
         <% end %>
       </nav>
 

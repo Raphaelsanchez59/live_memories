@@ -12,4 +12,22 @@ class User < ApplicationRecord
   has_many :messages, dependent: :destroy
   has_many :drafts, dependent: :destroy
   has_one_attached :avatar
+
+  # Abonnements : les lignes "follows" où je suis le follower (ceux que je suis)
+  has_many :active_follows, class_name: "Follow", foreign_key: :follower_id, dependent: :destroy, inverse_of: :follower
+  has_many :following, through: :active_follows, source: :followed
+
+  # Abonnés : les lignes "follows" où je suis le followed (ceux qui me suivent)
+  has_many :passive_follows, class_name: "Follow", foreign_key: :followed_id, dependent: :destroy, inverse_of: :followed
+  has_many :followers, through: :passive_follows, source: :follower
+
+  # Est-ce que je suis cet utilisateur ?
+  def following?(other_user)
+    following.include?(other_user)
+  end
+
+  # Amis = on se suit mutuellement
+  def friends_with?(other_user)
+    following?(other_user) && other_user.following?(self)
+  end
 end

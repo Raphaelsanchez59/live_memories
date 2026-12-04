@@ -3,3 +3,13 @@ import "@hotwired/turbo-rails"
 import "controllers"
 import "@popperjs/core"
 import "bootstrap"
+
+// Avant que Turbo garde une "photo" de la page (pour le retour arrière) :
+// on referme les menus (offcanvas) et fenêtres (modal) Bootstrap, sinon ils réapparaissent ouverts et bloqués
+document.addEventListener("turbo:before-cache", () => {
+  document.querySelectorAll(".offcanvas.show, .modal.show").forEach((element) => element.classList.remove("show"))
+  document.querySelectorAll(".offcanvas-backdrop, .modal-backdrop").forEach((element) => element.remove())
+  document.body.classList.remove("modal-open")
+  document.body.style.removeProperty("overflow")
+  document.body.style.removeProperty("padding-right")
+})

@@ -8,6 +8,8 @@ Rails.application.routes.draw do
         patch :app_installed
       end
       resources :media, only: :destroy, module: :users
+      resource :follow, only: [:create, :destroy]
+      resources :connections, only: :index, module: :users
     end
   root to: "pages#home"
   resources :concert_halls
