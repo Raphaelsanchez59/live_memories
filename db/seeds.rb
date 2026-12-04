@@ -19,24 +19,15 @@ User.destroy_all
 
 # ---------------------------------------------------------------------------
 puts "Création des users..."
-users_data = [
-  { nickname: "raph",  email: "raph@example.com",  address_city: "Lille", admin: true },
-  { nickname: "lea",   email: "lea@example.com",   address_city: "Paris" },
-  { nickname: "tom",   email: "tom@example.com",   address_city: "Lyon" },
-  { nickname: "ines",  email: "ines@example.com",  address_city: "Nantes" },
-  { nickname: "hugo",  email: "hugo@example.com",  address_city: "Bordeaux" },
-  { nickname: "louis", email: "louis@example.com", address_city: "Lille", admin: true }
+users = [
+  { nickname: "Raphaël",  email: "raph@example.com",    address_street: "1 rue de l'Exemple", address_zip: "59000", address_country: "France",password: "password", address_city: "Lille", admin: true },
+  { nickname: "Nathan",   email: "nat@example.com",   address_street: "2 rue de l'Exemple", address_zip: "75001", address_country: "France", address_city: "Paris",password: "password", },
+  { nickname: "Louis",   email: "louis@example.com", address_street: "1 rue de l'Exemple", address_zip: "76600", address_country: "France", address_city: "Le Havre", password: "password" },
+  { nickname: "Guillaume",  email: "guillaume@example.com",  address_street: "1 rue de l'Exemple", address_zip: "69007", address_country: "France", address_city: "Lyon", admin: true, password: "password" }
 ]
 
-users = users_data.map do |data|
-  User.create!(
-    data.merge(
-      password: "password",
-      address_street: "1 rue de l'Exemple",
-      address_zip: "59000",
-      address_country: "France"
-    )
-  )
+users = users.map do |data|
+  User.create!(data)
 end
 
 puts "Création des fans (Faker), pour remplir les concerts les plus suivis..."
@@ -52,94 +43,60 @@ end
 all_users = users + fans
 
 # ---------------------------------------------------------------------------
-puts "Création des salles de concert..."
-halls = [
-  { name: "La Fabrique Sonore", address_street: "12 rue des Arts",        address_zip: "59000", address_city: "Lille",    phone_number: "03 20 00 00 01" },
-  { name: "Le Hangar 42",       address_street: "42 quai de la Loire",    address_zip: "75019", address_city: "Paris",    phone_number: "01 40 00 00 02" },
-  { name: "L'Écho",             address_street: "8 avenue des Lumières",  address_zip: "69007", address_city: "Lyon",     phone_number: "04 72 00 00 03" },
-  { name: "Le Phare",           address_street: "3 boulevard de l'Océan", address_zip: "44000", address_city: "Nantes",   phone_number: "02 40 00 00 04" }
-].map { |data| ConcertHall.create!(data.merge(address_country: "France")) }
-
-# ---------------------------------------------------------------------------
-puts "Création des artistes..."
-artists = [
-  { name: "Les Néons",        genre: "Pop",        bio: "Quatuor pop aux synthés lumineux." },
-  { name: "Marée Basse",      genre: "Rock",       bio: "Rock brut venu de la côte atlantique." },
-  { name: "Nova Kid",         genre: "Électro",    bio: "Producteur électro aux sets hypnotiques." },
-  { name: "Céleste Ray",      genre: "Soul",       bio: "Voix soul chaude et cuivres vintage." },
-  { name: "Les Ombres",       genre: "Indie",      bio: "Indie mélancolique en français." },
-  { name: "Kilomètre Zéro",   genre: "Rap",        bio: "Duo rap aux textes urbains." }
-].map { |data| Artist.create!(data) }
-
-# ---------------------------------------------------------------------------
-puts "Création des events..."
-# [salle, date, heure de début, [artiste tête d'affiche, premières parties...]]
-events_data = [
-  [halls[0], Date.today + 10, "20:30", [artists[0], artists[4]]],
-  [halls[1], Date.today + 25, "20:00", [artists[1]]],
-  [halls[2], Date.today + 40, "21:00", [artists[2], artists[5]]],
-  [halls[3], Date.today - 15, "19:30", [artists[3], artists[4]]],
-  [halls[0], Date.today - 30, "20:00", [artists[5]]],
-  [halls[1], Date.today - 60, "19:00", [artists[0], artists[2], artists[1]]]
-]
-
-events = events_data.map do |hall, date, start_time, lineup|
-  event = Event.create!(concert_hall: hall, date: date, start_time: start_time)
-  lineup.each_with_index do |artist, index|
-    EventArtist.create!(event: event, artist: artist, headliner: index.zero?)
-  end
-  event
+puts "Import des vrais concerts JamBase (db/seeds/jambase_concerts.json)..."
+# Real concerts, concert halls and artists only, saved with `bin/rails jambase:export_seeds` (refresh it when
+# the concerts are past): no API call here. EventImporter applies the same no-duplicates rules as an import from
+# the search page. The concerts marked "moved_to_past" are real ones moved back in time by the export (JamBase only
+# gives upcoming concerts): they get the media and the reviews.
+jambase_concerts = JSON.parse(File.read(Rails.root.join("db/seeds/jambase_concerts.json")), symbolize_names: true)
+jambase_concerts.each do |concert|
+  concert[:date] = Date.parse(concert[:date])
+  # Tests (bin/ci): no download of the artists' photos (AttachArtistPhotoJob)
+  concert[:artists].each { |artist| artist.delete(:image) } if Rails.env.test?
 end
-
-# ---------------------------------------------------------------------------
-puts "Inscriptions des users aux events (calendars)..."
-events.each do |event|
-  users.sample(rand(2..4)).each do |user|
-    Calendar.create!(user: user, event: event)
-  end
-end
+events = jambase_concerts.filter_map { |concert| EventImporter.new(concert[:id], concert: concert).call }
+upcoming_events, past_events = events.partition { |event| event.date >= Date.current }
 
 # ---------------------------------------------------------------------------
 puts "Création du concert du jour (carte « Aujourd'hui / Maintenant » de la home)..."
-# Starts 30 min after the seeds run: the camera opens 1h before the start (NowCardHelper),
-# so it is available right away for the demo. Date.current / Time.current use the app time zone (Paris), like the helper.
-today_event = Event.create!(
-  concert_hall: halls[2],
-  date: Date.current,
-  start_time: (Time.current + 30.minutes).strftime("%H:%M")
-)
-EventArtist.create!(event: today_event, artist: artists[1], headliner: true)
-EventArtist.create!(event: today_event, artist: artists[4], headliner: false)
-# raph (the demo account) and two other users are going
-users.first(3).each { |user| Calendar.create!(user: user, event: today_event) }
-events << today_event
+# The demo needs a concert today, whatever the day: a real concert of the JSON (artist, hall) is copied to today,
+# 30 min after the seeds run (the camera opens 1h before the start, see NowCardHelper), without its JamBase id since
+# this date is made up. In the demo account's city if possible, in a hall without a real concert today
+# (one concert per hall and per day). Date.current / Time.current use the app time zone (Paris), like the helper.
+raph = users.first # the demo account
+busy_halls = jambase_concerts.select { |concert| concert[:date] == Date.current }.map { |concert| concert[:venue][:id] }
+candidates = jambase_concerts.reject { |concert| busy_halls.include?(concert[:venue][:id]) }
+today_source = candidates.find { |concert| concert[:venue][:city] == raph.address_city } || candidates.first
+today_event = EventImporter.new(nil, concert: today_source.merge(
+  id: nil, date: Date.current, start_time: (Time.current + 30.minutes).strftime("%H:%M")
+)).call
+puts "  ✓ #{today_event.title} à #{today_event.start_time.strftime('%Hh%M')}, #{today_event.concert_hall.name}"
+
+# raph and two other team members are going, with a few fans
+(users.first(3) + fans.sample(5)).each { |user| Calendar.create!(user: user, event: today_event) }
 
 # ---------------------------------------------------------------------------
-puts "Import des vrais concerts JamBase (db/seeds/jambase_concerts.json)..."
-# Saved once with `bin/rails jambase:export_seeds` (refresh it when the concerts are past):
-# no API call here. EventImporter applies the same no-duplicates rules as an import from the search page.
-jambase_concerts = JSON.parse(File.read(Rails.root.join("db/seeds/jambase_concerts.json")), symbolize_names: true)
-jambase_events = jambase_concerts.filter_map do |concert|
-  concert[:date] = Date.parse(concert[:date])
-  next if concert[:date] < Date.current # already past: not useful for the "most followed" list
-
-  # Tests (bin/ci): no download of the artists' photos (AttachArtistPhotoJob)
-  concert[:artists].each { |artist| artist.delete(:image) } if Rails.env.test?
-  EventImporter.new(concert[:id], concert: concert).call
-end
-
-puts "Inscriptions aux concerts JamBase (classement « Les plus suivis »)..."
+puts "Inscriptions aux concerts à venir (classement « Les plus suivis »)..."
 # Decreasing number of attendees (26, 24, 22...): a clear ranking, in a random order of concerts on each seed.
-# raph (demo account) follows the 1st and the 3rd, to show "Dans mon calendrier" in the list
-raph = users.first
-jambase_events.shuffle.each_with_index do |event, index|
+# raph (demo account) follows the 1st and the 3rd, to show "Dans mon calendrier" in the list; never a real concert
+# of today: his concert of the day must be the one above (the "Maintenant" card shows the first one of the day)
+ranking = upcoming_events.shuffle
+raph_picks = ranking.reject { |event| event.date == Date.current }.values_at(0, 2).compact
+ranking.each_with_index do |event, index|
   count = [26 - (index * 2), 2].max
   attendees = (all_users - [raph]).sample(count)
-  attendees[0] = raph if [0, 2].include?(index)
+  attendees[0] = raph if raph_picks.include?(event)
   attendees.each { |user| Calendar.create!(user: user, event: event) }
 end
 
-# ---------------------------------------------------------------------------
+puts "Inscriptions aux concerts passés..."
+# 2 to 4 team members (raph at least at the first one, for his media) and a few fans
+past_events.each_with_index do |event, index|
+  team = users.sample(rand(2..4))
+  team |= [raph] if index.zero?
+  (team + fans.sample(rand(3..6))).each { |user| Calendar.create!(user: user, event: event) }
+end
+
 # ---------------------------------------------------------------------------
 puts "Création des médias (events passés uniquement)..."
 
@@ -162,8 +119,6 @@ create_medium = lambda do |path, event, user|
   media << medium
   puts "  ✓ #{medium.name} (#{filename})"
 end
-
-past_events = events.select { |event| event.date < Date.today }
 
 # raph (demo account) gets at least one photo and one video, so the account must be in a past concert
 raph_event = past_events.find { |event| event.attendees.include?(raph) }
@@ -190,22 +145,30 @@ comments = [
   "Son un peu fort mais super soirée.",
   "Meilleur concert de l'année.",
   "Pas mal, la première partie était top.",
-  "Un peu déçu, trop court."
+  "Un peu déçu, trop court.",
+  "Le rappel valait le déplacement à lui seul.",
+  "Setlist parfaite, toute la salle chantait."
+]
+hall_comments = [
+  "Super acoustique, on entend bien de partout.",
+  "Bar un peu long mais la vue sur la scène est top.",
+  "Salle facile d'accès, personnel sympa.",
+  "Un peu chaud dans la fosse, mais quelle ambiance !"
 ]
 
 reviews = []
 
-# Reviews sur les events passés, par les users qui y étaient
+# Reviews sur les events passés, par quelques users qui y étaient
 past_events.each do |event|
-  event.attendees.each do |user|
+  event.attendees.sample(4).each do |user|
     reviews << Review.create!(user: user, reviewable: event, rating: rand(3..5), comment: comments.sample)
   end
 end
 
-# Reviews sur les salles
-halls.each do |hall|
+# Reviews sur les salles des concerts passés
+past_events.map(&:concert_hall).uniq.each do |hall|
   users.sample(2).each do |user|
-    reviews << Review.create!(user: user, reviewable: hall, rating: rand(2..5), comment: comments.sample)
+    reviews << Review.create!(user: user, reviewable: hall, rating: rand(2..5), comment: hall_comments.sample)
   end
 end
 
@@ -230,6 +193,12 @@ puts "Création des articles de la newsletter..."
 # Written by the admins (only they can publish, see ArticlePolicy). Content in Markdown (rendered by Kramdown).
 # Covers reuse the local seed photos (no network call): an article cover is not a user's media.
 admins = users.select(&:admin?)
+# Real concerts of the seeds: the most recent past one, and the next three upcoming ones
+recap = past_events.max_by(&:date)
+picks_markdown = upcoming_events.sort_by(&:date).first(3).map do |event|
+  "- **#{event.title}** · #{event.concert_hall.name}, #{event.concert_hall.address_city}, " \
+    "le #{I18n.l(event.date, format: :long)}"
+end.join("\n")
 cover_files = Dir[Rails.root.join("db/seeds/images/*")].sort
 
 articles_data = [
@@ -267,11 +236,11 @@ articles_data = [
     MARKDOWN
   },
   {
-    title: "Retour sur la soirée #{artists[3].name} à #{halls[3].address_city}",
-    meta_description: "Cuivres, voix soul et salle comble : on revient sur un concert dont la communauté parle encore.",
+    title: "Retour sur la soirée #{recap.title} à #{recap.concert_hall.address_city}",
+    meta_description: "Salle comble et souvenirs partagés : on revient sur un concert dont la communauté parle encore.",
     published_at: 10.days.ago,
     content: <<~MARKDOWN
-      Il y a quelques semaines, **#{artists[3].name}** a posé ses cuivres dans la salle **#{halls[3].name}**, à #{halls[3].address_city}. En première partie, **#{artists[4].name}** a ouvert la soirée avec son indie mélancolique.
+      Le #{I18n.l(recap.date, format: :long)}, **#{recap.title}** était sur la scène de **#{recap.concert_hall.name}**, à #{recap.concert_hall.address_city}.
 
       ## Ce qu'en dit la communauté
 
@@ -281,27 +250,19 @@ articles_data = [
 
       ## Et la salle ?
 
-      La salle #{halls[3].name} confirme sa réputation : un son précis, une jauge à taille humaine et une vue sur la scène depuis tous les coins de la salle.
+      #{recap.concert_hall.name} a encore tenu ses promesses : un bon son et une vue sur la scène depuis tous les coins de la salle.
     MARKDOWN
   },
   {
     title: "Les concerts à ne pas manquer ce mois-ci",
-    meta_description: "Pop, rock, électro : notre sélection des prochains concerts à ajouter à votre calendrier.",
+    meta_description: "Notre sélection des prochains concerts à ajouter à votre calendrier.",
     published_at: 5.days.ago,
     content: <<~MARKDOWN
       Notre sélection des prochaines dates. Un clic sur « Ajouter à mon calendrier » et vous ne raterez rien.
 
-      ## #{artists[0].name} · #{halls[0].name}, #{halls[0].address_city}
+      #{picks_markdown}
 
-      Leur pop aux synthés lumineux est faite pour la scène. Avec **#{artists[4].name}** en première partie.
-
-      ## #{artists[1].name} · #{halls[1].name}, #{halls[1].address_city}
-
-      Du rock brut venu de la côte atlantique : préparez vos bouchons d'oreilles.
-
-      ## #{artists[2].name} · #{halls[2].name}, #{halls[2].address_city}
-
-      Un set électro hypnotique, suivi du duo rap **#{artists[5].name}**. La soirée la plus dansante du mois.
+      Il reste peut-être des places : foncez !
     MARKDOWN
   },
   {
