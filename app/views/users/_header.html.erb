@@ -1,4 +1,4 @@
-<%# Carte d'identité du profil : avatar, pseudo, ville, parcours de fan, bouton Modifier %>
+<%# Carte d'identité du profil : avatar, pseudo, ville, parcours de fan, boutons Modifier / Partager %>
 <%# Utilisation : render "users/header", user: @user, stats: @stats %>
 
 <% own_profile = user == current_user %>
@@ -22,7 +22,21 @@
     <div class="profile-stats__item"><strong><%= stats[:memories] %></strong><span>souvenirs</span></div>
   </div>
 
-  <% if own_profile %>
-    <%= link_to "Modifier le profil", edit_user_registration_path, class: "btn btn-outline-light btn-sm" %>
-  <% end %>
+  <%# Actions : Modifier (son propre profil) + Partager (tous les profils, Web Share API) %>
+  <div class="d-flex gap-2">
+    <% if own_profile %>
+      <%= link_to edit_user_registration_path, class: "btn btn-outline-light btn-sm flex-fill" do %>
+        <i class="fa-solid fa-pen me-1"></i> Modifier
+      <% end %>
+    <% end %>
+
+    <button type="button" class="btn btn-outline-light btn-sm flex-fill"
+            data-controller="share"
+            data-share-url-value="<%= user_url(user) %>"
+            data-share-title-value="<%= user.nickname %> sur Live Memories"
+            data-share-text-value="<%= own_profile ? "Découvre mes souvenirs de concerts sur Live Memories" : "Découvre les souvenirs de concerts de #{user.nickname} sur Live Memories" %>"
+            data-action="share#share">
+      <i class="fa-solid fa-share-nodes me-1"></i> <span data-share-target="label"><%= own_profile ? "Partager mon profil" : "Partager" %></span>
+    </button>
+  </div>
 </div>
