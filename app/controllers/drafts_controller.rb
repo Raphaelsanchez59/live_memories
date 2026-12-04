@@ -17,10 +17,10 @@ class DraftsController < ApplicationController
     respond_to do |format|
       if @draft.save
         format.json { render json: { id: @draft.id }, status: :created }
-        format.html { redirect_to user_path(current_user), notice: "Photo importée dans tes brouillons" }
+        format.html { redirect_to user_path(current_user, tab: "brouillons"), notice: "Photo importée dans tes brouillons" }
       else
         format.json { render json: { errors: @draft.errors.full_messages }, status: :unprocessable_entity }
-        format.html { redirect_to user_path(current_user), alert: "Import impossible : choisis une photo et un concert" }
+        format.html { redirect_to user_path(current_user, tab: "brouillons"), alert: "Import impossible : choisis une photo et un concert" }
       end
     end
   end
