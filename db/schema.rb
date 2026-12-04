@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_104024) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_133657) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -124,6 +124,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_104024) do
     t.index ["concert_hall_id", "date"], name: "index_events_on_concert_hall_id_and_date", unique: true
     t.index ["concert_hall_id"], name: "index_events_on_concert_hall_id"
     t.index ["jambase_id"], name: "index_events_on_jambase_id", unique: true
+  end
+
+  create_table "follows", force: :cascade do |t|
+    t.bigint "follower_id", null: false
+    t.bigint "followed_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["followed_id"], name: "index_follows_on_followed_id"
+    t.index ["follower_id", "followed_id"], name: "index_follows_on_follower_id_and_followed_id", unique: true
+    t.index ["follower_id"], name: "index_follows_on_follower_id"
   end
 
   create_table "likes", force: :cascade do |t|
@@ -380,6 +390,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_104024) do
   add_foreign_key "event_artists", "artists"
   add_foreign_key "event_artists", "events"
   add_foreign_key "events", "concert_halls"
+  add_foreign_key "follows", "users", column: "followed_id"
+  add_foreign_key "follows", "users", column: "follower_id"
   add_foreign_key "likes", "users"
   add_foreign_key "media", "events"
   add_foreign_key "media", "users"

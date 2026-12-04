@@ -1,0 +1,49 @@
+<%# Listes "Abonnés" / "Abonnements" de son propre compte (onglets en texte, comme sur le profil) %>
+<%# Badge "Amis" : on se suit mutuellement %>
+<% content_for :title, @type == "following" ? "Mes abonnements" : "Mes abonnés" %>
+
+<% following_ids = current_user.following.pluck(:id) %>
+<% follower_ids = current_user.followers.pluck(:id) %>
+
+<div class="container py-4 d-flex flex-column gap-3" style="max-width: 640px;">
+  <div class="d-flex align-items-center gap-3">
+    <%= link_to user_path(current_user), class: "btn btn-outline-light", aria: { label: "Retour au profil" }, data: { controller: "back", action: "back#go" } do %>
+      <i class="fa-solid fa-arrow-left"></i>
+    <% end %>
+    <h1 class="section-title mb-0"><%= current_user.nickname %></h1>
+  </div>
+
+  <nav class="nav nav-underline nav-justified" aria-label="Abonnés et abonnements">
+    <%= link_to "#{follower_ids.size} #{follower_ids.size > 1 ? 'abonnés' : 'abonné'}",
+          user_connections_path(current_user, type: "followers"),
+          class: "nav-link #{'active' if @type == 'followers'}", aria: { current: ("page" if @type == "followers") },
+          data: { turbo_action: "replace" } %>
+    <%= link_to "#{following_ids.size} #{following_ids.size > 1 ? 'abonnements' : 'abonnement'}",
+          user_connections_path(current_user, type: "following"),
+          class: "nav-link #{'active' if @type == 'following'}", aria: { current: ("page" if @type == "following") },
+          data: { turbo_action: "replace" } %>
+  </nav>
+
+  <% if @users.empty? %>
+    <p class="small text-muted mb-0">
+      <%= @type == "following" ? "Tu ne suis encore personne. Abonne-toi depuis le profil d'un membre." : "Personne ne te suit pour l'instant." %>
+    </p>
+  <% else %>
+    <div class="list-group">
+      <% @users.each do |member| %>
+        <%= link_to user_path(member), class: "list-group-item list-group-item-action d-flex align-items-center gap-3" do %>
+          <%= render "users/avatar", user: member, size: 44, editable: false %>
+          <div class="flex-grow-1 min-w-0">
+            <div class="fw-semibold"><%= member.nickname %></div>
+            <% if member.address_city.present? %>
+              <div class="small text-muted"><%= member.address_city %></div>
+            <% end %>
+          </div>
+          <% if following_ids.include?(member.id) && follower_ids.include?(member.id) %>
+            <span class="badge text-bg-success">Amis</span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

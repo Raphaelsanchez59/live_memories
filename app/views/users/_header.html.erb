@@ -1,32 +1,80 @@
-<%# Carte d'identité du profil : avatar, pseudo, ville, parcours de fan, boutons Modifier / Partager %>
+<%# En-tête du profil façon Instagram %>
+<%# Barre du haut : ‹ (profil d'un autre) + pseudo · Avatar + 3 compteurs · Bio · Boutons · Parcours de fan %>
 <%# Utilisation : render "users/header", user: @user, stats: @stats %>
 
 <% own_profile = user == current_user %>
+<% following = user_signed_in? && !own_profile && current_user.following?(user) %>
+<% friends = following && user.following?(current_user) %>
+<% followers_count = user.followers.count %>
+<% following_count = user.following.count %>
+<%# [nombre, singulier, pluriel, lien (seulement sur son propre profil)] %>
+<% counters = [
+     [stats[:memories].to_i, "souvenir", "souvenirs", nil],
+     [followers_count, "abonné", "abonnés", user_connections_path(user, type: "followers")],
+     [following_count, "abonnement", "abonnements", user_connections_path(user, type: "following")]
+   ] %>
 
-<div class="profile-card">
-  <div class="d-flex align-items-center gap-3 flex-lg-column align-items-lg-start">
+<div class="profile-card d-flex flex-column gap-3">
+  <%# Barre du haut : flèche retour (profil d'un autre) + pseudo centré %>
+  <div class="d-flex align-items-center">
+    <div style="width: 44px;">
+        <%= link_to root_path, class: "d-flex align-items-center justify-content-center text-reset text-decoration-none",
+              style: "width: 44px; height: 44px;", aria: { label: "Retour" },
+              data: { controller: "back", action: "back#go" } do %>
+          <i class="fa-solid fa-chevron-left fs-4"></i>
+        <% end %>
+    </div>
+    <div class="flex-grow-1 d-flex align-items-center justify-content-center gap-2 min-w-0">
+      <h1 class="h5 fw-bold mb-0 text-truncate"><%= user.nickname %></h1>
+      <%# Amis : on se suit mutuellement (visible seulement par les deux personnes concernées) %>
+      <% if friends %>
+        <span class="badge text-bg-success">Amis</span>
+      <% end %>
+    </div>
+    <div style="width: 44px;"></div>
+  </div>
+
+  <%# Avatar + compteurs : côte à côte sur mobile, l'un au-dessus de l'autre sur grand écran (colonne étroite) %>
+  <div class="d-flex align-items-center gap-3 flex-lg-column">
     <%= render "users/avatar", user: user, size: 84, editable: own_profile %>
-    <div>
-      <h1 class="h3 fw-bold mb-0"><%= user.nickname %></h1>
-      <p class="text-body-secondary small mb-0">
-        <%= [user.address_city.presence, "fan depuis #{l(user.created_at.to_date, format: '%B %Y', locale: :fr)}"].compact.join(" · ") %>
-      </p>
+    <div class="flex-grow-1 w-100" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));">
+      <% counters.each do |count, singular, plural, path| %>
+        <% counter = capture do %>
+          <span class="fs-5 fw-bold lh-sm"><%= count %></span>
+          <span class="text-body-secondary" style="font-size: 0.8rem;"><%= count > 1 ? plural : singular %></span>
+        <% end %>
+        <% if own_profile && path %>
+          <%= link_to counter, path, class: "d-flex flex-column align-items-center text-reset text-decoration-none" %>
+        <% else %>
+          <div class="d-flex flex-column align-items-center"><%= counter %></div>
+        <% end %>
+      <% end %>
     </div>
   </div>
 
-  <%# Parcours de fan %>
-  <div class="profile-stats">
-    <div class="profile-stats__item"><strong><%= stats[:concerts] %></strong><span>concerts vus</span></div>
-    <div class="profile-stats__item"><strong><%= stats[:halls] %></strong><span>salles</span></div>
-    <div class="profile-stats__item"><strong><%= stats[:artists] %></strong><span>artistes</span></div>
-    <div class="profile-stats__item"><strong><%= stats[:memories] %></strong><span>souvenirs</span></div>
-  </div>
+  <%# Bio %>
+  <p class="text-body-secondary small mb-0">
+    <%= [user.address_city.presence, "fan depuis #{l(user.created_at.to_date, format: '%B %Y', locale: :fr)}"].compact.join(" · ") %>
+  </p>
 
-  <%# Actions : Modifier (son propre profil) + Partager (tous les profils, Web Share API) %>
+  <%# Actions %>
   <div class="d-flex gap-2">
     <% if own_profile %>
       <%= link_to edit_user_registration_path, class: "btn btn-outline-light btn-sm flex-fill" do %>
         <i class="fa-solid fa-pen me-1"></i> Modifier
+      <% end %>
+    <% elsif user_signed_in? %>
+      <% if following %>
+        <%# Déjà abonné : un clic pour se désabonner %>
+        <%= button_to user_follow_path(user), method: :delete, class: "btn btn-outline-success btn-sm w-100",
+              form: { class: "flex-fill" }, aria: { label: "Se désabonner de #{user.nickname}" } do %>
+          <i class="fa-solid fa-check me-1"></i> Abonné
+        <% end %>
+      <% else %>
+        <%= button_to user_follow_path(user), method: :post, class: "btn btn-success btn-sm w-100",
+              form: { class: "flex-fill" } do %>
+          <i class="fa-solid fa-user-plus me-1"></i> S'abonner
+        <% end %>
       <% end %>
     <% end %>
 
@@ -36,7 +84,14 @@
             data-share-title-value="<%= user.nickname %> sur Live Memories"
             data-share-text-value="<%= own_profile ? "Découvre mes souvenirs de concerts sur Live Memories" : "Découvre les souvenirs de concerts de #{user.nickname} sur Live Memories" %>"
             data-action="share#share">
-      <i class="fa-solid fa-share-nodes me-1"></i> <span data-share-target="label"><%= own_profile ? "Partager mon profil" : "Partager" %></span>
+      <i class="fa-solid fa-share-nodes me-1"></i> <span data-share-target="label">Partager</span>
     </button>
+  </div>
+
+  <%# Parcours de fan (ce qui rend le profil Live Memories unique) : 3 colonnes au lieu des 4 du style d'origine %>
+  <div class="profile-stats" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+    <div class="profile-stats__item"><strong><%= stats[:concerts] %></strong><span>concerts vus</span></div>
+    <div class="profile-stats__item"><strong><%= stats[:halls] %></strong><span>salles</span></div>
+    <div class="profile-stats__item"><strong><%= stats[:artists] %></strong><span>artistes</span></div>
   </div>
 </div>
