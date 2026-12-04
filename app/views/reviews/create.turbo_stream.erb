@@ -1,0 +1,11 @@
+<%= turbo_stream.append "reviews" do %>
+  <%= render "reviews/review", review: @review, event: @event, media: @media %>
+<% end %>
+
+<%= turbo_stream.update "new_review" do %>
+  <%= simple_form_for [@event, @media, Review.new] do |f| %>
+    <%= f.input :rating, label: "Note :" %>
+    <%= f.input :comment, label: "Commentaire :" %>
+    <%= f.button :submit, "Ajouter un commentaire", class: "btn btn-primary" %>
+  <% end %>
+<% end %>

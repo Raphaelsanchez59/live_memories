@@ -70,31 +70,19 @@
 <div class="row p-5 mt-4 border border-light rounded justify-content-between">
   <div class="col-lg-6">
     <h2>Les commentaires</h2>
-    <% @media.reviews.each do |review| %>
-      <%= turbo_frame_tag dom_id(review) do %>
-        <div class="bg-surface p-2 mt-2 rounded border border-light">
-          <div class="d-flex justify-content-between">
-            <strong><%= link_to review.user.nickname.capitalize, user_path(review.user), class: "text-decoration-none", data: { turbo_frame: "_top" } %></strong>
-            <div>
-              <% if policy(review).update? %>
-                <%= link_to "Modifier", edit_event_media_review_path(@event, @media, review), class: "btn btn-warning" %>
-              <% end %>
-              <% if policy(review).destroy? %>
-                <%= link_to "X", event_media_review_path(@event, @media, review), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "btn btn-danger" %>
-              <% end %>
-            </div>
-          </div>
-          <p>Note : <%= review.rating %></p>
-          <p><%= review.comment %></p>
-        </div>
+    <div id="reviews">
+      <% @media.reviews.each do |review| %>
+        <%= render "reviews/review", review: review, event: @event, media: @media %>
       <% end %>
-    <% end %>
+    </div>
   </div>
   <div class="col-lg-6">
-    <%= simple_form_for [@event, @media, @review] do |f| %>
-      <%= f.input :rating, label: "Note :" %>
-      <%= f.input :comment, label: "Commentaire :" %>
-      <%= f.button :submit, "Ajouter un commentaire", class: "btn btn-primary" %>
+    <%= turbo_frame_tag "new_review" do %>
+      <%= simple_form_for [@event, @media, @review] do |f| %>
+        <%= f.input :rating, label: "Note :" %>
+        <%= f.input :comment, label: "Commentaire :" %>
+        <%= f.button :submit, "Ajouter un commentaire", class: "btn btn-primary" %>
+      <% end %>
     <% end %>
   </div>
 </div>

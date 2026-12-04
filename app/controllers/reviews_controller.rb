@@ -1,7 +1,7 @@
 class ReviewsController < ApplicationController
   before_action :set_media
   before_action :set_event
-  before_action :set_review, only: [:edit, :update, :destroy]
+  before_action :set_review, only: [:show, :edit, :update, :destroy]
   before_action :authenticate_user!
 
   def show
@@ -17,9 +17,12 @@ class ReviewsController < ApplicationController
     @review.user = current_user
     authorize @review
     if @review.save
-      redirect_to event_media_path(@event, @media)
+      respond_to do |format|
+        format.turbo_stream
+        format.html { redirect_to event_media_path(@event, @media) }
+      end
     else
-      redirect_to event_media_path(@event, @media), status: :unprocessable_entity
+      render :new, status: :unprocessable_entity
     end
   end
 
@@ -38,15 +41,13 @@ class ReviewsController < ApplicationController
   end
 
   def destroy
-    @event = Event.find(params[:event_id])
-    @media = @event.medias.find(params[:media_id])
-    @review = @media.reviews.find(params[:id])
-
     authorize @review
 
     @review.destroy
-
-    redirect_to event_media_path(@event, @media), notice: "Commentaire supprimée !"
+    respond_to do |format|
+    format.turbo_stream
+    format.html { redirect_to event_media_path(@event, @media) }
+    end
   end
 
   private
