@@ -57,7 +57,7 @@
             </button>
             <div class="text-center small">
               <div><span data-camera-target="count">0</span> photo(s) en brouillon</div>
-              <%= link_to "Mes brouillons", drafts_path, class: "link-light", data: { turbo_frame: "_top" } %>
+              <%= link_to "Mes brouillons", drafts_path(event_id: event.id), class: "link-light", data: { turbo_frame: "_top" } %>
             </div>
             <button type="button" class="btn btn-outline-light rounded-circle" style="width: 44px; height: 44px;"
                     aria-label="Changer de caméra" data-action="camera#flip">

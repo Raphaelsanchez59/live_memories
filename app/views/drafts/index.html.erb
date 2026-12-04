@@ -1,5 +1,7 @@
-<%# Page "Mes brouillons" : photos prises avec l'appareil photo de l'app, regroupées par concert %>
-<%# La publication en souvenir viendra plus tard (autre carte du kanban) %>
+<%# Page "Mes brouillons" : photos prises avec l'appareil photo de l'app ou importées, regroupées par concert %>
+<%# ?event_id=54 : seulement les brouillons de ce concert (lien depuis la page concert, onglet "Mes médias") %>
+<%# "+" : importer un brouillon (filtrée : rattaché d'office au concert · complète : menu "Pour quel concert ?") %>
+<%# La publication en souvenir viendra plus tard (cartes #75 et #92) %>
 
 <div class="container py-4 d-flex flex-column gap-4">
   <div class="d-flex align-items-center gap-3">
@@ -8,12 +10,24 @@
     </button>
     <div>
       <h1 class="section-title mb-0">Mes brouillons</h1>
-      <p class="small text-muted mb-0"><%= pluralize(@drafts.size, "photo") %> en attente de publication</p>
+      <p class="small text-muted mb-0">
+        <%= pluralize(@drafts.size, "photo") %> en attente de publication<%= " · #{@event.title}" if @event %>
+      </p>
     </div>
   </div>
 
+  <% if @event %>
+    <%= render "shared/draft_import", url: event_drafts_path(@event),
+          intro: "Ajoute tes photos de ce concert. Elles restent privées jusqu'à leur publication." %>
+    <%= link_to "Voir tous mes brouillons", drafts_path, class: "small fw-semibold" %>
+  <% else %>
+    <%= render "shared/draft_import", url: drafts_path,
+          events: current_user.events.where("date <= ?", Date.current).order(date: :desc),
+          intro: "Ajoute une photo et choisis son concert. Elle reste privée jusqu'à sa publication." %>
+  <% end %>
+
   <% if @drafts.empty? %>
-    <p class="text-muted">Aucun brouillon pour l'instant. Pendant un concert, ouvre l'appareil photo depuis l'accueil.</p>
+    <p class="text-muted mb-0">Aucun brouillon pour l'instant. Ajoute une photo avec « + », ou prends-en pendant un concert.</p>
   <% end %>
 
   <% @drafts.group_by(&:event).each do |event, drafts| %>
