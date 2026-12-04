@@ -2,7 +2,7 @@
 <% if medias.any? %>
   <div id="eventGalleryCarousel" class="carousel slide event-gallery-carousel"
         data-controller="carousel-video"
-        data-action="slid.bs.carousel->carousel-video#playActive">
+        data-action="slid.bs.carousel->carousel-video#playActive slid.bs.carousel->carousel-video#updateCounter">
     <% if medias.size > 1 %>
       <div class="carousel-indicators d-none d-md-flex">
         <% medias.each_with_index do |_medium, index| %>
@@ -16,9 +16,10 @@
           </button>
         <% end %>
       </div>
+      <span class="event-gallery-carousel__counter" data-carousel-video-target="counter">1/<%= medias.size %></span>
     <% end %>
 
-    <div class="carousel-inner">
+    <div class="carousel-inner" data-action="scroll->carousel-video#updateCounter">
       <% medias.each_with_index do |medium, index| %>
         <div class="carousel-item <%= 'active' if index.zero? %>">
           <% if medium.file.video? %>
