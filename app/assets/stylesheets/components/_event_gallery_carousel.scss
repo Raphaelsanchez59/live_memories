@@ -19,6 +19,17 @@
     object-fit: contain;
   }
 
+  // "2/5" counter in the top right corner: plain green text, like the arrows
+  &__counter {
+    color: $lm-green;
+    font-weight: 700;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9)); // same shadow as the arrows
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 10;
+  }
+
   &__video {
     position: relative;
   }
@@ -88,6 +99,45 @@
     &.active {
       width: 32px;
       opacity: 1;
+    }
+  }
+
+  // Phone: native horizontal scroll with snap (Instagram-like: the media follows the finger).
+  // Bootstrap's carousel only drives the desktop (arrows + dots, hidden on phone).
+  @include media-breakpoint-down(md) {
+    .carousel-inner {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain; // don't trigger the browser's "back" swipe
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .carousel-item {
+      display: block;          // Bootstrap shows only the .active item: show them all
+      float: none;
+      flex: 0 0 100%;
+      margin-right: 0;
+      aspect-ratio: 4 / 5;     // same frame for every media (Instagram portrait format)
+      max-height: 70vh;        // stays on screen above the bottom navbar
+      scroll-snap-align: start;
+      scroll-snap-stop: always; // one media per swipe, even with a fast flick
+    }
+
+    // The media fills the frame without being cropped (dark bands around it if its ratio differs)
+    .carousel-item > *,
+    .event-gallery-carousel__link,
+    .event-gallery-carousel__img {
+      height: 100%;
+    }
+
+    .event-gallery-carousel__img {
+      max-height: none;
+      object-fit: contain;
     }
   }
 }

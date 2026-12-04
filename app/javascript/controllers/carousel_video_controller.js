@@ -1,13 +1,50 @@
 // app/javascript/controllers/carousel_video_controller.js
 import { Controller } from "@hotwired/stimulus"
+// The bootstrap gem's bootstrap.min.js is a UMD build, not an ES module: it has no named exports
+// (`import { Carousel } from "bootstrap"` fails to load), it exposes its components on window.bootstrap.
+import "bootstrap"
 
 // Instagram-like carousel previews: only the video of the visible slide plays (muted, looped),
-// the others are paused and muted again. Wired to Bootstrap's "slid.bs.carousel" (fired once the new slide is active).
+// the others are paused and muted again. Desktop: wired to Bootstrap's "slid.bs.carousel"
+// (fired once the new slide is active); phone: native scroll + an IntersectionObserver.
 export default class extends Controller {
-  static targets = ["video", "soundButton"]
+  static targets = ["video", "soundButton", "counter"]
 
   connect() {
-    this.playActive()
+    this.phone = window.matchMedia("(max-width: 767.98px)").matches
+
+    // touch: false on phone, otherwise Bootstrap catches the swipe and blocks the native scroll
+    this.carousel = window.bootstrap.Carousel.getOrCreateInstance(this.element, { ride: false, touch: !this.phone })
+
+    if (this.phone) {
+      this.observeVideos()
+    } else {
+      this.playActive()
+    }
+  }
+
+  disconnect() {
+    this.observer?.disconnect()
+    this.carousel?.dispose()
+  }
+
+  // Phone: no "slid.bs.carousel" event with native scroll, so play the video that is on screen
+  observeVideos() {
+    this.observer = new IntersectionObserver((entries) => {
+      entries.forEach(({ target: video, isIntersecting }) => {
+        if (isIntersecting) {
+          video.play().catch(() => {})
+        } else {
+          video.pause()
+          this.setMuted(video, true)
+        }
+      })
+    }, {
+      root: this.element.querySelector(".carousel-inner"), // visible in the carousel, whatever the page scroll
+      threshold: 0.6 // "visible" = at least 60% of the video in the carousel
+    })
+
+    this.videoTargets.forEach((video) => this.observer.observe(video))
   }
 
   playActive() {
@@ -19,6 +56,18 @@ export default class extends Controller {
         this.setMuted(video, true) // leaving a slide always cuts its sound
       }
     })
+  }
+
+  // "2/5" counter: scroll position on phone, Bootstrap's active slide on desktop
+  updateCounter() {
+    if (!this.hasCounterTarget) return
+
+    const inner = this.element.querySelector(".carousel-inner")
+    const items = [...inner.querySelectorAll(".carousel-item")]
+    const index = this.phone
+      ? Math.round(inner.scrollLeft / inner.clientWidth)
+      : items.findIndex((item) => item.classList.contains("active"))
+    this.counterTarget.textContent = `${index + 1}/${items.length}`
   }
 
   toggleSound(event) {
