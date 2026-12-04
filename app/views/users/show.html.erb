@@ -13,42 +13,31 @@
       <%= render "users/common_lives", events: @common_events, count: @common_count %>
     <% end %>
 
-    <%# Galerie façon Instagram : onglets en texte (Bootstrap nav-underline + tab-pane, sans JavaScript à écrire) %>
-    <%# Onglet Brouillons : seulement sur son propre profil (photos pas encore publiées) %>
+    <%# Galerie façon Instagram : onglets en texte, ce sont de vrais liens (?tab=brouillons) %>
+    <%# Le serveur n'affiche qu'un onglet à la fois. Brouillons : seulement sur son propre profil %>
     <% own_profile = @user == current_user %>
+    <% tab = own_profile && params[:tab] == "brouillons" ? "brouillons" : "souvenirs" %>
 
     <section>
-      <ul class="nav nav-underline nav-justified mb-3" role="tablist">
-        <li class="nav-item" role="presentation">
-          <button class="nav-link active" id="tab-souvenirs" data-bs-toggle="tab" data-bs-target="#pane-souvenirs"
-                  type="button" role="tab" aria-controls="pane-souvenirs" aria-selected="true">
-            Souvenirs · <%= @user.media.count %>
-          </button>
-        </li>
+      <nav class="nav nav-underline nav-justified mb-3" aria-label="Galerie">
+        <%= link_to "Souvenirs · #{@user.media.count}", user_path(@user),
+              class: "nav-link #{'active' if tab == 'souvenirs'}",
+              aria: { current: ("page" if tab == "souvenirs") } %>
         <% if own_profile %>
-          <li class="nav-item" role="presentation">
-            <button class="nav-link" id="tab-brouillons" data-bs-toggle="tab" data-bs-target="#pane-brouillons"
-                    type="button" role="tab" aria-controls="pane-brouillons" aria-selected="false">
-              Brouillons · <%= current_user.drafts.count %>
-            </button>
-          </li>
+          <%= link_to "Brouillons · #{current_user.drafts.count}", user_path(@user, tab: "brouillons"),
+                class: "nav-link #{'active' if tab == 'brouillons'}",
+                aria: { current: ("page" if tab == "brouillons") } %>
         <% end %>
-      </ul>
+      </nav>
 
-      <div class="tab-content">
-        <div class="tab-pane fade show active" id="pane-souvenirs" role="tabpanel" aria-labelledby="tab-souvenirs" tabindex="0">
-          <%# Galerie "Mes souvenirs" (filtres, affichage en grand, suppression) %>
-          <%= render "users/medias", user: @user, medias: @medias, genres: @genres %>
-        </div>
-
-        <% if own_profile %>
-          <div class="tab-pane fade" id="pane-brouillons" role="tabpanel" aria-labelledby="tab-brouillons" tabindex="0">
-            <%= render "users/drafts",
-                  drafts: current_user.drafts.includes(:event).with_attached_photo.order(created_at: :desc).limit(6),
-                  events: current_user.events.where("date <= ?", Date.current).order(date: :desc) %>
-          </div>
-        <% end %>
-      </div>
+      <% if tab == "brouillons" %>
+        <%= render "users/drafts",
+              drafts: current_user.drafts.includes(:event).with_attached_photo.order(created_at: :desc).limit(6),
+              events: current_user.events.where("date <= ?", Date.current).order(date: :desc) %>
+      <% else %>
+        <%# Galerie "Mes souvenirs" (filtres, affichage en grand, suppression) %>
+        <%= render "users/medias", user: @user, medias: @medias, genres: @genres %>
+      <% end %>
     </section>
   </div>
 </div>
