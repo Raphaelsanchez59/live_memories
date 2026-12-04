@@ -4,7 +4,7 @@
         data-controller="carousel-video"
         data-action="slid.bs.carousel->carousel-video#playActive">
     <% if medias.size > 1 %>
-      <div class="carousel-indicators">
+      <div class="carousel-indicators d-none d-md-flex">
         <% medias.each_with_index do |_medium, index| %>
           <button
             type="button"

@@ -89,5 +89,30 @@
       width: 32px;
       opacity: 1;
     }
+
+     // Phone: native horizontal scroll with snap (Instagram-like: the media follows the finger).
+  // Bootstrap's carousel only drives the desktop (arrows + dots, hidden on phone).
+  @include media-breakpoint-down(md) {
+    .carousel-inner {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain; // don't trigger the browser's "back" swipe
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .carousel-item {
+      display: block;          // Bootstrap shows only the .active item: show them all
+      float: none;
+      flex: 0 0 100%;
+      margin-right: 0;
+      scroll-snap-align: start;
+      scroll-snap-stop: always; // one media per swipe, even with a fast flick
+    }
+  }
   }
 }
