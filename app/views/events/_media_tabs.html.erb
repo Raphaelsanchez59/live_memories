@@ -1,0 +1,46 @@
+<%# Médias du concert façon Instagram : onglets en texte (vrais liens ?tab=…) + grille 3 colonnes %>
+<%# Tous : médias de tous les participants · Mes médias : les miens (si connecté) %>
+<%# Mes médias : lien discret vers mes brouillons de ce concert (c'est là qu'on importe, avec le "+") %>
+<%# turbo_frame : changer d'onglet ne recharge que ce bloc · turbo_action "replace" : pas d'entrée en plus dans l'historique %>
+<%# Utilisation : render "events/media_tabs", event: @event %>
+
+<% tab = params[:tab] == "mes" && user_signed_in? ? "mes" : "tous" %>
+<% event_medias = Media.where(event: event) %>
+
+<%= turbo_frame_tag "event_media_tabs" do %>
+  <section class="mt-4">
+    <nav class="nav nav-underline nav-justified mb-3" aria-label="Médias du concert">
+      <%= link_to "Tous · #{event_medias.count}", event_path(event, tab: "tous"),
+            class: "nav-link #{'active' if tab == 'tous'}", aria: { current: ("page" if tab == "tous") },
+            data: { turbo_action: "replace" } %>
+      <% if user_signed_in? %>
+        <%= link_to "Mes médias · #{event_medias.where(user: current_user).count}", event_path(event, tab: "mes"),
+              class: "nav-link #{'active' if tab == 'mes'}", aria: { current: ("page" if tab == "mes") },
+              data: { turbo_action: "replace" } %>
+      <% end %>
+    </nav>
+
+    <%# Mes médias : porte d'entrée vers mes brouillons de ce concert (si je suis inscrit) %>
+    <% if tab == "mes" && Calendar.exists?(user: current_user, event: event) %>
+      <%= link_to drafts_path(event_id: event.id), class: "d-inline-block small fw-semibold mb-3",
+            data: { turbo_frame: "_top" } do %>
+        <i class="fa-regular fa-pen-to-square me-1"></i>
+        Mes brouillons de ce concert · <%= current_user.drafts.where(event: event).count %>
+        <i class="fa-solid fa-arrow-right ms-1"></i>
+      <% end %>
+    <% end %>
+
+    <% medias = event_medias.includes(:user, :event).with_attached_file.order(created_at: :desc) %>
+    <% medias = medias.where(user: current_user) if tab == "mes" %>
+
+    <% if medias.empty? %>
+      <p class="small text-muted mb-0">
+        <%= tab == "mes" ? "Tu n'as encore publié aucun souvenir pour ce concert." : "Aucun souvenir publié pour ce concert." %>
+      </p>
+    <% else %>
+      <div class="row row-cols-3 g-1">
+        <%= render partial: "shared/media_tile", collection: medias, as: :media, locals: { show_author: tab == "tous" } %>
+      </div>
+    <% end %>
+  </section>
+<% end %>

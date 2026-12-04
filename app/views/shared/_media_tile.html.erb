@@ -1,0 +1,25 @@
+<%# Une case de souvenir publié dans une grille 3 colonnes (photo, ou vidéo avec icône ▶) %>
+<%# Utilisation : render "shared/media_tile", media: media, show_author: true %>
+<% show_author = local_assigns.fetch(:show_author, false) %>
+
+<div class="col">
+  <%= link_to event_media_path(media.event, media), class: "d-block position-relative ratio ratio-1x1 overflow-hidden",
+        data: { turbo_frame: "_top" }, aria: { label: "Souvenir de #{media.user.nickname}" } do %>
+    <% if media.media_type == "video" %>
+      <%= video_tag url_for(media.file), muted: true, preload: "metadata", playsinline: true,
+            class: "w-100 h-100", style: "object-fit: cover;" %>
+      <span class="position-absolute top-0 end-0 m-1 text-white" style="left: auto; width: auto; height: auto;">
+        <i class="fa-solid fa-play"></i>
+      </span>
+    <% else %>
+      <%= image_tag media.file, alt: "", class: "w-100 h-100", style: "object-fit: cover;" %>
+    <% end %>
+
+    <% if show_author %>
+      <span class="position-absolute bottom-0 start-0 end-0 px-2 py-1 small fw-semibold text-white text-truncate"
+            style="top: auto; height: auto; background: rgba(7, 9, 11, 0.8);">
+        <%= media.user.nickname %>
+      </span>
+    <% end %>
+  <% end %>
+</div>
