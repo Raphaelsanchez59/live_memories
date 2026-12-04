@@ -1,19 +1,27 @@
-# Brouillons : photos prises avec l'appareil photo de l'app, en attente de publication
+# Brouillons : photos en attente de publication.
+# Deux façons d'en créer : la caméra de l'app pendant un concert, ou l'import d'une photo du téléphone depuis le profil.
 class DraftsController < ApplicationController
   # GET /drafts : page "Mes brouillons"
   def index
     @drafts = policy_scope(Draft).includes(:event).with_attached_photo.order(created_at: :desc)
   end
 
-  # POST /events/:event_id/drafts : appelé en JavaScript à chaque photo prise
+  # POST /events/:event_id/drafts : caméra (JavaScript, réponse JSON)
+  # POST /drafts : import depuis le profil (formulaire, concert choisi dans le menu)
   def create
-    @draft = Draft.new(user: current_user, event: Event.find(params[:event_id]), photo: params[:photo])
+    event_id = params[:event_id] || params.dig(:draft, :event_id)
+    photo = params[:photo] || params.dig(:draft, :photo)
+    @draft = Draft.new(user: current_user, event: Event.find_by(id: event_id), photo: photo)
     authorize @draft
 
-    if @draft.save
-      render json: { id: @draft.id }, status: :created
-    else
-      render json: { errors: @draft.errors.full_messages }, status: :unprocessable_entity
+    respond_to do |format|
+      if @draft.save
+        format.json { render json: { id: @draft.id }, status: :created }
+        format.html { redirect_to user_path(current_user), notice: "Photo importée dans tes brouillons" }
+      else
+        format.json { render json: { errors: @draft.errors.full_messages }, status: :unprocessable_entity }
+        format.html { redirect_to user_path(current_user), alert: "Import impossible : choisis une photo et un concert" }
+      end
     end
   end
 
