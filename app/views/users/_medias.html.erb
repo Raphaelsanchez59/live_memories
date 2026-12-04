@@ -5,7 +5,6 @@
 
 <%# media-viewer : ouvre un souvenir en grand dans une modale %>
 <div data-controller="media-viewer">
-  <h2 class="section-title mb-3"><%= own_profile ? "Mes souvenirs" : "Souvenirs de #{user.nickname}" %></h2>
 
   <%# Filtres : hors de la Turbo Frame pour que le champ de recherche garde le focus %>
   <%# auto-submit : le formulaire s'envoie tout seul quand un filtre change %>

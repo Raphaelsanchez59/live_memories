@@ -1,0 +1,67 @@
+<%# Onglet "Brouillons" du profil (seulement sur son propre profil) %>
+<%# Bouton "+" : déplie le formulaire d'import (une photo, rattachée au concert choisi) %>
+<%# Utilisation : render "users/drafts", drafts: ..., events: ... %>
+
+<div class="d-flex flex-column gap-3">
+  <div class="d-flex align-items-center gap-3">
+    <p class="small text-muted mb-0 flex-grow-1">
+      Visible par toi seul. Photos prises pendant tes concerts ou importées, à retravailler avant de publier.
+    </p>
+    <button type="button" class="btn btn-success rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 p-0"
+            style="width: 44px; height: 44px;"
+            data-bs-toggle="collapse" data-bs-target="#draft-import" aria-expanded="false" aria-controls="draft-import"
+            aria-label="Importer un brouillon">
+      <i class="fa-solid fa-plus"></i>
+    </button>
+  </div>
+
+  <%# Formulaire d'import, caché tant qu'on n'a pas cliqué sur "+" %>
+  <div class="collapse" id="draft-import">
+    <div class="card">
+      <div class="card-body d-flex flex-column gap-2">
+        <h3 class="h6 fw-bold mb-0">Importer une photo</h3>
+        <% if events.empty? %>
+          <p class="small text-muted mb-0">Ajoute d'abord un concert à ton calendrier pour y rattacher tes photos.</p>
+        <% else %>
+          <%= form_with model: Draft.new, url: drafts_path, class: "d-flex flex-column gap-2" do |f| %>
+            <%= f.label :photo, "Photo", class: "form-label small mb-0" %>
+            <%= f.file_field :photo, accept: "image/*", required: true, class: "form-control" %>
+
+            <%= f.label :event_id, "Pour quel concert ?", class: "form-label small mb-0" %>
+            <%= f.select :event_id,
+                  options_for_select(events.map { |e| ["#{e.title} · #{l(e.date, format: :long)}", e.id] }, events.first.id),
+                  {}, required: true, class: "form-select" %>
+
+            <%= f.submit "Ajouter à mes brouillons", class: "btn btn-success" %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <% if drafts.empty? %>
+    <p class="small text-muted mb-0">Aucun brouillon. Prends des photos pendant un concert, ou importe-les avec « + ».</p>
+  <% else %>
+    <div class="d-flex justify-content-between align-items-baseline">
+      <span class="small text-muted">Les 6 derniers</span>
+      <%= link_to "Voir tous mes brouillons", drafts_path, class: "small fw-semibold" %>
+    </div>
+
+    <%# Grille façon Instagram : bord en pointillés = brouillon (pas encore publié) %>
+    <div class="row row-cols-3 g-1">
+      <% drafts.each do |draft| %>
+        <div class="col">
+          <%= link_to drafts_path, class: "d-block position-relative ratio ratio-1x1 overflow-hidden",
+                style: "border: 1px dashed #3a424b;",
+                aria: { label: "Brouillon du concert #{draft.event.title}" } do %>
+            <%= image_tag draft.photo, alt: "", class: "w-100 h-100", style: "object-fit: cover;" %>
+            <span class="position-absolute bottom-0 start-0 end-0 px-2 py-1 small fw-semibold text-white text-truncate"
+                  style="top: auto; height: auto; background: rgba(7, 9, 11, 0.8);">
+              <%= draft.event.title %>
+            </span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>
