@@ -226,6 +226,117 @@ users.each do |user|
 end
 
 # ---------------------------------------------------------------------------
+puts "Création des articles de la newsletter..."
+# Written by the admins (only they can publish, see ArticlePolicy). Content in Markdown (rendered by Kramdown).
+# Covers reuse the local seed photos (no network call): an article cover is not a user's media.
+admins = users.select(&:admin?)
+cover_files = Dir[Rails.root.join("db/seeds/images/*")].sort
+
+articles_data = [
+  {
+    title: "Bienvenue sur Live Memories",
+    meta_description: "Live Memories, l'app pour garder et partager les souvenirs de vos concerts.",
+    published_at: 20.days.ago,
+    content: <<~MARKDOWN
+      Un concert, ça passe trop vite. **Live Memories** est né d'une idée simple : garder une trace de ces soirées et les revivre avec ceux qui y étaient.
+
+      ## Ce que vous pouvez faire
+
+      - **Trouver un concert** près de chez vous et l'ajouter à votre calendrier ;
+      - **Publier vos photos et vidéos** depuis la salle, pendant ou après le show ;
+      - **Noter et commenter** les concerts et les salles ;
+      - **Retrouver la communauté** dans le chat de chaque concert.
+
+      Chaque mois, cette newsletter vous raconte les plus belles soirées de la communauté. Bonne lecture !
+    MARKDOWN
+  },
+  {
+    title: "5 conseils pour filmer un concert avec son téléphone",
+    meta_description: "Son, cadrage, batterie : nos astuces pour rapporter de belles vidéos de concert.",
+    published_at: 14.days.ago,
+    content: <<~MARKDOWN
+      Filmer un concert, c'est facile. Rapporter une vidéo qu'on a envie de revoir, un peu moins. Voici nos astuces.
+
+      1. **Filmez court** : 15 à 30 secondes sur le refrain que vous préférez, pas le concert entier.
+      2. **Nettoyez l'objectif** : un coup de t-shirt avant le show, et l'image gagne en netteté.
+      3. **Bloquez l'exposition** : appuyez longtemps sur la scène pour éviter que les lumières brûlent l'image.
+      4. **Éloignez-vous des enceintes** : le micro du téléphone sature vite près de la scène.
+      5. **Pensez aux autres** : bras pas trop haut, et le téléphone rangé pendant les morceaux calmes.
+
+      Et surtout, n'oubliez pas de vivre le moment. La vidéo, c'est le souvenir, pas le concert.
+    MARKDOWN
+  },
+  {
+    title: "Retour sur la soirée #{artists[3].name} à #{halls[3].address_city}",
+    meta_description: "Cuivres, voix soul et salle comble : on revient sur un concert dont la communauté parle encore.",
+    published_at: 10.days.ago,
+    content: <<~MARKDOWN
+      Il y a quelques semaines, **#{artists[3].name}** a posé ses cuivres dans la salle **#{halls[3].name}**, à #{halls[3].address_city}. En première partie, **#{artists[4].name}** a ouvert la soirée avec son indie mélancolique.
+
+      ## Ce qu'en dit la communauté
+
+      > « Ambiance incroyable, je recommande ! »
+
+      Vous avez été nombreux à partager vos photos et vos vidéos de la soirée : retrouvez-les sur la page du concert.
+
+      ## Et la salle ?
+
+      La salle #{halls[3].name} confirme sa réputation : un son précis, une jauge à taille humaine et une vue sur la scène depuis tous les coins de la salle.
+    MARKDOWN
+  },
+  {
+    title: "Les concerts à ne pas manquer ce mois-ci",
+    meta_description: "Pop, rock, électro : notre sélection des prochains concerts à ajouter à votre calendrier.",
+    published_at: 5.days.ago,
+    content: <<~MARKDOWN
+      Notre sélection des prochaines dates. Un clic sur « Ajouter à mon calendrier » et vous ne raterez rien.
+
+      ## #{artists[0].name} · #{halls[0].name}, #{halls[0].address_city}
+
+      Leur pop aux synthés lumineux est faite pour la scène. Avec **#{artists[4].name}** en première partie.
+
+      ## #{artists[1].name} · #{halls[1].name}, #{halls[1].address_city}
+
+      Du rock brut venu de la côte atlantique : préparez vos bouchons d'oreilles.
+
+      ## #{artists[2].name} · #{halls[2].name}, #{halls[2].address_city}
+
+      Un set électro hypnotique, suivi du duo rap **#{artists[5].name}**. La soirée la plus dansante du mois.
+    MARKDOWN
+  },
+  {
+    title: "Festivals d'été : le guide pour bien préparer sa saison",
+    meta_description: "Billets, sac, batterie et souvenirs : tout ce qu'il faut savoir avant de partir en festival.",
+    published_at: 1.day.ago,
+    content: <<~MARKDOWN
+      Les premières programmations tombent : c'est le moment de préparer votre été.
+
+      ## Avant de partir
+
+      - Achetez vos billets tôt : les pass week-end partent souvent en quelques jours.
+      - Ajoutez les concerts à votre calendrier Live Memories pour ne pas rater vos artistes.
+
+      ## Dans le sac
+
+      - Une batterie externe, pour filmer jusqu'au dernier rappel ;
+      - Des bouchons d'oreilles, une gourde et un k-way.
+
+      ## Au retour
+
+      Publiez vos plus belles photos sur la page de chaque concert : elles feront peut-être partie de la prochaine newsletter !
+    MARKDOWN
+  }
+]
+
+articles_data.each_with_index do |data, index|
+  article = Article.new(data.merge(user: admins[index % admins.size]))
+  cover_path = cover_files[index % cover_files.size]
+  article.cover.attach(io: File.open(cover_path), filename: File.basename(cover_path)) if cover_path
+  article.save!
+  puts "  ✓ #{article.title}"
+end
+
+# ---------------------------------------------------------------------------
 puts "Terminé !"
 puts "#{User.count} users, #{ConcertHall.count} salles, #{Artist.count} artistes, #{Event.count} events"
-puts "#{Calendar.count} inscriptions, #{Media.count} médias, #{Review.count} reviews, #{Like.count} likes"
+puts "#{Calendar.count} inscriptions, #{Media.count} médias, #{Review.count} reviews, #{Like.count} likes, #{Article.count} articles"
