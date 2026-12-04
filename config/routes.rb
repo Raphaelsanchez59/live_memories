@@ -20,7 +20,7 @@ Rails.application.routes.draw do
   end
 
   resources :calendars, only: :create
-  resources :drafts, only: [:index, :destroy] # Brouillons : liste et suppression
+  resources :drafts, only: [:index, :create, :destroy] # Brouillons : liste et suppression
 
   get "search", to: "search#index", as: :search
   get "search/suggestions", to: "search#suggestions", as: :search_suggestions
