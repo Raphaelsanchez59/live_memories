@@ -3,7 +3,7 @@
 <%# Abonnement au temps réel : les nouveaux messages de ce concert arrivent tout seuls %>
 <%= turbo_stream_from @event %>
 
-<div data-controller="chat" data-chat-current-user-id-value="<%= current_user&.id %>">
+<div data-controller="chat typing" data-chat-current-user-id-value="<%= current_user&.id %>" data-typing-current-user-id-value="<%= current_user&.id %>" data-typing-url-value="<%= typing_event_messages_path(@event) %>" data-action="input->typing#ping">
   <%# En-tête : retour au concert + nom, salle, date %>
   <div class="d-flex align-items-center gap-3 mb-3">
     <%# chat#back : vrai retour arrière du navigateur (event_path reste en secours) %>
@@ -24,6 +24,10 @@
        style="height: 60vh; overflow-y: auto;">
     <%= render @messages %>
   </div>
+
+  <%# "X est en train d'écrire…" (controller Stimulus "typing") %>
+  <div id="typing_events" class="d-none"></div>
+  <p class="small text-muted fst-italic mb-2" style="min-height: 1.25rem;" data-typing-target="label" aria-live="polite"></p>
 
   <%# Écrire : seulement pour les participants %>
   <% if !user_signed_in? %>
