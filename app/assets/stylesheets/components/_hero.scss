@@ -7,7 +7,12 @@
   aspect-ratio: 4 / 3; // taller on a phone, the photo fills the screen width
   border-radius: 1.25rem;
   // Shown when there is no photo
-  background: linear-gradient(135deg, mix($lm-green, $lm-surface, 35%), $lm-background);
+  // "in srgb": blend like before (with a color-mix() inside, browsers would blend in oklab)
+  background: linear-gradient(
+    135deg in srgb,
+    color-mix(in srgb, var(--lm-accent) 35%, var(--lm-surface)),
+    var(--lm-background)
+  );
 
   @include media-breakpoint-up(md) {
     aspect-ratio: 21 / 9; // wide banner on larger screens
@@ -30,7 +35,7 @@
     left: 50%;
     transform: translate(-50%, -50%);
     font-size: 4rem;
-    color: rgba($lm-text-light, 0.25);
+    color: rgba(var(--lm-text-light-rgb), 0.25);
   }
 
   // Dark gradient at the bottom so the title stays readable on any photo
@@ -40,7 +45,7 @@
     bottom: 0;
     left: 0;
     padding: 4rem 1.25rem 1.25rem;
-    background: linear-gradient(to top, rgba($lm-background, 0.95), rgba($lm-background, 0));
+    background: linear-gradient(to top, rgba(var(--lm-background-rgb), 0.95), rgba(var(--lm-background-rgb), 0));
 
     @include media-breakpoint-up(md) {
       padding: 6rem 2rem 1.75rem;
@@ -52,8 +57,8 @@
     margin-bottom: 0.5rem;
     padding: 0.25rem 0.75rem;
     border-radius: 999px;
-    background: $lm-lavender;
-    color: $lm-text-dark;
+    background: var(--lm-lavender);
+    color: var(--lm-text-dark);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.05em;
@@ -74,7 +79,7 @@
 
   &__subtitle {
     margin: 0.5rem 0 0;
-    color: $lm-text-light;
+    color: var(--lm-text-light);
     font-size: 0.9rem;
   }
 

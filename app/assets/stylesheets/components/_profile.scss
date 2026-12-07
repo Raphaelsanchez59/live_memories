@@ -24,7 +24,7 @@
   @include media-breakpoint-up(lg) {
     padding: 28px;
     border-radius: 1rem;
-    background: $lm-surface;
+    background: var(--lm-surface);
   }
 }
 
@@ -32,7 +32,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   // Bordure translucide : reste visible sur le fond noir (mobile) comme sur la carte grise (ordinateur)
-  border: 1px solid rgba($lm-border, 0.25);
+  border: 1px solid rgba(var(--lm-border-rgb), 0.25);
   border-radius: 14px;
 
   &__item {
@@ -41,9 +41,9 @@
     display: flex;
     flex-direction: column;
 
-    & + & { border-left: 1px solid rgba($lm-border, 0.25); }
-    strong { font-size: 1.25rem; color: $lm-green; } // même vert que les dates des billets
-    span { font-size: 0.7rem; color: $lm-placeholder; }
+    & + & { border-left: 1px solid rgba(var(--lm-border-rgb), 0.25); }
+    strong { font-size: 1.25rem; color: var(--lm-accent); } // même vert que les dates des billets
+    span { font-size: 0.7rem; color: var(--lm-placeholder); }
   }
 }
 

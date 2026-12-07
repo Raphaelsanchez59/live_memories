@@ -21,7 +21,7 @@
 
 .mini-calendar__month {
   margin: 0;
-  color: $lm-text-light;
+  color: var(--lm-text-light);
   font-size: 1rem;
   font-weight: 700;
 }
@@ -45,13 +45,13 @@
   width: 36px;
   height: 36px;
   border-radius: $border-radius;
-  color: $lm-text-light;
+  color: var(--lm-text-light);
   text-decoration: none;
 
   &:hover,
   &:focus-visible {
-    background-color: rgba($lm-green, 0.12);
-    color: $lm-green;
+    background-color: rgba(var(--lm-accent-rgb), 0.12);
+    color: var(--lm-accent);
   }
 }
 
@@ -64,7 +64,7 @@
 
   th {
     padding-bottom: 4px;
-    color: $lm-placeholder;
+    color: var(--lm-placeholder);
     font-size: 0.75rem;
     font-weight: 500;
   }
@@ -81,23 +81,23 @@
   height: 36px;
   border: 1px solid transparent;
   border-radius: $border-radius;
-  color: $lm-text-light;
+  color: var(--lm-text-light);
   font-size: 0.875rem;
   text-decoration: none;
 
   // Upcoming concert: filled green
   &--concert {
-    border-color: $lm-green;
-    background-color: $lm-green;
-    color: $lm-text-dark;
+    border-color: var(--lm-accent);
+    background-color: var(--lm-accent);
+    color: var(--lm-text-dark);
     font-weight: 700;
   }
 
   // Past concert: green highlight
   &--past {
-    border-color: $lm-green;
-    background-color: rgba($lm-green, 0.18);
-    color: $lm-green;
+    border-color: var(--lm-accent);
+    background-color: rgba(var(--lm-accent-rgb), 0.18);
+    color: var(--lm-accent);
     font-weight: 700;
   }
 
@@ -105,16 +105,16 @@
   &--today {
     width: 36px; // same as the height → a circle, not an oval
     margin: 0 auto; // centered in the cell
-    border-color: rgba($lm-placeholder, 0.6);
+    border-color: rgba(var(--lm-placeholder-rgb), 0.6);
     border-radius: 50%;
-    background-color: rgba($lm-placeholder, 0.12);
-    color: $lm-text-light;
+    background-color: rgba(var(--lm-placeholder-rgb), 0.12);
+    color: var(--lm-text-light);
   }
   // Concert today: green circle (two classes → more specific, wins over --today and --concert)
   &--today.mini-calendar__day--concert {
-    border-color: $lm-green;
-    background-color: $lm-green;
-    color: $lm-text-dark;
+    border-color: var(--lm-accent);
+    background-color: var(--lm-accent);
+    color: var(--lm-text-dark);
     font-weight: 700;
   }
 }
@@ -131,7 +131,7 @@ a.mini-calendar__day:focus-visible {
   flex-direction: column;
   gap: 6px;
   margin-top: 12px;
-  color: $lm-placeholder;
+  color: var(--lm-placeholder);
   font-size: 0.75rem;
 }
 
@@ -155,24 +155,24 @@ a.mini-calendar__day:focus-visible {
   border-radius: 3px;
 
   &--concert {
-    border-color: $lm-green;
-    background-color: $lm-green;
+    border-color: var(--lm-accent);
+    background-color: var(--lm-accent);
   }
 
   &--past {
-    border-color: $lm-green;
-    background-color: rgba($lm-green, 0.18);
+    border-color: var(--lm-accent);
+    background-color: rgba(var(--lm-accent-rgb), 0.18);
   }
 
   &--today {
-    border-color: rgba($lm-placeholder, 0.6);
+    border-color: rgba(var(--lm-placeholder-rgb), 0.6);
     border-radius: 50%;
-    background-color: rgba($lm-placeholder, 0.12);
+    background-color: rgba(var(--lm-placeholder-rgb), 0.12);
   }
 
   &--today-concert {
-    border-color: $lm-green;
+    border-color: var(--lm-accent);
     border-radius: 50%;
-    background-color: $lm-green;
+    background-color: var(--lm-accent);
   }
 }

@@ -7,23 +7,23 @@
 .searchbar-input {
   height: 43px;
   padding: 12px 44px 12px 16px;
-  border: 1px solid $lm-border;
+  border: 1px solid var(--lm-border);
   border-radius: $border-radius-pill;
-  background-color: $lm-lavender;
-  color: $lm-text-dark;
+  background-color: var(--lm-search-bg);
+  color: var(--lm-search-text);
   font-size: 16px;
   line-height: 1;
-  color-scheme: light;
+  color-scheme: var(--lm-search-scheme); // light or dark, depends on the theme
 
   &::placeholder {
-    color: $lm-placeholder;
+    color: var(--lm-placeholder);
   }
 
   &:focus {
-    border-color: $lm-green;
-    background-color: $lm-lavender;
-    color: $lm-text-dark;
-    box-shadow: 0 0 0 0.2rem rgba($lm-green, 0.25);
+    border-color: var(--lm-accent);
+    background-color: var(--lm-search-bg);
+    color: var(--lm-search-text);
+    box-shadow: 0 0 0 0.2rem rgba(var(--lm-accent-rgb), 0.25);
   }
 }
 
@@ -34,7 +34,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: $lm-text-dark;
+  color: var(--lm-search-text);
   font-size: 16px;
   transform: translateY(-50%);
 }
@@ -49,7 +49,7 @@
   overflow-y: auto;
 
   .list-group {
-    --bs-list-group-bg: #{$lm-surface};
+    --bs-list-group-bg: var(--lm-surface);
   }
 }
 
@@ -61,7 +61,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: $lm-placeholder;
+    color: var(--lm-placeholder);
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.05em;
@@ -73,22 +73,22 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    background: mix($lm-green, $lm-surface, 15%);
-    color: $lm-text-light;
+    background: color-mix(in srgb, var(--lm-accent) 15%, var(--lm-surface));
+    color: var(--lm-text-light);
 
     &:hover,
     &:focus-visible {
-      background: mix($lm-green, $lm-surface, 25%);
-      color: $lm-text-light;
+      background: color-mix(in srgb, var(--lm-accent) 25%, var(--lm-surface));
+      color: var(--lm-text-light);
     }
 
     i {
-      color: $lm-green;
+      color: var(--lm-accent);
       font-size: 1.25rem;
     }
 
     small {
-      color: $lm-placeholder;
+      color: var(--lm-placeholder);
     }
   }
 }

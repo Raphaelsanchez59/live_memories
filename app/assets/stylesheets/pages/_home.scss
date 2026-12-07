@@ -23,12 +23,12 @@
 }
 
 .welcome__lead {
-  color: $lm-text-light;
+  color: var(--lm-text-light);
   font-size: 1.125rem;
 }
 
 .welcome__text {
-  color: $lm-placeholder;
+  color: var(--lm-placeholder);
 }
 
 .welcome__search {

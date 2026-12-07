@@ -117,4 +117,9 @@
     <div class="profile-stats__item"><strong><%= stats[:halls] %></strong><span>salles</span></div>
     <div class="profile-stats__item"><strong><%= stats[:artists] %></strong><span>artistes</span></div>
   </div>
+
+  <%# Thème de couleurs : seulement sur son propre profil %>
+  <% if own_profile %>
+    <%= render "users/theme_picker", user: user %>
+  <% end %>
 </div>

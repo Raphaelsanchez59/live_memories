@@ -7,14 +7,14 @@
   align-items: center;
   min-height: $lm-mobile-header-height;
   border-bottom: 1px solid var(--bs-border-color-translucent);
-  background-color: $lm-background;
+  background-color: var(--lm-background);
 }
 
 .mobile-header__brand {
   display: inline-flex;
   gap: 0.75rem;
   align-items: center;
-  color: $lm-text-light;
+  color: var(--lm-text-light);
   font-weight: 700;
   text-decoration: none;
 
@@ -33,7 +33,7 @@
   min-height: $lm-navbar-height;
   padding: 16px 0; // side margins come from .page-container (same as the page content)
   border-top: 1px solid var(--bs-border-color-translucent);
-  background-color: $lm-background;
+  background-color: var(--lm-background);
 
   // The searchbar is desktop only: on mobile, the Explorer tab opens the search page and its own field
   .searchbar {
@@ -80,12 +80,12 @@ body.has-navbar:has(.navbar-lm--now) {
     min-height: 44px;
     padding: 0 0.5rem;
     border-radius: $border-radius;
-    color: $lm-text-light;
+    color: var(--lm-text-light);
     font-size: 1.25rem;
 
     &:hover,
     &.active {
-      color: $lm-green;
+      color: var(--lm-accent);
     }
   }
 
@@ -137,12 +137,12 @@ body.has-navbar:has(.navbar-lm--now) {
   margin-bottom: 8px;
   padding: 0.5rem 0.75rem;
   border-radius: $border-radius;
-  background-color: $lm-surface;
+  background-color: var(--lm-surface);
 }
 
 // Active profile tab: green ring around the avatar (the icon color can't show it)
 .navbar-lm-profile.active .rounded-circle {
-  box-shadow: 0 0 0 2px $lm-green;
+  box-shadow: 0 0 0 2px var(--lm-accent);
 }
 
 // Labels for screen readers only, until there is room to show them (xl)
@@ -184,12 +184,12 @@ body.has-navbar:has(.navbar-lm--now) {
 
       &:hover,
       &.active {
-        background-color: rgba($lm-green, 0.12);
+        background-color: rgba(var(--lm-accent-rgb), 0.12);
       }
     }
 
     i {
-      color: $lm-green;
+      color: var(--lm-accent);
     }
   }
 }

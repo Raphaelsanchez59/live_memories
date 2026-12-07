@@ -7,6 +7,9 @@
 @import "bootstrap";
 @import "font-awesome";
 
+// Palette as CSS variables (after Bootstrap: uses its functions)
+@import "config/themes";
+
 // Your CSS partials
 @import "components/index";
 @import "pages/index";

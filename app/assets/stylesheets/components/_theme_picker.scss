@@ -1,0 +1,86 @@
+// Theme picker of the user's own profile (users/_theme_picker, at the bottom of the profile card).
+// Each preview has its own data-lm-theme attribute, so var(--lm-...) inside it are the colors of that theme.
+
+.theme-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__label {
+    color: var(--bs-secondary-color);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  // button_to wraps each button in a <form>
+  &__form {
+    display: flex;
+  }
+
+  &__option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 8px 4px;
+    border: 1px solid rgba(var(--lm-border-rgb), 0.25); // same border as .profile-stats
+    border-radius: 14px;
+    background: transparent;
+    color: var(--bs-body-color);
+    font-size: 0.75rem;
+
+    &:hover,
+    &:focus-visible {
+      border-color: rgba(var(--lm-accent-rgb), 0.6);
+    }
+
+    &.is-active {
+      border-color: var(--lm-accent);
+      background: rgba(var(--lm-accent-rgb), 0.1);
+      font-weight: 600;
+    }
+  }
+
+  // A tiny screen of the theme: title, a card, a button
+  &__preview {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 56px;
+    height: 40px;
+    padding: 6px;
+    border: 1px solid rgba(var(--lm-border-rgb), 0.25);
+    border-radius: $border-radius;
+    background: var(--lm-background);
+  }
+
+  &__preview-heading,
+  &__preview-surface,
+  &__preview-accent {
+    height: 6px;
+    border-radius: 3px;
+  }
+
+  &__preview-heading {
+    width: 70%;
+    background: var(--lm-heading);
+  }
+
+  &__preview-surface {
+    background: var(--lm-surface);
+  }
+
+  &__preview-accent {
+    width: 45%;
+    background: var(--lm-accent);
+  }
+}

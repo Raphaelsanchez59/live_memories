@@ -3,7 +3,7 @@
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  background: #141414;
+  background: var(--lm-card);
 
   &__img {
     width: 100%;
@@ -20,7 +20,7 @@
 
   // "2/5" counter in the top right corner: plain green text, like the arrows
   &__counter {
-    color: $lm-green;
+    color: var(--lm-accent);
     font-weight: 700;
     filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9)); // same shadow as the arrows
     position: absolute;
@@ -40,7 +40,7 @@
     align-items: center;
     justify-content: center;
     font-size: 2.5rem;
-    color: $lm-green;
+    color: var(--lm-accent);
     filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9));
     pointer-events: none;
   }
@@ -59,7 +59,7 @@
     padding: 8px 12px;
     background: none;
     border: none;
-    color: $lm-green;
+    color: var(--lm-accent);
     opacity: 0.95;
     z-index: 10;
     filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9));
@@ -68,11 +68,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: $lm-green;
+      color: var(--lm-accent);
     }
 
     &:hover .event-gallery-carousel__icon {
-      color: $lm-green-dark;
+      color: color-mix(in srgb, var(--lm-accent) 85%, black); // a bit darker
     }
   }
 
@@ -90,7 +90,7 @@
     width: 24px;
     height: 6px;
     border-radius: 999px;
-    background-color: $lm-green;
+    background-color: var(--lm-accent);
     opacity: 0.55;
     border: none;
     text-indent: 0;

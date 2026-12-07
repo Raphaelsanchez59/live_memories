@@ -6,7 +6,7 @@
 
   &:hover {
     transform: translateY(-4px);
-    border-color: rgba($lm-green, 0.5);
-    box-shadow: 0 0.5rem 1.5rem rgba($lm-green, 0.15);
+    border-color: rgba(var(--lm-accent-rgb), 0.5);
+    box-shadow: 0 0.5rem 1.5rem rgba(var(--lm-accent-rgb), 0.15);
   }
 }

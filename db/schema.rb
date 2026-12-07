@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_150846) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -405,6 +405,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_120000) do
     t.string "address_country"
     t.boolean "admin", default: false, null: false
     t.boolean "app_installed", default: false, null: false
+    t.string "theme", default: "classic", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end

@@ -1,7 +1,7 @@
 class UsersController < ApplicationController
   include ConcertLists
 
-  before_action :set_user, only: [:show, :avatar, :lives, :app_installed]
+  before_action :set_user, only: [:show, :avatar, :lives, :app_installed, :theme]
 
   def show
     authorize @user
@@ -51,6 +51,17 @@ class UsersController < ApplicationController
     authorize @user
     @user.update(app_installed: true)
     head :ok
+  end
+
+  # Thème de couleurs, choisi sur son profil (users/_theme_picker). Pas de message en cas de succès :
+  # le changement de couleurs se voit tout de suite.
+  def theme
+    authorize @user
+    if @user.update(params.require(:user).permit(:theme))
+      redirect_to user_path(@user)
+    else
+      redirect_to user_path(@user), alert: "Ce thème n'existe pas."
+    end
   end
 
   private
