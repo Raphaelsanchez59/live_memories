@@ -10,7 +10,26 @@
   </div>
 </header>
 
-<nav class="navbar navbar-lm" aria-label="Navigation principale">
+<%# Concert of the day (only on the day of one of the user's concerts, below lg): name above the icons + REC in %>
+<%# the center. The camera opens from 1h before the start (concert_in_progress?); before that, the start time. %>
+<% now_event = todays_concert_for(current_user) %>
+<% camera_on = now_event.present? && concert_in_progress?(now_event) %>
+<% camera_data = { controller: "camera", camera_upload_url_value: event_drafts_path(now_event),
+                   camera_drafts_url_value: drafts_path } if camera_on %>
+
+<%= tag.nav class: ["navbar navbar-lm", ("navbar-lm--now" if now_event)],
+            aria: { label: "Navigation principale" }, data: camera_data do %>
+  <% if now_event %>
+    <div class="page-container d-lg-none">
+      <%= link_to event_path(now_event), class: "navbar-lm-now", aria: { label: "Concert du jour : #{now_event.title}" } do %>
+        <span class="text-success fw-semibold"><%= now_event.title %></span>
+        <span class="text-body-secondary">
+          · <%= [now_event.concert_hall.name, now_event.concert_hall.address_city].compact_blank.join(", ") %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+
   <div class="page-container d-flex flex-nowrap align-items-center gap-2">
     <%= link_to root_path, class: "navbar-brand navbar-lm-brand d-none d-lg-block",
                            aria: { label: "Live Memories — accueil" } do %>
@@ -36,6 +55,20 @@
           <span class="navbar-lm-label">Explorer</span>
         <% end %>
       </li>
+      <% if now_event %>
+        <li class="d-lg-none">
+          <% if camera_on %>
+            <button type="button" class="btn btn-danger navbar-lm-now-btn"
+                    aria-label="Ouvrir l'appareil photo" data-action="camera#open">
+              <i class="fa-solid fa-circle fa-2xs"></i> REC
+            </button>
+          <% elsif now_event.start_time %>
+            <%= link_to now_event.start_time.strftime("%H:%M"), event_path(now_event),
+                        class: "btn btn-outline-success navbar-lm-now-btn",
+                        aria: { label: "Concert du jour à #{now_event.start_time.strftime('%H:%M')}" } %>
+          <% end %>
+        </li>
+      <% end %>
       <li>
         <%# controller_name: also active on an article page, not only on the list %>
         <%= link_to articles_path, class: ["nav-link", ("active" if controller_name == "articles")],
@@ -54,4 +87,6 @@
       </li>
     </ul>
   </div>
-</nav>
+
+  <%= render "shared/camera", event: now_event if camera_on %>
+<% end %>

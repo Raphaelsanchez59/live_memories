@@ -41,9 +41,15 @@
   }
 }
 
-// Keep the page content visible above the fixed navbar (only when the navbar is rendered)
+// Keep the page content visible above the fixed navbar (only when the navbar is rendered).
+// --lm-tabbar-height is also used by the alerts: the bar is taller on the day of a concert.
 body.has-navbar {
-  padding-bottom: $lm-navbar-height;
+  --lm-tabbar-height: #{$lm-navbar-height};
+  padding-bottom: var(--lm-tabbar-height);
+}
+
+body.has-navbar:has(.navbar-lm--now) {
+  --lm-tabbar-height: #{$lm-navbar-height + $lm-now-strip-height};
 }
 
 .navbar-lm-brand {
@@ -89,6 +95,51 @@ body.has-navbar {
   }
 }
 
+// Concert of the day (mobile/tablet, only on the day of one of the user's concerts):
+// one line with its name above the icons, REC button (or start time) in the center of the icons
+.navbar-lm--now {
+  padding-top: 8px;
+}
+
+.navbar-lm-now {
+  display: block;
+  height: $lm-now-strip-height;
+  margin-bottom: 8px;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: $lm-now-strip-height;
+  text-align: center; // above the REC button, in the center of the icons
+  text-decoration: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.navbar-lm-now-btn {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  height: 44px;
+  padding: 0 1rem;
+  border-radius: $border-radius-pill;
+  font-weight: 700;
+
+  .navbar-lm-links & i {
+    width: auto;
+  }
+}
+
+// Camera error (shared/_camera): just above the bar
+.navbar-lm-camera-error {
+  position: absolute;
+  right: $lm-gutter;
+  bottom: 100%;
+  left: $lm-gutter;
+  margin-bottom: 8px;
+  padding: 0.5rem 0.75rem;
+  border-radius: $border-radius;
+  background-color: $lm-surface;
+}
+
 // Active profile tab: green ring around the avatar (the icon color can't show it)
 .navbar-lm-profile.active .rounded-circle {
   box-shadow: 0 0 0 2px $lm-green;
@@ -116,6 +167,10 @@ body.has-navbar {
 
   body.has-navbar {
     padding-bottom: 0;
+  }
+
+  .navbar-lm--now {
+    padding-top: 16px;
   }
 
   .navbar-lm-links {
