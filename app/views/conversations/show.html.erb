@@ -32,7 +32,7 @@
   </div>
 
   <%# Les messages %>
-  <div id="direct_messages" class="py-2 mb-2" data-chat-target="list" style="height: 62vh; overflow-y: auto;">
+  <div id="direct_messages" class="py-2 mb-2" data-chat-target="list" style="overflow-y: auto;">
     <%= render partial: "direct_messages/direct_message", collection: @messages, as: :direct_message %>
   </div>
 
