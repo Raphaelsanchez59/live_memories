@@ -1,65 +1,96 @@
-<%# Barre du haut : Retour à gauche, ajouter un souvenir à droite %>
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <%# Retour : vrai retour arrière du navigateur (controller Stimulus "back"), accueil en secours %>
-  <%= link_to root_path, class: "btn btn-outline-secondary btn-sm",
-        data: { controller: "back", action: "back#go" } do %>
-    <i class="fa-solid fa-arrow-left"></i> Retour
-  <% end %>
-
-  <%# Ajouter un souvenir (photo / vidéo) à ce concert %>
-  <%= link_to new_event_media_path(@event), class: "btn btn-outline-secondary btn-sm" do %>
-    <i class="fa-solid fa-camera"></i> Ajouter un souvenir
-  <% end %>
-</div>
-
-<div class="page-header mb-2">
-  <h1 class="h4"><%= @event.title %></h1>
-  <%= render "events/calendar_button", event: @event, unsubscribe: true %>
-</div>
-<p class="text-muted mb-4">
-  <i class="fa-solid fa-calendar-days"></i> <%= @event.date&.strftime("%d/%m/%Y") || "Date à venir" %>
-  <% if @event.start_time %>
-    <br><i class="fa-solid fa-clock"></i> <%= @event.start_time.strftime("%H:%M") %>
-  <% end %>
-</p>
-
-<%# Accès au chat de la tribu : seulement pour les inscrits au concert %>
-<% if user_signed_in? && current_user.event_ids.include?(@event.id) %>
-<%= link_to event_messages_path(@event), class: "btn btn-success w-100 mb-4" do %>
-  <i class="fa-solid fa-comments me-1"></i> Chat de la tribu
-  <span class="badge text-bg-dark ms-1"><%= @event.messages.count %></span>
-<% end %>
+<%# Retour : vrai retour arrière du navigateur (controller Stimulus "back"), accueil en secours %>
+<%= link_to root_path, class: "btn btn-outline-secondary btn-sm mb-3",
+      data: { controller: "back", action: "back#go" } do %>
+  <i class="fa-solid fa-arrow-left"></i> Retour
 <% end %>
 
-<%# Partager le concert : menu de partage du téléphone (WhatsApp, SMS…) ou copie du lien (controller Stimulus "share") %>
-<button type="button" class="btn btn-outline-light w-100 mb-4"
-        data-controller="share"
-        data-share-url-value="<%= event_url(@event) %>"
-        data-share-title-value="<%= @event.title %> sur Live Memories"
-        data-share-text-value="<%= [@event.title, @event.concert_hall.name, @event.date && l(@event.date, format: :long)].compact.join(" · ") %> : rejoins-moi sur Live Memories !"
-        data-action="share#share">
-  <i class="fa-solid fa-share-nodes me-1"></i> <span data-share-target="label">Partager ce concert</span>
-</button>
+<% hall = @event.concert_hall %>
+<% going = user_signed_in? && current_user.calendars.exists?(event: @event) %>
+<% date_label = if @event.date.nil?
+                  "Date à venir"
+                elsif @event.date == Date.current
+                  "Ce soir"
+                else
+                  l(@event.date, format: @event.date.year == Date.current.year ? "%a %-d %b" : "%a %-d %b %Y")
+                end %>
 
-<h2 class="h6 text-uppercase text-muted">Salle</h2>
-<p class="mb-4">
-  <%= link_to @event.concert_hall.name, concert_hall_path(@event.concert_hall) %>
-  <% if @event.concert_hall.address_city.present? %>
-    <br><small class="text-muted"><%= @event.concert_hall.address_city %></small>
-  <% end %>
-</p>
+<div class="page-stack">
+  <%# Header: the headliner's photo (JamBase press photo), else a gradient with an icon %>
+  <%= render "shared/hero", title: @event.title, icon: "music", photo: @headliner&.photo, chip: date_label,
+                            subtitle: [hall.name, hall.address_city, @event.start_time&.strftime("%H:%M")]
+                                        .compact_blank.join(" · ") %>
 
-<h2 class="h6 text-uppercase text-muted">Artistes</h2>
-<div class="list-group">
-  <% @event.event_artists.includes(:artist).order(headliner: :desc).each do |event_artist| %>
-    <%= link_to artist_path(event_artist.artist), class: "list-group-item list-group-item-action d-flex justify-content-between align-items-center" do %>
-      <%= event_artist.artist.name %>
-      <% if event_artist.headliner %>
-        <span class="badge text-bg-success">Tête d'affiche</span>
+  <div class="hero-actions">
+    <% if going %>
+      <%# Tribe chat: only for the users going to the concert %>
+      <%= link_to event_messages_path(@event), class: "btn btn-success hero-actions__main" do %>
+        <i class="fa-solid fa-comments" aria-hidden="true"></i> Chat de la tribu
+        <span class="badge text-bg-dark ms-1"><%= @event.messages.count %></span>
       <% end %>
     <% end %>
-  <% end %>
-</div>
 
-<%= render "shared/gallery_carrousel", event: @event %>
-<%= render "events/media_tabs", event: @event %>
+    <%# Not going: "Y aller !" is the main action; going: "J'y vais !", click to stop going %>
+    <%= render "events/calendar_button", event: @event, unsubscribe: true, size: nil,
+               form_class: ("hero-actions__main" unless going) %>
+
+    <%# Share: the phone's share menu (WhatsApp, SMS...) or copy the link (Stimulus "share") %>
+    <button type="button" class="btn btn-outline-secondary"
+            data-controller="share"
+            data-share-url-value="<%= event_url(@event) %>"
+            data-share-title-value="<%= @event.title %> sur Live Memories"
+            data-share-text-value="<%= [@event.title, hall.name, @event.date && l(@event.date, format: :long)].compact.join(" · ") %> : rejoins-moi sur Live Memories !"
+            data-action="share#share">
+      <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> <span data-share-target="label">Partager</span>
+    </button>
+
+    <%# Add a memory: only during the concert, like the REC button of the navbar %>
+    <% if camera_open_for?(@event, current_user) %>
+      <%= link_to new_event_media_path(@event), class: "btn btn-outline-secondary" do %>
+        <i class="fa-solid fa-camera" aria-hidden="true"></i> Souvenir
+      <% end %>
+    <% end %>
+  </div>
+
+  <% if @event_artists.any? %>
+    <section>
+      <h2 class="section-title">Line-up</h2>
+      <div class="list-group">
+        <% @event_artists.each do |event_artist| %>
+          <%= link_to artist_path(event_artist.artist),
+                class: "list-group-item list-group-item-action d-flex justify-content-between align-items-center" do %>
+            <%= event_artist.artist.name %>
+            <% if event_artist.headliner %>
+              <span class="badge text-bg-success">Tête d'affiche</span>
+            <% end %>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+
+  <section>
+    <h2 class="section-title">La salle</h2>
+    <div class="d-flex gap-2">
+      <div class="list-group flex-grow-1">
+        <%= link_to concert_hall_path(hall), class: "list-group-item list-group-item-action" do %>
+          <div class="fw-semibold"><%= hall.name %></div>
+          <% if hall.address_city.present? %>
+            <small class="text-muted"><%= hall.address_city %></small>
+          <% end %>
+        <% end %>
+      </div>
+      <%= link_to concert_hall_maps_url(hall), class: "btn btn-outline-secondary d-flex align-items-center",
+                  target: "_blank", rel: "noopener" do %>
+        <i class="fa-solid fa-route me-1" aria-hidden="true"></i> Itinéraire
+      <% end %>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">Souvenirs</h2>
+    <div class="vstack gap-3">
+      <%= render "shared/gallery_carrousel", event: @event %>
+      <%= render "events/media_tabs", event: @event %>
+    </div>
+  </section>
+</div>

@@ -8,7 +8,7 @@
 <% event_medias = Media.where(event: event) %>
 
 <%= turbo_frame_tag "event_media_tabs" do %>
-  <section class="mt-4">
+  <div>
     <nav class="nav nav-underline nav-justified mb-3" aria-label="Médias du concert">
       <%= link_to "Tous · #{event_medias.count}", event_path(event, tab: "tous"),
             class: "nav-link #{'active' if tab == 'tous'}", aria: { current: ("page" if tab == "tous") },
@@ -42,5 +42,5 @@
         <%= render partial: "shared/media_tile", collection: medias, as: :media, locals: { show_author: tab == "tous" } %>
       </div>
     <% end %>
-  </section>
+  </div>
 <% end %>

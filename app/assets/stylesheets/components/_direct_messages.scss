@@ -1,0 +1,198 @@
+// Messagerie privée, façon Instagram (sans les stories)
+// Le controller Stimulus "chat" ajoute .is-mine sur MES messages (à droite, en vert)
+
+// ---------- Conversation ----------
+.dm-thread {
+  .dm-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .dm-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 75%;
+    min-width: 0;
+  }
+
+  .dm-bubble {
+    border-radius: 1.25rem;
+    padding: 0.5rem 0.9rem;
+  }
+
+  .dm-media img,
+  .dm-media video {
+    display: block;
+    max-width: 240px;
+    max-height: 320px;
+    border-radius: 1rem;
+    object-fit: cover;
+  }
+
+  .dm-author,
+  .dm-time {
+    font-size: 0.72rem;
+    color: var(--bs-secondary-color);
+  }
+
+  .dm-time {
+    margin-top: 0.15rem;
+  }
+
+  // À deux : pas besoin des noms, on sait qui parle
+  &:not(.dm-thread--group) .dm-author {
+    display: none;
+  }
+
+  // Mes messages : à droite, sans mon avatar ni mon nom
+  .is-mine {
+    .dm-avatar,
+    .dm-author {
+      display: none;
+    }
+
+    .dm-content {
+      align-items: flex-end;
+    }
+  }
+}
+
+// ---------- Barre d'écriture en pilule ----------
+.dm-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  padding: 0.3rem 0.3rem 0.3rem 0.5rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1.5rem;
+  background: var(--bs-tertiary-bg);
+
+  textarea {
+    border: 0;
+    background: transparent;
+    box-shadow: none !important;
+    field-sizing: content;
+    min-height: 2.25rem;
+    max-height: calc(4lh + 0.75rem); // 4 lignes visibles, puis défilement qui suit la frappe
+    overflow-y: auto;
+    resize: none;
+  }
+
+  .dm-composer__icon {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+}
+
+// ---------- Boîte de réception ----------
+.dm-inbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 1rem;
+  background: var(--bs-tertiary-bg);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s;
+
+  &:hover {
+    border-color: var(--bs-success);
+    color: inherit;
+  }
+
+  // Non lu : bordure verte et nom en vert
+  &.is-unread {
+    border-color: var(--bs-success);
+
+    .dm-inbox-name {
+      color: var(--bs-success);
+    }
+  }
+}
+
+.dm-unread-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--bs-success);
+  flex-shrink: 0;
+}
+
+// ---------- Hauteur de la conversation ----------
+// La conversation remplit l'écran : la liste des messages prend toute la place entre l'en-tête et la barre d'écriture
+.dm-thread {
+  // Mobile : en-tête du logo en haut + barre d'onglets en bas (sa hauteur change les jours de concert) ; 2rem : marge de la page
+  height: calc(100dvh - #{$lm-mobile-header-height} - var(--lm-tabbar-height, #{$lm-navbar-height}) - 2rem);
+
+  // Ordinateur : seulement la navbar en haut
+  @media (min-width: 992px) {
+    height: calc(100dvh - #{$lm-navbar-height} - 2rem);
+  }
+
+  #direct_messages {
+    flex: 1 1 auto;
+    min-height: 0; // indispensable pour que la liste défile au lieu de pousser la barre d'écriture hors de l'écran
+  }
+}
+
+// Jour de concert : la carte "Maintenant" est fixée en bas, on lui laisse sa place (même règle que _now_card.scss)
+
+// Le champ reste transparent, même quand on écrit dedans (Bootstrap lui met un fond au focus)
+.dm-composer textarea,
+.dm-composer textarea:focus {
+  background-color: transparent !important;
+}
+
+// ---------- Visionneuse plein écran (shared/_lightbox) ----------
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2100; // au-dessus de la navbar et de la carte "Maintenant"
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.92);
+
+  &[hidden] {
+    display: none;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 0.75rem;
+    object-fit: contain;
+  }
+
+  img[hidden],
+  video[hidden] {
+    display: none;
+  }
+
+  .lightbox__close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 44px;
+    height: 44px;
+  }
+}
+
+// Barre de défilement invisible (on peut toujours faire défiler), comme sur Instagram
+.dm-thread #messages,
+.dm-thread #direct_messages {
+  scrollbar-width: none; // Firefox, Chrome récents
+
+  &::-webkit-scrollbar {
+    display: none; // Safari, anciens Chrome
+  }
+}

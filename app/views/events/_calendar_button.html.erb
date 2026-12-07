@@ -10,14 +10,16 @@
 <%#   status_only: true -> no button, only the "J'y vais !" status (e.g. inside another <form>) %>
 <%#   form_class:    -> extra classes on the button_to form (e.g. to stay above a .stretched-link) %>
 <%#   unsubscribe: true -> "J'y vais !" can be clicked to stop going (event page only) %>
+<%#   size: nil       -> normal size button (default "btn-sm"), e.g. in the .hero-actions of the event page %>
 <% if user_signed_in? %>
   <% past = event.past? %>
+  <% size = local_assigns.fetch(:size, "btn-sm") %>
   <% going_label = past ? "J'y étais !" : "J'y vais !" %>
   <% calendar = current_user.calendars.find_by(event: event) %>
   <% if calendar && local_assigns[:unsubscribe] %>
     <%# Stop going: with a confirmation, the user loses access to the tribe chat %>
     <%= button_to calendar_path(calendar), method: :delete,
-          class: "btn btn-outline-success btn-sm text-nowrap calendar-toggle",
+          class: "btn btn-outline-success #{size} text-nowrap calendar-toggle",
           form_class: "flex-shrink-0 #{local_assigns[:form_class]}",
           title: past ? "Tu étais à ce concert (clique si tu n'y étais pas)" :
                         "Tu vas à ce concert (clique pour ne plus y aller)",
@@ -38,7 +40,7 @@
     </span>
   <% elsif !local_assigns[:status_only] %>
     <%= button_to calendars_path(event_id: event.id),
-          class: "btn btn-primary btn-sm text-nowrap",
+          class: "btn btn-primary #{size} text-nowrap",
           form_class: "flex-shrink-0 #{local_assigns[:form_class]}",
           title: "#{past ? "J'y étais" : "J'y vais"} : le concert sera ajouté à ton calendrier" do %>
       <i class="fa-solid fa-plus" aria-hidden="true"></i> <%= past ? "J'y étais" : "Y aller !" %>

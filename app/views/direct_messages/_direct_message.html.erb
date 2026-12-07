@@ -1,0 +1,33 @@
+<%# Un message privé façon Instagram : petit avatar à gauche (les autres), bulle arrondie, photo / vidéo sans bulle %>
+<%# Le controller Stimulus "chat" ajoute .is-mine sur MES messages : à droite, en vert, sans avatar ni nom (voir _direct_messages.scss) %>
+<div class="dm-row" data-chat-target="message" data-author-id="<%= direct_message.user_id %>">
+  <%= link_to user_path(direct_message.user), class: "dm-avatar flex-shrink-0", data: { turbo_frame: "_top" },
+        aria: { label: "Profil de #{direct_message.user.nickname}" } do %>
+    <%= render "users/avatar", user: direct_message.user, size: 28, editable: false %>
+  <% end %>
+
+  <div class="dm-content">
+    <%# Nom de l'auteur : seulement dans un groupe %>
+    <span class="dm-author"><%= direct_message.user.nickname %></span>
+
+    <% if direct_message.file.attached? %>
+      <div class="dm-media mb-1">
+        <% if direct_message.video? %>
+          <%= video_tag url_for(direct_message.file), controls: true, playsinline: true, preload: "metadata" %>
+        <% else %>
+          <%= link_to url_for(direct_message.file),
+                data: { action: "lightbox#open", lightbox_src: url_for(direct_message.file), lightbox_type: "image" } do %>
+            <%= image_tag direct_message.file, alt: "Photo envoyée par #{direct_message.user.nickname}" %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if direct_message.content.present? %>
+      <%# chat-bubble : le controller "chat" la passe en vert pour mes messages %>
+      <div class="chat-bubble dm-bubble bg-secondary-subtle text-body text-break" style="white-space: pre-line;"><%= direct_message.content %></div>
+    <% end %>
+
+    <span class="dm-time"><%= direct_message.created_at.strftime("%H:%M") %></span>
+  </div>
+</div>
