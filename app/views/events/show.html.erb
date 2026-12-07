@@ -23,11 +23,23 @@
   <% end %>
 </p>
 
-<%# Accès au chat de la tribu (page dédiée) %>
+<%# Accès au chat de la tribu : seulement pour les inscrits au concert %>
+<% if user_signed_in? && current_user.event_ids.include?(@event.id) %>
 <%= link_to event_messages_path(@event), class: "btn btn-success w-100 mb-4" do %>
   <i class="fa-solid fa-comments me-1"></i> Chat de la tribu
   <span class="badge text-bg-dark ms-1"><%= @event.messages.count %></span>
 <% end %>
+<% end %>
+
+<%# Partager le concert : menu de partage du téléphone (WhatsApp, SMS…) ou copie du lien (controller Stimulus "share") %>
+<button type="button" class="btn btn-outline-light w-100 mb-4"
+        data-controller="share"
+        data-share-url-value="<%= event_url(@event) %>"
+        data-share-title-value="<%= @event.title %> sur Live Memories"
+        data-share-text-value="<%= [@event.title, @event.concert_hall.name, @event.date && l(@event.date, format: :long)].compact.join(" · ") %> : rejoins-moi sur Live Memories !"
+        data-action="share#share">
+  <i class="fa-solid fa-share-nodes me-1"></i> <span data-share-target="label">Partager ce concert</span>
+</button>
 
 <h2 class="h6 text-uppercase text-muted">Salle</h2>
 <p class="mb-4">

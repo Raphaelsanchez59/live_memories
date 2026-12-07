@@ -23,6 +23,17 @@ class MessagesController < ApplicationController
     end
   end
 
+  # POST /events/:event_id/messages/typing : "X est en train d'écrire…"
+  # Diffusé en direct sur le même canal que les messages (turbo_stream_from @event). Rien n'est enregistré en base.
+  def typing
+    authorize Message.new(event: @event, user: current_user), :create?
+    Turbo::StreamsChannel.broadcast_append_to(
+      @event, target: "typing_events",
+      html: helpers.tag.div(nil, data: { typing_target: "event", user_id: current_user.id, nickname: current_user.nickname })
+    )
+    head :no_content
+  end
+
   private
 
   def set_event
