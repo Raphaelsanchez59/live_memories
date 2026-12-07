@@ -1,75 +1,63 @@
-<%# Boîte de réception : demandes de message reçues en haut, puis conversations (la plus récente d'abord) %>
+<%# Boîte de réception façon Instagram (sans les stories) %>
+<%# Onglets Messages / Demandes (vrais liens ?tab=demandes) · lignes : avatar, nom (gras si non lu), aperçu · heure, point vert %>
 <% content_for :title, "Messages" %>
+<% tab = params[:tab] == "demandes" ? "demandes" : "messages" %>
+<% list = tab == "demandes" ? @requests : @conversations %>
 
-<div class="container py-4 d-flex flex-column gap-4" style="max-width: 760px;">
-  <div class="d-flex align-items-center gap-3">
-    <%= link_to root_path, class: "btn btn-outline-light btn-sm", aria: { label: "Retour" },
+<div class="container py-3 d-flex flex-column gap-3" style="max-width: 640px;">
+  <%# En-tête : ‹ + titre %>
+  <div class="d-flex align-items-center gap-2">
+    <%= link_to root_path, class: "text-reset text-decoration-none d-flex align-items-center justify-content-center",
+          style: "width: 32px; height: 44px;", aria: { label: "Retour" },
           data: { controller: "back", action: "back#go" } do %>
-      <i class="fa-solid fa-arrow-left"></i>
+      <i class="fa-solid fa-chevron-left fs-5"></i>
     <% end %>
-    <h1 class="section-title mb-0">Messages</h1>
+    <h1 class="h5 fw-bold mb-0 flex-grow-1"><%= current_user.nickname %></h1>
   </div>
 
-  <%# Demandes de message : personnes qui m'ont écrit sans qu'on soit Amis %>
-  <% if @requests.any? %>
-    <section class="d-flex flex-column gap-2">
-      <h2 class="h6 fw-bold mb-0">Demandes de message · <%= @requests.size %></h2>
-      <% @requests.each do |conversation| %>
-        <% other = conversation.other_users(current_user).first %>
-        <%= link_to conversation_path(conversation),
-              class: "card text-reset text-decoration-none border-success" do %>
-          <div class="card-body d-flex align-items-center gap-3">
-            <%= render "users/avatar", user: other, size: 44, editable: false %>
-            <div class="flex-grow-1 min-w-0">
-              <div class="fw-semibold"><%= conversation.display_name(current_user) %></div>
-              <div class="small text-muted text-truncate"><%= conversation.last_message&.content.presence || "Photo ou vidéo" %></div>
-            </div>
-            <span class="badge text-bg-success">Nouveau</span>
-          </div>
-        <% end %>
-      <% end %>
-    </section>
-  <% end %>
+  <%# Onglets en pastilles %>
+  <nav class="nav nav-pills gap-2" aria-label="Messages et demandes">
+    <%= link_to "Messages", conversations_path,
+          class: "nav-link rounded-pill py-1 px-3 #{tab == 'messages' ? 'active' : 'bg-body-tertiary text-body'}",
+          aria: { current: ("page" if tab == "messages") }, data: { turbo_action: "replace" } %>
+    <%= link_to conversations_path(tab: "demandes"),
+          class: "nav-link rounded-pill py-1 px-3 #{tab == 'demandes' ? 'active' : 'bg-body-tertiary text-body'}",
+          aria: { current: ("page" if tab == "demandes") }, data: { turbo_action: "replace" } do %>
+      Demandes<%= " · #{@requests.size}" if @requests.any? %>
+    <% end %>
+  </nav>
 
-  <%# Conversations %>
-  <section class="d-flex flex-column gap-2">
-    <% if @conversations.empty? %>
-      <p class="text-muted mb-0">
-        Aucune conversation pour l'instant. Va sur le profil d'un membre et clique sur « Message » pour lui écrire.
-      </p>
-    <% else %>
-      <div class="list-group">
-        <% @conversations.each do |conversation| %>
-          <% other = conversation.other_users(current_user).first %>
-          <% last = conversation.last_message %>
-          <% unread = conversation.participant_for(current_user)&.unread? %>
-          <%= link_to conversation_path(conversation),
-                class: "list-group-item list-group-item-action d-flex align-items-center gap-3" do %>
-            <% if other %>
-              <%= render "users/avatar", user: other, size: 44, editable: false %>
-            <% end %>
-            <div class="flex-grow-1 min-w-0">
-              <div class="d-flex justify-content-between align-items-baseline gap-2">
-                <span class="<%= unread ? 'fw-bold' : 'fw-semibold' %> text-truncate"><%= conversation.display_name(current_user) %></span>
-                <% if last %>
-                  <span class="small text-muted flex-shrink-0"><%= l(last.created_at, format: "%d/%m %H:%M") %></span>
-                <% end %>
-              </div>
-              <div class="small text-truncate <%= unread ? 'text-body' : 'text-muted' %>">
-                <% if last %>
-                  <%= "Toi : " if last.user_id == current_user.id %><%= last.content.presence || (last.video? ? "Vidéo" : "Photo") %>
-                <% else %>
-                  Pas encore de message
-                <% end %>
-              </div>
+  <% if list.empty? %>
+    <p class="text-body-secondary text-center py-5 mb-0">
+      <% if tab == "demandes" %>
+        Aucune demande de message.
+      <% else %>
+        Aucune conversation pour l'instant.<br>Va sur le profil d'un membre et touche « Message » pour lui écrire.
+      <% end %>
+    </p>
+  <% else %>
+    <div class="d-flex flex-column gap-2">
+      <% list.each do |conversation| %>
+        <% other = conversation.other_users(current_user).first %>
+        <% last = conversation.last_message %>
+        <% next unless last %>
+        <% unread = conversation.participant_for(current_user)&.unread? %>
+        <%= link_to conversation_path(conversation), class: "dm-inbox-row #{"is-unread" if unread}" do %>
+          <% if other %>
+            <%= render "users/avatar", user: other, size: 56, editable: false %>
+          <% end %>
+          <div class="flex-grow-1 min-w-0">
+            <div class="dm-inbox-name text-truncate fw-semibold <%= "fw-bold" if unread %>"><%= conversation.display_name(current_user) %></div>
+            <div class="d-flex gap-1 small <%= unread ? "fw-semibold text-body" : "text-body-secondary" %>">
+              <span class="text-truncate"><%= "Toi : " if last.user_id == current_user.id %><%= last.content.presence || (last.video? ? "Vidéo" : "Photo") %></span>
+              <span class="flex-shrink-0">· <%= short_time_ago(last.created_at) %></span>
             </div>
-            <%# Point vert : messages non lus %>
-            <% if unread %>
-              <span class="rounded-circle bg-success flex-shrink-0" style="width: 10px; height: 10px;" aria-label="Non lu"></span>
-            <% end %>
+          </div>
+          <% if unread %>
+            <span class="dm-unread-dot" aria-label="Non lu"></span>
           <% end %>
         <% end %>
-      </div>
-    <% end %>
-  </section>
+      <% end %>
+    </div>
+  <% end %>
 </div>

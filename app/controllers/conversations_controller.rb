@@ -8,6 +8,7 @@ class ConversationsController < ApplicationController
     @requests, @conversations = conversations.partition { |conversation| conversation.participant_for(current_user)&.pending? }
     # Une demande sans aucun message n'a rien à montrer
     @requests.select! { |conversation| conversation.direct_messages.exists? }
+    @conversations.select! { |conversation| conversation.direct_messages.exists? } # conversation ouverte mais sans message : pas affichée
   end
 
   # GET /conversations/:id : la conversation ; l'ouvrir marque tout comme lu
