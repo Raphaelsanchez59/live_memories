@@ -3,7 +3,7 @@ class Media < ApplicationRecord
   belongs_to :event
   has_one_attached :file
   has_many :reviews, as: :reviewable
-  has_many :likes, as: :likeable
+  has_many :likes, as: :likeable, dependent: :destroy
   validates :file, size: { less_than: 100.megabytes }, presence: :true
   after_create_commit :set_media_data
 

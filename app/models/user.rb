@@ -46,4 +46,9 @@ class User < ApplicationRecord
     return unless persisted? # pas encore enregistré : pas d'adresse (comportement normal de Rails)
     [id, nickname.to_s.parameterize].compact_blank.join("-")
   end
+
+  def liked?(record)
+    likes.exists?(likeable: record)
+  end
+
 end
