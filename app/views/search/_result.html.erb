@@ -27,7 +27,7 @@
     </div>
     <%# calendar: :button (add button or status) / :status (status only) / absent (nothing) %>
     <% if local_assigns[:calendar] %>
-      <%= render "events/calendar_button", event: result, compact: true, status_only: calendar == :status,
+      <%= render "events/calendar_button", event: result, status_only: calendar == :status,
                  form_class: "position-relative z-2" %>
     <% end %>
   </div>

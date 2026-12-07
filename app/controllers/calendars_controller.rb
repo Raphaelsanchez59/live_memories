@@ -7,20 +7,22 @@ class CalendarsController < ApplicationController
     authorize calendar
 
     if calendar.save
-      flash[:notice] = "Tu suis ce concert : il est dans ton calendrier."
+      # "J'y étais" for a past concert (to add one's memories), "J'y vais" for an upcoming one
+      flash[:notice] = "C'est noté, #{event.past? ? 'tu y étais' : 'tu y vas'} ! Le concert est dans ton calendrier."
     else
-      flash[:alert] = "Tu suis déjà ce concert."
+      flash[:alert] = "Ce concert est déjà dans ton calendrier."
     end
     redirect_after_create(event)
   end
 
-  # DELETE /calendars/:id : se désinscrire d'un concert (on garde ses messages et ses brouillons)
+  # DELETE /calendars/:id : ne plus aller à un concert (on garde ses messages et ses brouillons)
   def destroy
     calendar = current_user.calendars.find(params[:id])
     authorize calendar
     event = calendar.event
     calendar.destroy
-    redirect_to event_path(event), notice: "Tu ne suis plus ce concert.", status: :see_other
+    notice = event.past? ? "C'est noté, tu n'y étais pas." : "C'est noté, tu n'y vas plus."
+    redirect_to event_path(event), notice: notice, status: :see_other
   end
 
   private

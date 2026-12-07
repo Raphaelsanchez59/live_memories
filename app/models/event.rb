@@ -27,6 +27,12 @@ class Event < ApplicationRecord
     [concert_hall.name, concert_hall.name_key].compact.join(" ")
   end
 
+  # Concert of a past day (tonight's concert is not past yet; a concert without a date is still to come).
+  # Labels of the calendar button: "Y aller !" / "J'y vais !" before, "J'y étais" after
+  def past?
+    date.present? && date < Date.current
+  end
+
   # Display name of the concert: its artists, headliner first (e.g. "Marée Basse, Les Ombres"),
   # else its name (JamBase event name, e.g. "Orelsan at Le Dôme"), else the concert hall name
   def title
