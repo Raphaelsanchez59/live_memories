@@ -21,6 +21,16 @@
   <span class="badge text-bg-dark ms-1"><%= @event.messages.count %></span>
 <% end %>
 
+<%# Partager le concert : menu de partage du téléphone (WhatsApp, SMS…) ou copie du lien (controller Stimulus "share") %>
+<button type="button" class="btn btn-outline-light w-100 mb-4"
+        data-controller="share"
+        data-share-url-value="<%= event_url(@event) %>"
+        data-share-title-value="<%= @event.title %> sur Live Memories"
+        data-share-text-value="<%= [@event.title, @event.concert_hall.name, @event.date && l(@event.date, format: :long)].compact.join(" · ") %> : rejoins-moi sur Live Memories !"
+        data-action="share#share">
+  <i class="fa-solid fa-share-nodes me-1"></i> <span data-share-target="label">Partager ce concert</span>
+</button>
+
 <h2 class="h6 text-uppercase text-muted">Salle</h2>
 <p class="mb-4">
   <%= link_to @event.concert_hall.name, concert_hall_path(@event.concert_hall) %>
