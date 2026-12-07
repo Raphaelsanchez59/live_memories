@@ -1,41 +1,66 @@
 [
   {
     "id": null,
-    "name": "Disiz at Zénith de Strasbourg",
+    "name": "Lio at Le Corum De Montpellier",
     "url": null,
-    "date": "2026-10-05",
+    "date": "2026-10-08",
     "start_time": "20:00",
     "venue": {
-      "id": "jambase:423144",
-      "name": "Zénith de Strasbourg",
-      "street": "1 Allée du Zénith",
-      "zip": "67201",
-      "city": "Eckbolsheim",
+      "id": "jambase:672880",
+      "name": "Le Corum De Montpellier",
+      "street": "Place Charles de Gaulle",
+      "zip": "34000",
+      "city": "Montpellier",
       "country": "France"
     },
     "artists": [
       {
-        "id": "jambase:8242430",
-        "name": "Disiz",
-        "genre": "Hip hop rap",
+        "id": "jambase:5815438",
+        "name": "Lio",
+        "genre": "Pop",
         "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2023/01/disiz-1480x832.png"
+        "image": null
       }
     ],
     "moved_to_past": true
   },
   {
     "id": null,
-    "name": "Saez at LDLC Arena",
+    "name": "Véronique Sanson at Salle Lauga",
     "url": null,
-    "date": "2026-10-15",
+    "date": "2026-10-18",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:9486803",
+      "name": "Salle Lauga",
+      "street": "25 Avenue Paul Pras",
+      "zip": "64100",
+      "city": "Bayonne",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:5615615",
+        "name": "Véronique Sanson",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      }
+    ],
+    "moved_to_past": true
+  },
+  {
+    "id": null,
+    "name": "Saez at Zenith",
+    "url": null,
+    "date": "2026-10-28",
     "start_time": "20:30",
     "venue": {
-      "id": "jambase:9524281",
-      "name": "LDLC Arena",
-      "street": "3 Avenue Simone Veil",
-      "zip": "69150",
-      "city": "Décines-Charpieu",
+      "id": "jambase:423187",
+      "name": "Zenith",
+      "street": "Rue de Colchide",
+      "zip": "21000",
+      "city": "Dijon",
       "country": "France"
     },
     "artists": [
@@ -51,25 +76,50 @@
   },
   {
     "id": null,
-    "name": "Charlie Winston at Theater of Eden",
+    "name": "Christophe Maé at LDLC Arena",
     "url": null,
-    "date": "2026-10-25",
-    "start_time": "20:45",
+    "date": "2026-11-07",
+    "start_time": "20:00",
     "venue": {
-      "id": "jambase:14865784",
-      "name": "Theater of Eden",
-      "street": "28 Avenue Jean Jaurès",
-      "zip": "13560",
-      "city": "Sénas",
+      "id": "jambase:9524281",
+      "name": "LDLC Arena",
+      "street": "3 Avenue Simone Veil",
+      "zip": "69150",
+      "city": "Décines-Charpieu",
       "country": "France"
     },
     "artists": [
       {
-        "id": "jambase:266668",
-        "name": "Charlie Winston",
-        "genre": "Indie",
+        "id": "jambase:271530",
+        "name": "Christophe Maé",
+        "genre": "Pop",
         "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2017/02/charlie-winston-charlie-winston-8b868a89-fd62-47a3-b8d6-dab460b30f69_240961_TABLET_LANDSCAPE_LARGE_16_9-1480x832.jpg"
+        "image": "https://www.jambase.com/wp-content/uploads/2019/10/christophe-mae-ticketmaster-ram-1480x832.jpg"
+      }
+    ],
+    "moved_to_past": true
+  },
+  {
+    "id": null,
+    "name": "Disiz at Le Liberté (Main Hall)",
+    "url": null,
+    "date": "2026-11-17",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:9104226",
+      "name": "Le Liberté (Main Hall)",
+      "street": "1 Esplanade Charles de Gaulle",
+      "zip": "35000",
+      "city": "Rennes",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:8242430",
+        "name": "Disiz",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/disiz-1480x832.png"
       }
     ],
     "moved_to_past": true
@@ -78,7 +128,7 @@
     "id": null,
     "name": "Magic System at Zenith",
     "url": null,
-    "date": "2026-11-04",
+    "date": "2026-11-27",
     "start_time": "19:00",
     "venue": {
       "id": "jambase:423187",
@@ -100,85 +150,11 @@
     "moved_to_past": true
   },
   {
-    "id": null,
-    "name": "Superbus at Zenith Nantes Metropole",
-    "url": null,
-    "date": "2026-11-14",
-    "start_time": "20:00",
-    "venue": {
-      "id": "jambase:423103",
-      "name": "Zenith Nantes Metropole",
-      "street": "ZAC d'Ar Mor, Boulevard du Zénith",
-      "zip": "44800",
-      "city": "Saint-Herblain",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:270177",
-        "name": "Superbus",
-        "genre": "Pop",
-        "headliner": true,
-        "image": null
-      }
-    ],
-    "moved_to_past": true
-  },
-  {
-    "id": null,
-    "name": "Orelsan at Accor Arena",
-    "url": null,
-    "date": "2026-11-24",
-    "start_time": "20:00",
-    "venue": {
-      "id": "jambase:64248",
-      "name": "Accor Arena",
-      "street": "8 Boulevard de bercy",
-      "zip": "75012",
-      "city": "Paris",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:3938088",
-        "name": "Orelsan",
-        "genre": "Hip hop rap",
-        "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
-      }
-    ],
-    "moved_to_past": true
-  },
-  {
-    "id": "jambase:16709463",
-    "name": "Charlie Winston at Espace Culturel le Champilambart",
-    "url": "https://www.jambase.com/show/charlie-winston-espace-culturel-le-champilambart-20261204",
-    "date": "2026-12-04",
-    "start_time": "20:30",
-    "venue": {
-      "id": "jambase:9228193",
-      "name": "Espace Culturel le Champilambart",
-      "street": "13 Route des Dorices",
-      "zip": "44330",
-      "city": "Vallet",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:266668",
-        "name": "Charlie Winston",
-        "genre": "Indie",
-        "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2017/02/charlie-winston-charlie-winston-8b868a89-fd62-47a3-b8d6-dab460b30f69_240961_TABLET_LANDSCAPE_LARGE_16_9-1480x832.jpg"
-      }
-    ]
-  },
-  {
-    "id": "jambase:16693196",
-    "name": "Rounhaa at Le Transbordeur",
-    "url": "https://www.jambase.com/show/rounhaa-le-transbordeur-20261204",
-    "date": "2026-12-04",
-    "start_time": "20:00",
+    "id": "jambase:16278194",
+    "name": "Cory Wong at Le Transbordeur",
+    "url": "https://www.jambase.com/show/cory-wong-le-transbordeur-20261207",
+    "date": "2026-12-07",
+    "start_time": "19:00",
     "venue": {
       "id": "jambase:423085",
       "name": "Le Transbordeur",
@@ -189,15 +165,36 @@
     },
     "artists": [
       {
-        "id": "jambase:9095032",
-        "name": "Rounhaa",
-        "genre": "Hip hop rap",
+        "id": "jambase:3974755",
+        "name": "Cory Wong",
+        "genre": "Funk",
         "headliner": true,
-        "image": null
+        "image": "https://www.jambase.com/wp-content/uploads/2025/11/cory-wong-nov-2025-press-taichi-nishimaki-1480x832.jpg"
       },
       {
-        "id": "jambase:226172",
-        "name": "Luther",
+        "id": "jambase:2679044",
+        "name": "Mark Lettieri",
+        "genre": "Indie",
+        "headliner": false,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/08/mark-lettieri-1480x832.png"
+      },
+      {
+        "id": "jambase:5387282",
+        "name": "Ariel Posen",
+        "genre": "Indie",
+        "headliner": false,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/ariel-posen-1480x832.png"
+      },
+      {
+        "id": "jambase:287170",
+        "name": "Louis Cato",
+        "genre": null,
+        "headliner": false,
+        "image": "https://www.jambase.com/wp-content/uploads/2015/07/louis-cato-profile-1480x832.jpg"
+      },
+      {
+        "id": "jambase:7634782",
+        "name": "Kevin Gastonguay",
         "genre": null,
         "headliner": false,
         "image": null
@@ -205,251 +202,11 @@
     ]
   },
   {
-    "id": "jambase:15077345",
-    "name": "Christophe Maé at Palais Nikaia",
-    "url": "https://www.jambase.com/show/christophe-mae-palais-nikaia-20261204",
-    "date": "2026-12-04",
-    "start_time": "20:00",
-    "venue": {
-      "id": "jambase:340955",
-      "name": "Palais Nikaia",
-      "street": "163 Bd du Mercantour,",
-      "zip": "6200",
-      "city": "Nice",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:271530",
-        "name": "Christophe Maé",
-        "genre": "Pop",
-        "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2019/10/christophe-mae-ticketmaster-ram-1480x832.jpg"
-      }
-    ]
-  },
-  {
-    "id": "jambase:16605886",
-    "name": "Bigflo & Oli at Zenith",
-    "url": "https://www.jambase.com/show/bigflo-oli-zenith-20261204",
-    "date": "2026-12-04",
-    "start_time": "20:00",
-    "venue": {
-      "id": "jambase:423089",
-      "name": "Zenith",
-      "street": "44 Av. des Canadiens",
-      "zip": "76120",
-      "city": "Le Grand-Quevilly",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:5268578",
-        "name": "Bigflo & Oli",
-        "genre": "Hip hop rap",
-        "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2023/04/bigflo-038-oli-1480x832.png"
-      }
-    ]
-  },
-  {
-    "id": "jambase:15376381",
-    "name": "Saez at Zenith Sud",
-    "url": "https://www.jambase.com/show/saez-zenith-sud-20261204",
-    "date": "2026-12-04",
+    "id": "jambase:16061009",
+    "name": "Véronique Sanson at Zenith Omega",
+    "url": "https://www.jambase.com/show/veronique-sanson-zenith-omega-20261207",
+    "date": "2026-12-07",
     "start_time": "20:30",
-    "venue": {
-      "id": "jambase:673761",
-      "name": "Zenith Sud",
-      "street": "2733 Avenue Albert Einstein",
-      "zip": "34000",
-      "city": "Montpellier",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:5407130",
-        "name": "Saez",
-        "genre": "Rock",
-        "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2023/05/saez-1480x832.png"
-      }
-    ]
-  },
-  {
-    "id": "jambase:15332964",
-    "name": "Disiz at Halle Tony Garnier",
-    "url": "https://www.jambase.com/show/disiz-halle-tony-garnier-20261204",
-    "date": "2026-12-04",
-    "start_time": "20:00",
-    "venue": {
-      "id": "jambase:63396",
-      "name": "Halle Tony Garnier",
-      "street": "20 Place Docteurs Charles et Christophe Mérieux",
-      "zip": "69007",
-      "city": "Lyon",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:8242430",
-        "name": "Disiz",
-        "genre": "Hip hop rap",
-        "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2023/01/disiz-1480x832.png"
-      }
-    ]
-  },
-  {
-    "id": "jambase:15323088",
-    "name": "Broken Back at La Cigale",
-    "url": "https://www.jambase.com/show/broken-back-la-cigale-20261205",
-    "date": "2026-12-05",
-    "start_time": "20:00",
-    "venue": {
-      "id": "jambase:63717",
-      "name": "La Cigale",
-      "street": "120 Boulevard de Rochechouart",
-      "zip": "75018",
-      "city": "Paris",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:5632023",
-        "name": "Broken Back",
-        "genre": "Edm",
-        "headliner": true,
-        "image": null
-      }
-    ]
-  },
-  {
-    "id": "jambase:15376387",
-    "name": "Saez at Arena Aix",
-    "url": "https://www.jambase.com/show/saez-arena-aix-20261205",
-    "date": "2026-12-05",
-    "start_time": "20:30",
-    "venue": {
-      "id": "jambase:6026931",
-      "name": "Arena Aix",
-      "street": "1955 Rue Claude Nicolas Ledoux",
-      "zip": "13290",
-      "city": "Aix-en-Provence",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:5407130",
-        "name": "Saez",
-        "genre": "Rock",
-        "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2023/05/saez-1480x832.png"
-      }
-    ]
-  },
-  {
-    "id": "jambase:15077235",
-    "name": "Christophe Maé at Palais des Sports",
-    "url": "https://www.jambase.com/show/christophe-mae-palais-des-sports-20261205",
-    "date": "2026-12-05",
-    "start_time": "20:00",
-    "venue": {
-      "id": "jambase:73229",
-      "name": "Palais des Sports",
-      "street": "14 boulevard Clémenceau",
-      "zip": "38000",
-      "city": "Grenoble",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:271530",
-        "name": "Christophe Maé",
-        "genre": "Pop",
-        "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2019/10/christophe-mae-ticketmaster-ram-1480x832.jpg"
-      }
-    ]
-  },
-  {
-    "id": "jambase:16605870",
-    "name": "Bigflo & Oli at Zenith",
-    "url": "https://www.jambase.com/show/bigflo-oli-zenith-20261205",
-    "date": "2026-12-05",
-    "start_time": "20:00",
-    "venue": {
-      "id": "jambase:673753",
-      "name": "Zenith",
-      "street": "6 Rue Joseph Philippon",
-      "zip": "14000",
-      "city": "Caen",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:5268578",
-        "name": "Bigflo & Oli",
-        "genre": "Hip hop rap",
-        "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2023/04/bigflo-038-oli-1480x832.png"
-      }
-    ]
-  },
-  {
-    "id": "jambase:16643826",
-    "name": "Charlie Winston at Le Carre D’argent",
-    "url": "https://www.jambase.com/show/charlie-winston-le-carre-dargent-20261205",
-    "date": "2026-12-05",
-    "start_time": "20:30",
-    "venue": {
-      "id": "jambase:423284",
-      "name": "Le Carre D’argent",
-      "street": "Allée du Brivet",
-      "zip": "44160",
-      "city": "Pontchâteau",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:266668",
-        "name": "Charlie Winston",
-        "genre": "Indie",
-        "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2017/02/charlie-winston-charlie-winston-8b868a89-fd62-47a3-b8d6-dab460b30f69_240961_TABLET_LANDSCAPE_LARGE_16_9-1480x832.jpg"
-      }
-    ]
-  },
-  {
-    "id": "jambase:16693193",
-    "name": "Rounhaa at Le Transbordeur",
-    "url": "https://www.jambase.com/show/rounhaa-le-transbordeur-20261205",
-    "date": "2026-12-05",
-    "start_time": "20:00",
-    "venue": {
-      "id": "jambase:423085",
-      "name": "Le Transbordeur",
-      "street": "3 Boulevard de Stalingrad",
-      "zip": "69100",
-      "city": "Villeurbanne",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:9095032",
-        "name": "Rounhaa",
-        "genre": "Hip hop rap",
-        "headliner": true,
-        "image": null
-      }
-    ]
-  },
-  {
-    "id": "jambase:15077214",
-    "name": "Christophe Maé at Zenith Omega",
-    "url": "https://www.jambase.com/show/christophe-mae-zenith-omega-20261206",
-    "date": "2026-12-06",
-    "start_time": "18:00",
     "venue": {
       "id": "jambase:423094",
       "name": "Zenith Omega",
@@ -460,107 +217,35 @@
     },
     "artists": [
       {
-        "id": "jambase:271530",
-        "name": "Christophe Maé",
+        "id": "jambase:5615615",
+        "name": "Véronique Sanson",
         "genre": "Pop",
         "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2019/10/christophe-mae-ticketmaster-ram-1480x832.jpg"
-      }
-    ]
-  },
-  {
-    "id": "jambase:15849786",
-    "name": "Shaârghot at La Cigale",
-    "url": "https://www.jambase.com/show/shaarghot-la-cigale-20261206",
-    "date": "2026-12-06",
-    "start_time": "19:30",
-    "venue": {
-      "id": "jambase:63717",
-      "name": "La Cigale",
-      "street": "120 Boulevard de Rochechouart",
-      "zip": "75018",
-      "city": "Paris",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:5039322",
-        "name": "Shaârghot",
-        "genre": "Metal",
-        "headliner": true,
         "image": null
       }
     ]
   },
   {
-    "id": "jambase:16071028",
-    "name": "Papa Roach at LDLC Arena",
-    "url": "https://www.jambase.com/show/papa-roach-ldlc-arena-20261206",
-    "date": "2026-12-06",
-    "start_time": "19:00",
-    "venue": {
-      "id": "jambase:9524281",
-      "name": "LDLC Arena",
-      "street": "3 Avenue Simone Veil",
-      "zip": "69150",
-      "city": "Décines-Charpieu",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:41290",
-        "name": "Papa Roach",
-        "genre": "Hip hop rap",
-        "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2026/10/papa-roach-1480x832.jpg"
-      }
-    ]
-  },
-  {
-    "id": "jambase:16693152",
-    "name": "La Rvfleuze at Le Transbordeur",
-    "url": "https://www.jambase.com/show/la-rvfleuze-le-transbordeur-20261206",
-    "date": "2026-12-06",
+    "id": "jambase:15072297",
+    "name": "Benjamin Biolay at Micropolis",
+    "url": "https://www.jambase.com/show/benjamin-biolay-micropolis-20261208",
+    "date": "2026-12-08",
     "start_time": "20:00",
     "venue": {
-      "id": "jambase:423085",
-      "name": "Le Transbordeur",
-      "street": "3 Boulevard de Stalingrad",
-      "zip": "69100",
-      "city": "Villeurbanne",
+      "id": "jambase:6212293",
+      "name": "Micropolis",
+      "street": "3 Boulevard O",
+      "zip": "25000",
+      "city": "Besançon",
       "country": "France"
     },
     "artists": [
       {
-        "id": "jambase:15315605",
-        "name": "La Rvfleuze",
-        "genre": "Hip hop rap",
+        "id": "jambase:251054",
+        "name": "Benjamin Biolay",
+        "genre": "Indie",
         "headliner": true,
         "image": null
-      }
-    ]
-  },
-  {
-    "id": "jambase:15376375",
-    "name": "Saez at Zenith",
-    "url": "https://www.jambase.com/show/saez-zenith-20261208",
-    "date": "2026-12-08",
-    "start_time": "20:30",
-    "venue": {
-      "id": "jambase:423187",
-      "name": "Zenith",
-      "street": "Rue de Colchide",
-      "zip": "21000",
-      "city": "Dijon",
-      "country": "France"
-    },
-    "artists": [
-      {
-        "id": "jambase:5407130",
-        "name": "Saez",
-        "genre": "Rock",
-        "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2023/05/saez-1480x832.png"
       }
     ]
   },
@@ -583,6 +268,78 @@
         "id": "jambase:15577076",
         "name": "GLK",
         "genre": null,
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:16593172",
+    "name": "Jeanne Cherhal at Théâtre Ligeria",
+    "url": "https://www.jambase.com/show/jeanne-cherhal-theatre-ligeria-20261208",
+    "date": "2026-12-08",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:14595644",
+      "name": "Théâtre Ligeria",
+      "street": "80 Rue de la Loire",
+      "zip": "44980",
+      "city": "Sainte-Luce-sur-Loire",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:6826647",
+        "name": "Jeanne Cherhal",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:15332976",
+    "name": "Disiz at Zenith Arena Lille",
+    "url": "https://www.jambase.com/show/disiz-zenith-arena-lille-20261209",
+    "date": "2026-12-09",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:63512",
+      "name": "Zenith Arena Lille",
+      "street": "1 Boulevard des Cités Unies",
+      "zip": "59800",
+      "city": "Lille",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:8242430",
+        "name": "Disiz",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/disiz-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:16524248",
+    "name": "Benjamin Biolay at Le Radiant Bellevue",
+    "url": "https://www.jambase.com/show/benjamin-biolay-le-radiant-bellevue-20261209",
+    "date": "2026-12-09",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:423132",
+      "name": "Le Radiant Bellevue",
+      "street": "1 Rue Jean Moulin",
+      "zip": "69300",
+      "city": "Caluire-et-Cuire",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:251054",
+        "name": "Benjamin Biolay",
+        "genre": "Indie",
         "headliner": true,
         "image": null
       }
@@ -637,26 +394,194 @@
     ]
   },
   {
-    "id": "jambase:15332976",
-    "name": "Disiz at Zenith Arena Lille",
-    "url": "https://www.jambase.com/show/disiz-zenith-arena-lille-20261209",
+    "id": "jambase:15376332",
+    "name": "Saez at LDLC Arena",
+    "url": "https://www.jambase.com/show/saez-ldlc-arena-20261209",
     "date": "2026-12-09",
-    "start_time": "20:00",
+    "start_time": "20:30",
     "venue": {
-      "id": "jambase:63512",
-      "name": "Zenith Arena Lille",
-      "street": "1 Boulevard des Cités Unies",
-      "zip": "59800",
-      "city": "Lille",
+      "id": "jambase:9524281",
+      "name": "LDLC Arena",
+      "street": "3 Avenue Simone Veil",
+      "zip": "69150",
+      "city": "Décines-Charpieu",
       "country": "France"
     },
     "artists": [
       {
-        "id": "jambase:8242430",
-        "name": "Disiz",
+        "id": "jambase:5407130",
+        "name": "Saez",
+        "genre": "Rock",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/05/saez-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:16730514",
+    "name": "Wamen at La Cigale",
+    "url": "https://www.jambase.com/show/wamen-la-cigale-20261209",
+    "date": "2026-12-09",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:63717",
+      "name": "La Cigale",
+      "street": "120 Boulevard de Rochechouart",
+      "zip": "75018",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:15607483",
+        "name": "Wamen",
+        "genre": null,
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:15360877",
+    "name": "Christophe Maé at Le Prisme",
+    "url": "https://www.jambase.com/show/christophe-mae-le-prisme-20261209",
+    "date": "2026-12-09",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:8631429",
+      "name": "Le Prisme",
+      "street": "Place du 8 Mai 1945",
+      "zip": "15000",
+      "city": "Aurillac",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:271530",
+        "name": "Christophe Maé",
+        "genre": "Pop",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2019/10/christophe-mae-ticketmaster-ram-1480x832.jpg"
+      }
+    ]
+  },
+  {
+    "id": "jambase:17086432",
+    "name": "Jeanne Cherhal at Zenith Paris",
+    "url": "https://www.jambase.com/show/jeanne-cherhal-zenith-paris-20261210",
+    "date": "2026-12-10",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64854",
+      "name": "Zenith Paris",
+      "street": "211 Avenue Jean Jaurès",
+      "zip": "75019",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:6826647",
+        "name": "Jeanne Cherhal",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:15495848",
+    "name": "Jwles at La Cigale",
+    "url": "https://www.jambase.com/show/jwles-la-cigale-20261210",
+    "date": "2026-12-10",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:63717",
+      "name": "La Cigale",
+      "street": "120 Boulevard de Rochechouart",
+      "zip": "75018",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:8831131",
+        "name": "Jwles",
+        "genre": "Edm",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:15008324",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261210",
+    "date": "2026-12-10",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
         "genre": "Hip hop rap",
         "headliner": true,
-        "image": "https://www.jambase.com/wp-content/uploads/2023/01/disiz-1480x832.png"
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15077210",
+    "name": "Christophe Maé at Zenith d’Auvergne",
+    "url": "https://www.jambase.com/show/christophe-mae-zenith-dauvergne-20261210",
+    "date": "2026-12-10",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:423077",
+      "name": "Zenith d’Auvergne",
+      "street": "1 boulevard Danielle Mitterrand",
+      "zip": "63800",
+      "city": "Cournon-d'Auvergne",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:271530",
+        "name": "Christophe Maé",
+        "genre": "Pop",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2019/10/christophe-mae-ticketmaster-ram-1480x832.jpg"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15077830",
+    "name": "Superbus at Le Liberté (Main Hall)",
+    "url": "https://www.jambase.com/show/superbus-le-liberte-main-hall-20261210",
+    "date": "2026-12-10",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:9104226",
+      "name": "Le Liberté (Main Hall)",
+      "street": "1 Esplanade Charles de Gaulle",
+      "zip": "35000",
+      "city": "Rennes",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:270177",
+        "name": "Superbus",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
       }
     ]
   },
@@ -709,17 +634,360 @@
     ]
   },
   {
-    "id": "jambase:15077830",
-    "name": "Superbus at Le Liberté (Main Hall)",
-    "url": "https://www.jambase.com/show/superbus-le-liberte-main-hall-20261210",
-    "date": "2026-12-10",
+    "id": "jambase:17485033",
+    "name": "Brodinski at Le 109",
+    "url": "https://www.jambase.com/show/brodinski-le-109-20261211",
+    "date": "2026-12-11",
     "start_time": "20:00",
     "venue": {
-      "id": "jambase:9104226",
-      "name": "Le Liberté (Main Hall)",
-      "street": "1 Esplanade Charles de Gaulle",
-      "zip": "35000",
-      "city": "Rennes",
+      "id": "jambase:8719371",
+      "name": "Le 109",
+      "street": "89 Route de Turin",
+      "zip": "06300",
+      "city": "Nice",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:45961",
+        "name": "Brodinski",
+        "genre": null,
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:16149102",
+    "name": "marguerite at Le Transbordeur",
+    "url": "https://www.jambase.com/show/marguerite-le-transbordeur-20261211",
+    "date": "2026-12-11",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:423085",
+      "name": "Le Transbordeur",
+      "street": "3 Boulevard de Stalingrad",
+      "zip": "69100",
+      "city": "Villeurbanne",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:1488909",
+        "name": "marguerite",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      },
+      {
+        "id": "jambase:8268315",
+        "name": "Jäde",
+        "genre": null,
+        "headliner": false,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:15332985",
+    "name": "Disiz at Zénith de Strasbourg",
+    "url": "https://www.jambase.com/show/disiz-zenith-de-strasbourg-20261211",
+    "date": "2026-12-11",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:423144",
+      "name": "Zénith de Strasbourg",
+      "street": "1 Allée du Zénith",
+      "zip": "67201",
+      "city": "Eckbolsheim",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:8242430",
+        "name": "Disiz",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/disiz-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15376329",
+    "name": "Saez at Zenith Arena Lille",
+    "url": "https://www.jambase.com/show/saez-zenith-arena-lille-20261211",
+    "date": "2026-12-11",
+    "start_time": "20:30",
+    "venue": {
+      "id": "jambase:63512",
+      "name": "Zenith Arena Lille",
+      "street": "1 Boulevard des Cités Unies",
+      "zip": "59800",
+      "city": "Lille",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:5407130",
+        "name": "Saez",
+        "genre": "Rock",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/05/saez-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:16606037",
+    "name": "Bigflo & Oli at Arkéa Arena",
+    "url": "https://www.jambase.com/show/bigflo-oli-arkea-arena-20261211",
+    "date": "2026-12-11",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:3538278",
+      "name": "Arkéa Arena",
+      "street": "48-50 Avenue Jean Alfonséa",
+      "zip": "33270",
+      "city": "Floirac",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:5268578",
+        "name": "Bigflo & Oli",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/04/bigflo-038-oli-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15008318",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261211",
+    "date": "2026-12-11",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15008303",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261212",
+    "date": "2026-12-12",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15072332",
+    "name": "Benjamin Biolay at Zenith Arena Lille",
+    "url": "https://www.jambase.com/show/benjamin-biolay-zenith-arena-lille-20261212",
+    "date": "2026-12-12",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:63512",
+      "name": "Zenith Arena Lille",
+      "street": "1 Boulevard des Cités Unies",
+      "zip": "59800",
+      "city": "Lille",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:251054",
+        "name": "Benjamin Biolay",
+        "genre": "Indie",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:16152560",
+    "name": "marguerite at La Cooperative de Mai",
+    "url": "https://www.jambase.com/show/marguerite-la-cooperative-de-mai-20261212",
+    "date": "2026-12-12",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:62733",
+      "name": "La Cooperative de Mai",
+      "street": "Rue Serge Gainsbourg",
+      "zip": "63000",
+      "city": "Clermont-Ferrand",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:1488909",
+        "name": "marguerite",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:15478239",
+    "name": "Axel Bauer at Le Transbordeur",
+    "url": "https://www.jambase.com/show/axel-bauer-le-transbordeur-20261213",
+    "date": "2026-12-13",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:423085",
+      "name": "Le Transbordeur",
+      "street": "3 Boulevard de Stalingrad",
+      "zip": "69100",
+      "city": "Villeurbanne",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:5610584",
+        "name": "Axel Bauer",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:16460685",
+    "name": "Lio at Theatre Sebastopol",
+    "url": "https://www.jambase.com/show/lio-theatre-sebastopol-20261214",
+    "date": "2026-12-14",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:422976",
+      "name": "Theatre Sebastopol",
+      "street": "Place Sebastopol",
+      "zip": "59000",
+      "city": "Lille",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:5815438",
+        "name": "Lio",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:15008330",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261214",
+    "date": "2026-12-14",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:16611660",
+    "name": "Bigflo & Oli at Zenith Arena Lille",
+    "url": "https://www.jambase.com/show/bigflo-oli-zenith-arena-lille-20261215",
+    "date": "2026-12-15",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:63512",
+      "name": "Zenith Arena Lille",
+      "street": "1 Boulevard des Cités Unies",
+      "zip": "59800",
+      "city": "Lille",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:5268578",
+        "name": "Bigflo & Oli",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/04/bigflo-038-oli-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15008315",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261215",
+    "date": "2026-12-15",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15077836",
+    "name": "Superbus at Zenith Nantes Metropole",
+    "url": "https://www.jambase.com/show/superbus-zenith-nantes-metropole-20261216",
+    "date": "2026-12-16",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:423103",
+      "name": "Zenith Nantes Metropole",
+      "street": "ZAC d'Ar Mor, Boulevard du Zénith",
+      "zip": "44800",
+      "city": "Saint-Herblain",
       "country": "France"
     },
     "artists": [
@@ -733,10 +1001,346 @@
     ]
   },
   {
-    "id": "jambase:15008324",
+    "id": "jambase:15008306",
     "name": "Orelsan at Accor Arena",
-    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261210",
-    "date": "2026-12-10",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261216",
+    "date": "2026-12-16",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:16061006",
+    "name": "Véronique Sanson at La Seine Musicale",
+    "url": "https://www.jambase.com/show/veronique-sanson-la-seine-musicale-20261216",
+    "date": "2026-12-16",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:8933807",
+      "name": "La Seine Musicale",
+      "street": "ile seguin",
+      "zip": "92100",
+      "city": "Boulogne-Billancourt",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:5615615",
+        "name": "Véronique Sanson",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:16569788",
+    "name": "Chelsea Wolfe at Casino de Paris",
+    "url": "https://www.jambase.com/show/chelsea-wolfe-casino-de-paris-20261216",
+    "date": "2026-12-16",
+    "start_time": "19:00",
+    "venue": {
+      "id": "jambase:423129",
+      "name": "Casino de Paris",
+      "street": "16 Rue de Clichy",
+      "zip": "75009",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:49446",
+        "name": "Chelsea Wolfe",
+        "genre": "Metal",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2017/02/chelsea-wolfe-chelsea-wolfe-8c386459-62ee-42de-95c7-c441322799a4_12931_TABLET_LANDSCAPE_LARGE_16_9-1480x832.jpg"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15078098",
+    "name": "Superbus at LDLC Arena",
+    "url": "https://www.jambase.com/show/superbus-ldlc-arena-20261217",
+    "date": "2026-12-17",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:9524281",
+      "name": "LDLC Arena",
+      "street": "3 Avenue Simone Veil",
+      "zip": "69150",
+      "city": "Décines-Charpieu",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:270177",
+        "name": "Superbus",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:16061003",
+    "name": "Véronique Sanson at La Seine Musicale",
+    "url": "https://www.jambase.com/show/veronique-sanson-la-seine-musicale-20261217",
+    "date": "2026-12-17",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:8933807",
+      "name": "La Seine Musicale",
+      "street": "ile seguin",
+      "zip": "92100",
+      "city": "Boulogne-Billancourt",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:5615615",
+        "name": "Véronique Sanson",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:15535202",
+    "name": "Lio at L’Olympia",
+    "url": "https://www.jambase.com/show/lio-lolympia-20261217",
+    "date": "2026-12-17",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:63420",
+      "name": "L’Olympia",
+      "street": "28 Boulevard des Capucines",
+      "zip": "75009",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:5815438",
+        "name": "Lio",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:15008321",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261218",
+    "date": "2026-12-18",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15008312",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261219",
+    "date": "2026-12-19",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:16763457",
+    "name": "Charlie Winston at Theater of Eden",
+    "url": "https://www.jambase.com/show/charlie-winston-theater-of-eden-20261219",
+    "date": "2026-12-19",
+    "start_time": "20:45",
+    "venue": {
+      "id": "jambase:14865784",
+      "name": "Theater of Eden",
+      "street": "28 Avenue Jean Jaurès",
+      "zip": "13560",
+      "city": "Sénas",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:266668",
+        "name": "Charlie Winston",
+        "genre": "Indie",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2017/02/charlie-winston-charlie-winston-8b868a89-fd62-47a3-b8d6-dab460b30f69_240961_TABLET_LANDSCAPE_LARGE_16_9-1480x832.jpg"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15008309",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261220",
+    "date": "2026-12-20",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15733780",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261222",
+    "date": "2026-12-22",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15733771",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261223",
+    "date": "2026-12-23",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15733777",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261226",
+    "date": "2026-12-26",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15733774",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261227",
+    "date": "2026-12-27",
+    "start_time": "20:00",
+    "venue": {
+      "id": "jambase:64248",
+      "name": "Accor Arena",
+      "street": "8 Boulevard de bercy",
+      "zip": "75012",
+      "city": "Paris",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:3938088",
+        "name": "Orelsan",
+        "genre": "Hip hop rap",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/orelsan-1480x832.png"
+      }
+    ]
+  },
+  {
+    "id": "jambase:15733783",
+    "name": "Orelsan at Accor Arena",
+    "url": "https://www.jambase.com/show/orelsan-accor-arena-20261228",
+    "date": "2026-12-28",
     "start_time": "20:00",
     "venue": {
       "id": "jambase:64248",
@@ -801,6 +1405,30 @@
         "genre": "Tribute",
         "headliner": true,
         "image": "https://www.jambase.com/wp-content/uploads/2019/10/one-night-of-queen-ticketmaster-ram-1480x832.jpg"
+      }
+    ]
+  },
+  {
+    "id": "jambase:16152567",
+    "name": "marguerite at La Laiterie",
+    "url": "https://www.jambase.com/show/marguerite-la-laiterie-20270115",
+    "date": "2027-01-15",
+    "start_time": "19:30",
+    "venue": {
+      "id": "jambase:70289",
+      "name": "La Laiterie",
+      "street": "10 Rue du Hohwald",
+      "zip": null,
+      "city": "Strasbourg",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:1488909",
+        "name": "marguerite",
+        "genre": "Pop",
+        "headliner": true,
+        "image": null
       }
     ]
   },
@@ -873,6 +1501,30 @@
         "genre": "Edm",
         "headliner": true,
         "image": null
+      }
+    ]
+  },
+  {
+    "id": "jambase:15522364",
+    "name": "Aldebert at Halle Tony Garnier",
+    "url": "https://www.jambase.com/show/aldebert-halle-tony-garnier-20270206",
+    "date": "2027-02-06",
+    "start_time": "15:00",
+    "venue": {
+      "id": "jambase:63396",
+      "name": "Halle Tony Garnier",
+      "street": "20 Place Docteurs Charles et Christophe Mérieux",
+      "zip": "69007",
+      "city": "Lyon",
+      "country": "France"
+    },
+    "artists": [
+      {
+        "id": "jambase:5483586",
+        "name": "Aldebert",
+        "genre": "Pop",
+        "headliner": true,
+        "image": "https://www.jambase.com/wp-content/uploads/2023/01/aldebert-1480x832.png"
       }
     ]
   },
