@@ -1,0 +1,29 @@
+<%# Une bulle de message privé : texte et / ou photo / vidéo %>
+<%# Mêmes réglages que le chat de la tribu : le controller Stimulus "chat" met MES messages à droite en vert %>
+<div class="d-flex mb-2" data-chat-target="message" data-author-id="<%= direct_message.user_id %>">
+  <div class="chat-bubble rounded-3 px-3 py-2 bg-secondary-subtle text-body" style="max-width: 75%;">
+    <div class="small fw-semibold">
+      <%= link_to direct_message.user.nickname, user_path(direct_message.user), class: "text-reset", data: { turbo_frame: "_top" } %>
+      <span class="fw-normal text-muted ms-1"><%= direct_message.created_at.strftime("%H:%M") %></span>
+    </div>
+
+    <% if direct_message.file.attached? %>
+      <div class="mt-1 mb-1">
+        <% if direct_message.video? %>
+          <%= video_tag url_for(direct_message.file), controls: true, playsinline: true, preload: "metadata",
+                class: "rounded-2 w-100", style: "max-height: 320px;" %>
+        <% else %>
+          <%= link_to url_for(direct_message.file), target: "_blank", rel: "noopener" do %>
+            <%= image_tag direct_message.file, alt: "Photo envoyée par #{direct_message.user.nickname}",
+                  class: "rounded-2 w-100", style: "max-height: 320px; object-fit: cover;" %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% if direct_message.content.present? %>
+      <%# text-break : coupe les mots trop longs ; pre-line : garde les retours à la ligne %>
+      <div class="text-break" style="white-space: pre-line;"><%= direct_message.content %></div>
+    <% end %>
+  </div>
+</div>

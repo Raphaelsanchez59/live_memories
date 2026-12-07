@@ -13,6 +13,16 @@ class User < ApplicationRecord
   has_many :drafts, dependent: :destroy
   has_one_attached :avatar
 
+  # Messagerie privée : mes places dans les conversations, mes conversations, mes messages
+  has_many :conversation_participants, dependent: :destroy
+  has_many :conversations, through: :conversation_participants
+  has_many :direct_messages, dependent: :destroy
+
+  # Badge de notification : conversations (et demandes) avec des messages non lus
+  def unread_conversations_count
+    conversation_participants.includes(:conversation).count(&:unread?)
+  end
+
   # Abonnements : les lignes "follows" où je suis le follower (ceux que je suis)
   has_many :active_follows, class_name: "Follow", foreign_key: :follower_id, dependent: :destroy, inverse_of: :follower
   has_many :following, through: :active_follows, source: :followed

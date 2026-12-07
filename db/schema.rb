@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_133657) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_095240) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "unaccent"
@@ -91,6 +91,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_133657) do
     t.string "jambase_id"
     t.index ["jambase_id"], name: "index_concert_halls_on_jambase_id", unique: true
     t.index ["name_key", "address_zip"], name: "index_concert_halls_on_name_key_and_address_zip", unique: true
+  end
+
+  create_table "conversation_participants", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.bigint "user_id", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "last_read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id", "user_id"], name: "index_conversation_participants_on_conversation_id_and_user_id", unique: true
+    t.index ["conversation_id"], name: "index_conversation_participants_on_conversation_id"
+    t.index ["user_id"], name: "index_conversation_participants_on_user_id"
+  end
+
+  create_table "conversations", force: :cascade do |t|
+    t.string "title"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "direct_messages", force: :cascade do |t|
+    t.bigint "conversation_id", null: false
+    t.bigint "user_id", null: false
+    t.text "content"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["conversation_id"], name: "index_direct_messages_on_conversation_id"
+    t.index ["user_id"], name: "index_direct_messages_on_user_id"
   end
 
   create_table "drafts", force: :cascade do |t|
@@ -385,6 +413,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_133657) do
   add_foreign_key "articles", "users"
   add_foreign_key "calendars", "events"
   add_foreign_key "calendars", "users"
+  add_foreign_key "conversation_participants", "conversations"
+  add_foreign_key "conversation_participants", "users"
+  add_foreign_key "direct_messages", "conversations"
+  add_foreign_key "direct_messages", "users"
   add_foreign_key "drafts", "events"
   add_foreign_key "drafts", "users"
   add_foreign_key "event_artists", "artists"
