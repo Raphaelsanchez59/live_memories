@@ -44,7 +44,8 @@ class DirectMessage < ApplicationRecord
   end
 
   def broadcast_to_conversation
-    broadcast_append_to conversation, target: "direct_messages",
+    # _later : diffusé en tâche de fond, après l'envoi du fichier vers Cloudinary (sinon image cassée)
+    broadcast_append_later_to conversation, target: "direct_messages",
                                       partial: "direct_messages/direct_message", locals: { direct_message: self }
   end
 end
