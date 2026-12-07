@@ -58,6 +58,9 @@
   </div>
   <p class="text-end"></p>
   <p><%= @media.content %></p>
+  <div class="d-flex flex-column mb-3 align-items-end">
+    <%= render "shared/like_button", media: @media, event: @event, liked: current_user.liked?(@media) %>
+  </div>
   <div class="d-flex  justify-content-between">
     <% if policy(@media).edit? %>
       <%= link_to "Modifier le media", edit_event_media_path(@event, @media), class: "btn btn-primary" %>
