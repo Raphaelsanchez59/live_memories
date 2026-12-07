@@ -1,0 +1,22 @@
+// The Live Memories palette as CSS variables: --lm-green, --lm-surface... (and --lm-green-rgb: "34, 197, 94").
+// Sass variables ($lm-green) are replaced by their value once, when the CSS is compiled: they can't change
+// for one user. CSS variables are read by the browser, so a theme can give them other values.
+// Imported after Bootstrap (application.scss): to-rgb() is one of Bootstrap's functions.
+//
+// In components/ and pages/, write:
+//   color: var(--lm-green);                                            not  color: $lm-green;
+//   background: rgba(var(--lm-green-rgb), 0.12);                       not  rgba($lm-green, 0.12)
+//   background: color-mix(in srgb, var(--lm-green) 18%, var(--lm-background));
+//                                                                      not  mix($lm-green, $lm-background, 18%)
+
+@mixin lm-theme-colors($colors) {
+  @each $name, $value in $colors {
+    --lm-#{$name}: #{$value};
+    --lm-#{$name}-rgb: #{to-rgb($value)};
+  }
+}
+
+// Default theme
+:root {
+  @include lm-theme-colors(map-get($lm-themes, "classic"));
+}

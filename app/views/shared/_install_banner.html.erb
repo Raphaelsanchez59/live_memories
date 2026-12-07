@@ -7,7 +7,7 @@
   <div data-controller="install"
        <% if current_user %>data-install-installed-url-value="<%= app_installed_user_path(current_user) %>"<% end %>>
     <section class="d-none rounded-4 border border-success p-4 shadow" data-install-target="button"
-             style="background: linear-gradient(135deg, #0f2a1a 0%, #0b0e11 70%);"
+             style="background: linear-gradient(135deg in srgb, color-mix(in srgb, var(--lm-green) 18%, var(--lm-background)) 0%, var(--lm-background) 70%);"
              aria-label="Installer l'application">
       <div class="d-flex align-items-center gap-3 mb-3">
         <%= image_tag "/icon.png?v=2", alt: "", width: 56, height: 56, class: "flex-shrink-0" %>

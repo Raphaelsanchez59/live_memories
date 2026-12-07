@@ -4,13 +4,13 @@
 
 <div class="col">
   <%= link_to drafts_path, class: "d-block position-relative ratio ratio-1x1 overflow-hidden",
-        style: "border: 1px dashed #3a424b;", data: { turbo_frame: "_top" },
+        style: "border: 1px dashed var(--lm-surface);", data: { turbo_frame: "_top" },
         aria: { label: "Brouillon du concert #{draft.event.title}" } do %>
     <%= image_tag draft.photo, alt: "", class: "w-100 h-100", style: "object-fit: cover;" %>
 
     <% if show_concert %>
       <span class="position-absolute bottom-0 start-0 end-0 px-2 py-1 small fw-semibold text-white text-truncate"
-            style="top: auto; height: auto; background: rgba(7, 9, 11, 0.8);">
+            style="top: auto; height: auto; background: rgba(var(--lm-background-rgb), 0.8);">
         <%= draft.event.title %>
       </span>
     <% end %>

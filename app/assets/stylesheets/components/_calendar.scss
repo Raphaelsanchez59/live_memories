@@ -1,7 +1,7 @@
 .calendar-table {
-  --bs-table-bg: #{$lm-surface};
-  --bs-table-color: #{$lm-text-light};
-  --bs-table-border-color: #{rgba($lm-border, 0.2)};
+  --bs-table-bg: var(--lm-surface);
+  --bs-table-color: var(--lm-text-light);
+  --bs-table-border-color: rgba(var(--lm-border-rgb), 0.2);
   table-layout: fixed;
 
   td {
@@ -16,9 +16,9 @@
 }
 
 .calendar-today {
-  --bs-table-bg: #{mix($lm-green, $lm-surface, 20%)};
+  --bs-table-bg: color-mix(in srgb, var(--lm-green) 20%, var(--lm-surface));
 
   .fw-semibold {
-    color: $lm-green;
+    color: var(--lm-green);
   }
 }
