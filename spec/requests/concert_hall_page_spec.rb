@@ -34,7 +34,7 @@ RSpec.describe "Concert hall page", type: :request do
 
     get concert_hall_path(hall)
 
-    expect(response.body).to include("Dans mon calendrier")
+    expect(CGI.unescapeHTML(response.body)).to include("J'y vais !")
   end
 
   it "shows the address, with directions and a phone link" do

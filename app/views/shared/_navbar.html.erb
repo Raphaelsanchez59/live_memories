@@ -7,7 +7,8 @@
     <%= link_to root_path, class: "navbar-brand navbar-lm-brand", aria: { label: "Live Memories — accueil" } do %>
       <%= image_tag "logo-b.svg", alt: "Live Memories", width: 40, height: 40 %>
     <% end %>
-    <%= render "shared/searchbar" %>
+    <%# Hidden on the search page, which has its own search field (the menu button stays on the right: margin-left auto) %>
+    <%= render "shared/searchbar" unless current_page?(search_path) %>
     <button class="navbar-toggler navbar-lm-menu-btn" type="button" data-bs-toggle="offcanvas"
             data-bs-target="#navbarMenu" aria-controls="navbarMenu" aria-label="Ouvrir le menu">
       <i class="fa-solid fa-bars"></i>
@@ -27,6 +28,13 @@
                                    title: "Accueil" do %>
               <i class="fa-solid fa-house"></i>
               <span class="navbar-lm-label">Accueil</span>
+            <% end %>
+          </li>
+          <li class="nav-item">
+            <%= link_to search_path, class: ["nav-link", ("active" if current_page?(search_path))],
+                                     title: "Voir les Live Memories" do %>
+              <i class="fa-solid fa-compass"></i>
+              <span class="navbar-lm-label">Explorer</span>
             <% end %>
           </li>
           <%# Newsletter: desktop only (hidden in the mobile menu) %>

@@ -19,9 +19,9 @@ Rails 8.1 app (Ruby 3.3.5, PostgreSQL) generated from the Le Wagon `devise` rail
 
 ## How to work with us (important)
 
-This is a learning project (Le Wagon bootcamp): **do not code in our place — help us code**.
+This is a learning project (Le Wagon bootcamp): **help us code**.
 
-- By default, do not write or modify application code directly. Explain the approach, then **propose** the code (snippets, steps, which files to touch) so we write it and understand it ourselves.
+- By default, do not write or modify application code directly. Explain the approach, then **propose** the code (snippets, steps, which files to touch).
 - Before any change, say what you plan to do and why, and wait for our go-ahead. Only edit files when we explicitly ask you to.
 - Explain the "why" behind Rails concepts and choices, keep proposals small and step by step, and point us to the relevant Rails guide when useful.
 - When reviewing our code, point out problems and suggest fixes rather than silently rewriting it.
@@ -43,6 +43,7 @@ This is a learning project (Le Wagon bootcamp): **do not code in our place — h
 ## Architecture
 
 **Data model** (see `db/schema.rb`):
+
 - `User` (Devise) has many `media`, `reviews`, `likes`, `calendars`, and `events` through `calendars`.
 - `Event` belongs to a `ConcertHall`; `Artist`s join events via `EventArtist` (with a `headliner` boolean; unique per event/artist).
 - Always display an event's name with **`event.title`** (artists, headliner first, e.g. "Marée Basse, Les Ombres"; else `events.name`, the JamBase event name of an imported concert; else the concert hall name). Never rebuild it in views with `artists.map(&:name)...`. When listing events, preload with `includes(event_artists: :artist)` to avoid N+1 queries.
@@ -57,11 +58,13 @@ This is a learning project (Le Wagon bootcamp): **do not code in our place — h
 **Front end**: server-rendered ERB with Bootstrap 5 + `simple_form` (Bootstrap wrappers) and Font Awesome. Styles are SCSS via Sprockets/sassc-rails (`app/assets/stylesheets/application.scss` imports `config/`, `components/`, `pages/` partial folders — add new partials to the matching `_index.scss`). JS uses importmap + Hotwire (Turbo, Stimulus controllers in `app/javascript/controllers`). Shared partials (`_navbar`, `_flashes`, `_searchbar`, event cards) live in `app/views/shared`.
 
 **Detail pages (artist, concert hall)** share the same pieces, reuse them for a new detail page:
+
 - `shared/_hero` — page header (`.hero`): photo with the title on top, or a compact gradient banner with an icon without photo (locals `title`, `icon`, optional `photo`, `chip`, `subtitle`). Buttons under it go in `.hero-actions` (`.hero-actions__main` = full width on mobile).
 - `shared/_concert_ticket` — a concert as a ticket (date block, title, details, "Dans mon calendrier"), inside a `.concert-tickets` list (`--past` for past concerts). `spotlight: true` puts the next upcoming concert on a full row with a green tint, like the home's spotlight event card. Also used by the home and the user profile (`users/_concert_list`).
 - The `ConcertLists` controller concern: `load_concerts(events)` sets `@upcoming_events`, `@past_events` (most recent first) and `@my_event_ids` (one query).
 
 **Page layout** (`app/assets/stylesheets/components/_page.scss`, values in the "Layout" section of `config/_bootstrap_variables.scss`): the layout wraps every view in `<main class="page">` — same max width (1140px), side margins (20px mobile / 32px from md) and top/bottom padding on every page, so content does not move between pages. The navbar inner wrapper uses `.page-container`, so the logo lines up with the content. Building blocks:
+
 - `.page-stack` — vertical list of `<section>`s with a constant gap; to add a block to a page (e.g. the home), add a new `<section>` child, without margins on the partial.
 - `.section-title` — title of a section (`<h2>`); `.page-header` — page `<h1>` with an optional action button on the right.
 - `.card-grid` — responsive card grid: 1 column on mobile, then as many 280px+ columns as the available width allows from md (so it adapts inside a narrower column too).

@@ -24,6 +24,33 @@ RSpec.describe "Search", type: :request do
     expect(response.body).to include(concert_hall_path(hall), event_path(event))
   end
 
+  it "GET /search finds the concerts of a city, not only its halls" do
+    lyon = ConcertHall.create!(name: "Halle Tony Garnier", address_city: "Lyon", address_zip: "69007")
+    concert = Event.create!(concert_hall: lyon, date: Date.current + 10)
+
+    get search_path(query: "lyon")
+
+    expect(response.body).to include(concert_hall_path(lyon), event_path(concert))
+    expect(response.body).not_to include(event_path(event))
+  end
+
+  it "finds the concerts with the new city when their hall moves" do
+    hall.update!(address_city: "Marseille")
+
+    get search_path(query: "marseille")
+
+    expect(response.body).to include(event_path(event))
+  end
+
+  it "GET /search keeps past concerts in the results, with a 'Passé' badge" do
+    past = Event.create!(concert_hall: hall, date: Date.current - 30)
+
+    get search_path(query: "hangar")
+
+    expect(response.body).to include(event_path(past), event_path(event))
+    expect(response.body.scan(">Passé</span>").size).to eq(1)
+  end
+
   it "GET /search ignores accents and leading articles with an apostrophe" do
     echo = ConcertHall.create!(name: "L'Écho", address_zip: "69007")
     maree = Artist.create!(name: "Marée Basse")
@@ -60,16 +87,49 @@ RSpec.describe "Search", type: :request do
   end
 
   it "the searchbar searches other concerts on JamBase right away when submitted (Enter)" do
-    get search_path(query: "nova")
+    get root_path
 
     expect(response.body).to include('name="external"')
+  end
+
+  it "GET /search without a query lists upcoming concerts only (and announced ones without a date)" do
+    upcoming = Event.create!(concert_hall: hall, date: Date.current + 3)
+    undated = Event.create!(concert_hall: hall)
+    past = Event.create!(concert_hall: hall, date: Date.current - 3)
+
+    get search_path
+
+    expect(response.body).to include("Live Memories à venir", event_path(upcoming), event_path(undated))
+    expect(response.body).not_to include(event_path(past))
+    expect(JambaseClient).not_to have_received(:search)
+  end
+
+  it "GET /search without a query says when there is no upcoming concert" do
+    Event.destroy_all
+
+    get search_path
+
+    expect(response.body).to include("Explorer", "Pas encore de Live Memories à venir.")
+  end
+
+  it "GET /search has its own search field updating the list (no navbar searchbar, no JamBase while typing)" do
+    get search_path(query: "nova")
+
+    expect(response.body).to include('data-turbo-frame="search_results"', '<turbo-frame id="search_results"')
+    expect(response.body).not_to include('name="external"')
+  end
+
+  it "the navbar links to the search page (Explorer)" do
+    get root_path
+
+    expect(response.body).to include("Explorer", %(href="#{search_path}"))
   end
 
   it "GET /search does not call JamBase without the button, but offers it" do
     get search_path(query: "nova")
 
     expect(JambaseClient).not_to have_received(:search)
-    expect(response.body).to include("Sur Live Memories", html_path(search_path(query: "nova", external: 1)))
+    expect(response.body).to include("Résultats pour « nova »", html_path(search_path(query: "nova", external: 1)))
   end
 
   it "GET /search/suggestions returns nothing under 3 characters" do
@@ -122,7 +182,7 @@ RSpec.describe "Search", type: :request do
     end
 
     it "the searchbar does not send external=1" do
-      get search_path(query: "nova")
+      get root_path
       expect(response.body).not_to include('name="external"')
     end
 
