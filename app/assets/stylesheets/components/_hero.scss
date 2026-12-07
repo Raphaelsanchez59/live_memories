@@ -109,9 +109,14 @@
   flex-wrap: wrap;
   gap: 0.75rem;
 
-  > .btn {
+  > .btn,
+  > form { // button_to (e.g. the calendar button) wraps its button in a <form>
     flex: 1 1 0;
     white-space: nowrap;
+  }
+
+  > form > .btn {
+    width: 100%;
   }
 
   > .hero-actions__main {
@@ -121,6 +126,7 @@
 
   @include media-breakpoint-up(md) {
     > .btn,
+    > form,
     > .hero-actions__main {
       flex: 0 0 auto;
     }

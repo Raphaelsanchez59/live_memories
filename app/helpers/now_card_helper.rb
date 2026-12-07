@@ -19,6 +19,14 @@ module NowCardHelper
     Time.current.between?(starts_at - OPENING_BEFORE, starts_at + CONCERT_DURATION)
   end
 
+  # true if the user can add memories to this concert now: it is one of their concerts, it is today,
+  # and we are in the camera time slot (same rule as the REC button of the navbar)
+  def camera_open_for?(event, user)
+    return false unless user && event.date == Date.current
+
+    user.calendars.exists?(event: event) && concert_in_progress?(event)
+  end
+
   # Date + heure du concert réunies, à l'heure de Paris
   def concert_starts_at(event)
     Time.zone.parse("#{event.date} #{event.start_time.strftime('%H:%M')}")
