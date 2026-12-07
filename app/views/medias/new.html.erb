@@ -1,5 +1,8 @@
-<h1>Medias#new</h1>
-<p>Find me in app/views/medias/new.html.erb</p>
+<%# Retour à l'événement (si on a cliqué sur "Ajouter un souvenir" par erreur) %>
+<%= link_to event_path(@event), class: "btn btn-outline-secondary btn-sm mb-3" do %>
+  <i class="fa-solid fa-arrow-left"></i> Retour à l'événement
+<% end %>
+
 <%= simple_form_for @media, url: event_medias_path(@event), method: :post do |f| %>
   <%= f.input :name %>
   <%= f.input :content %>
