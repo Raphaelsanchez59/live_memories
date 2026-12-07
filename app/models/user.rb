@@ -30,4 +30,10 @@ class User < ApplicationRecord
   def friends_with?(other_user)
     following?(other_user) && other_user.following?(self)
   end
+
+  # Adresse lisible : /users/36-raph (l'id reste devant, donc User.find(params[:id]) marche toujours)
+  def to_param
+    return unless persisted? # pas encore enregistré : pas d'adresse (comportement normal de Rails)
+    [id, nickname.to_s.parameterize].compact_blank.join("-")
+  end
 end
