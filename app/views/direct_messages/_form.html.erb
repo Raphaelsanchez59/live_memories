@@ -1,0 +1,27 @@
+<%# Formulaire d'envoi d'un message privé : texte et / ou photo / vidéo (10 Mo photo, 50 Mo vidéo) %>
+<%# Remplacé par le controller après chaque envoi (id "direct_message_form") pour vider le champ %>
+<div id="direct_message_form">
+  <%= form_with model: [conversation, direct_message], class: "d-flex flex-column gap-2" do |f| %>
+    <% if direct_message.errors.any? %>
+      <p class="small text-danger mb-0"><%= direct_message.errors.full_messages.to_sentence %></p>
+    <% end %>
+
+    <div class="d-flex align-items-end gap-2">
+      <%# Joindre un média : le vrai champ fichier est caché derrière l'icône trombone %>
+      <label class="btn btn-outline-light d-flex align-items-center justify-content-center flex-shrink-0 mb-0"
+             style="width: 44px; height: 44px;" title="Joindre une photo ou une vidéo">
+        <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
+        <span class="visually-hidden">Joindre une photo ou une vidéo</span>
+        <%= f.file_field :file, accept: "image/*,video/*", class: "d-none" %>
+      </label>
+
+      <%= f.text_area :content, rows: 1, placeholder: "Écris ton message…", class: "form-control",
+            aria: { label: "Message" } %>
+
+      <%= f.button type: "submit", class: "btn btn-success d-flex align-items-center justify-content-center flex-shrink-0",
+            style: "width: 44px; height: 44px;", aria: { label: "Envoyer" } do %>
+        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+      <% end %>
+    </div>
+  <% end %>
+</div>

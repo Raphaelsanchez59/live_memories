@@ -49,7 +49,7 @@ class Conversation < ApplicationRecord
     return false unless participant_for(user)&.accepted?
     return true if conversation_participants.where.not(user: user).exists?(status: "accepted")
 
-    direct_messages.none?
+    !direct_messages.exists? # exists? interroge la base : ne compte pas le message en cours de création
   end
 
   def last_message
