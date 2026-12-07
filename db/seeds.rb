@@ -31,7 +31,7 @@ users = users.map do |data|
 end
 
 puts "Création des fans (Faker), pour remplir les concerts les plus suivis..."
-fans = Array.new(25) do |i|
+fans = Array.new(40) do |i|
   User.create!(
     nickname: Faker::Internet.unique.username(specifier: 5..12),
     email: "fan#{i + 1}@example.com",
@@ -72,29 +72,34 @@ today_event = EventImporter.new(nil, concert: today_source.merge(
 )).call
 puts "  ✓ #{today_event.title} à #{today_event.start_time.strftime('%Hh%M')}, #{today_event.concert_hall.name}"
 
+# One concert per day for a user: someone with two concerts the same evening looks wrong (and the "Maintenant"
+# card of the home shows only one). attend adds the event to the user's calendar only if their day is free.
+busy_days = Hash.new { |hash, user| hash[user] = Set.new }
+attend = ->(user, event) { Calendar.create!(user: user, event: event) if busy_days[user].add?(event.date) }
+free_on = ->(people, date) { people.reject { |user| busy_days[user].include?(date) } }
+
 # raph and two other team members are going, with a few fans
-(users.first(3) + fans.sample(5)).each { |user| Calendar.create!(user: user, event: today_event) }
+(users.first(3) + fans.sample(5)).each { |user| attend.call(user, today_event) }
 
 # ---------------------------------------------------------------------------
 puts "Inscriptions aux concerts à venir (classement « Les plus suivis »)..."
 # Decreasing number of attendees (26, 24, 22...): a clear ranking, in a random order of concerts on each seed.
-# raph (demo account) follows the 1st and the 3rd, to show "Dans mon calendrier" in the list; never a real concert
-# of today: his concert of the day must be the one above (the "Maintenant" card shows the first one of the day)
+# raph (demo account) follows the 1st and the 3rd (on two different days), to show "Dans mon calendrier" in the list
 ranking = upcoming_events.shuffle
-raph_picks = ranking.reject { |event| event.date == Date.current }.values_at(0, 2).compact
+raph_picks = ranking.reject { |event| event.date == Date.current }.uniq(&:date).values_at(0, 2).compact
 ranking.each_with_index do |event, index|
   count = [26 - (index * 2), 2].max
-  attendees = (all_users - [raph]).sample(count)
-  attendees[0] = raph if raph_picks.include?(event)
-  attendees.each { |user| Calendar.create!(user: user, event: event) }
+  attendees = free_on.call(all_users - [raph], event.date).sample(count)
+  attendees.unshift(raph) if raph_picks.include?(event)
+  attendees.each { |user| attend.call(user, event) }
 end
 
 puts "Inscriptions aux concerts passés..."
 # 2 to 4 team members (raph at least at the first one, for his media) and a few fans
 past_events.each_with_index do |event, index|
-  team = users.sample(rand(2..4))
+  team = free_on.call(users, event.date).sample(rand(2..4))
   team |= [raph] if index.zero?
-  (team + fans.sample(rand(3..6))).each { |user| Calendar.create!(user: user, event: event) }
+  (team + free_on.call(fans, event.date).sample(rand(3..6))).each { |user| attend.call(user, event) }
 end
 
 # ---------------------------------------------------------------------------

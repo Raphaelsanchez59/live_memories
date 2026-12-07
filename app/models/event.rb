@@ -1,7 +1,7 @@
 class Event < ApplicationRecord
   include PgSearch::Model
 
-  multisearchable against: %i[name artist_names concert_hall_name]
+  multisearchable against: %i[name artist_names concert_hall_search_text]
 
   belongs_to :concert_hall
   has_many :event_artists, dependent: :destroy
@@ -23,8 +23,16 @@ class Event < ApplicationRecord
     artists.pluck(:name, :name_key).flatten.compact.join(" ")
   end
 
-  def concert_hall_name
-    [concert_hall.name, concert_hall.name_key].compact.join(" ")
+  # The hall's city too, so that "Lyon" finds the concerts in Lyon, not only its halls.
+  # Refreshed by ConcertHall when its name or city changes
+  def concert_hall_search_text
+    [concert_hall.name, concert_hall.name_key, concert_hall.address_city].compact.join(" ")
+  end
+
+  # Concert of a past day (tonight's concert is not past yet; a concert without a date is still to come).
+  # Labels of the calendar button: "Y aller !" / "J'y vais !" before, "J'y étais" after
+  def past?
+    date.present? && date < Date.current
   end
 
   # Display name of the concert: its artists, headliner first (e.g. "Marée Basse, Les Ombres"),

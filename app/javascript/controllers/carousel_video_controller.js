@@ -18,6 +18,7 @@ export default class extends Controller {
 
     if (this.phone) {
       this.observeVideos()
+      this.fitHeight() // images already in the browser cache fire no "load" event
     } else {
       this.playActive()
     }
@@ -56,6 +57,17 @@ export default class extends Controller {
         this.setMuted(video, true) // leaving a slide always cuts its sound
       }
     })
+  }
+
+  // Phone: the carousel takes the height of the visible media, so a landscape photo
+  // is not stuck in a frame as tall as the vertical videos (no big dark bands)
+  fitHeight() {
+    if (!this.phone) return
+
+    const inner = this.element.querySelector(".carousel-inner")
+    const index = Math.round(inner.scrollLeft / inner.clientWidth)
+    const media = inner.querySelectorAll(".carousel-item")[index]?.querySelector("img, video")
+    if (media?.offsetHeight) inner.style.height = `${media.offsetHeight}px`
   }
 
   // "2/5" counter: scroll position on phone, Bootstrap's active slide on desktop

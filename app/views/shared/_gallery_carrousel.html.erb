@@ -19,7 +19,7 @@
       <span class="event-gallery-carousel__counter" data-carousel-video-target="counter">1/<%= medias.size %></span>
     <% end %>
 
-    <div class="carousel-inner" data-action="scroll->carousel-video#updateCounter">
+    <div class="carousel-inner" data-action="scroll->carousel-video#updateCounter scroll->carousel-video#fitHeight">
       <% medias.each_with_index do |medium, index| %>
         <div class="carousel-item <%= 'active' if index.zero? %>">
           <% if medium.file.video? %>
@@ -31,7 +31,7 @@
                 <%= video_tag url_for(medium.file),
                       class: "d-block w-100 event-gallery-carousel__img",
                       muted: true, loop: true, playsinline: true, preload: "metadata",
-                      data: { carousel_video_target: "video" } %>
+                      data: { carousel_video_target: "video", action: "loadedmetadata->carousel-video#fitHeight" } %>
               <% end %>
               <%# Sound toggle: next to the link (a button can't live inside a link) %>
               <button type="button"
@@ -44,7 +44,8 @@
             </div>
           <% else %>
             <%= link_to event_media_path(event, medium), class: "d-block event-gallery-carousel__link" do %>
-              <%= image_tag medium.file, class: "d-block w-100 event-gallery-carousel__img", alt: "Média #{index + 1}" %>
+              <%= image_tag medium.file, class: "d-block w-100 event-gallery-carousel__img", alt: "Média #{index + 1}",
+                    data: { action: "load->carousel-video#fitHeight" } %>
             <% end %>
           <% end %>
         </div>

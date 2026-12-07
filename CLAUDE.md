@@ -19,9 +19,9 @@ Rails 8.1 app (Ruby 3.3.5, PostgreSQL) generated from the Le Wagon `devise` rail
 
 ## How to work with us (important)
 
-This is a learning project (Le Wagon bootcamp): **do not code in our place — help us code**.
+This is a learning project (Le Wagon bootcamp): **help us code**.
 
-- By default, do not write or modify application code directly. Explain the approach, then **propose** the code (snippets, steps, which files to touch) so we write it and understand it ourselves.
+- By default, do not write or modify application code directly. Explain the approach, then **propose** the code (snippets, steps, which files to touch).
 - Before any change, say what you plan to do and why, and wait for our go-ahead. Only edit files when we explicitly ask you to.
 - Explain the "why" behind Rails concepts and choices, keep proposals small and step by step, and point us to the relevant Rails guide when useful.
 - When reviewing our code, point out problems and suggest fixes rather than silently rewriting it.
@@ -43,6 +43,7 @@ This is a learning project (Le Wagon bootcamp): **do not code in our place — h
 ## Architecture
 
 **Data model** (see `db/schema.rb`):
+
 - `User` (Devise) has many `media`, `reviews`, `likes`, `calendars`, and `events` through `calendars`.
 - `Event` belongs to a `ConcertHall`; `Artist`s join events via `EventArtist` (with a `headliner` boolean; unique per event/artist).
 - Always display an event's name with **`event.title`** (artists, headliner first, e.g. "Marée Basse, Les Ombres"; else `events.name`, the JamBase event name of an imported concert; else the concert hall name). Never rebuild it in views with `artists.map(&:name)...`. When listing events, preload with `includes(event_artists: :artist)` to avoid N+1 queries.
@@ -57,11 +58,13 @@ This is a learning project (Le Wagon bootcamp): **do not code in our place — h
 **Front end**: server-rendered ERB with Bootstrap 5 + `simple_form` (Bootstrap wrappers) and Font Awesome. Styles are SCSS via Sprockets/sassc-rails (`app/assets/stylesheets/application.scss` imports `config/`, `components/`, `pages/` partial folders — add new partials to the matching `_index.scss`). JS uses importmap + Hotwire (Turbo, Stimulus controllers in `app/javascript/controllers`). Shared partials (`_navbar`, `_flashes`, `_searchbar`, event cards) live in `app/views/shared`.
 
 **Detail pages (artist, concert hall)** share the same pieces, reuse them for a new detail page:
+
 - `shared/_hero` — page header (`.hero`): photo with the title on top, or a compact gradient banner with an icon without photo (locals `title`, `icon`, optional `photo`, `chip`, `subtitle`). Buttons under it go in `.hero-actions` (`.hero-actions__main` = full width on mobile).
 - `shared/_concert_ticket` — a concert as a ticket (date block, title, details, "Dans mon calendrier"), inside a `.concert-tickets` list (`--past` for past concerts). `spotlight: true` puts the next upcoming concert on a full row with a green tint, like the home's spotlight event card. Also used by the home and the user profile (`users/_concert_list`).
 - The `ConcertLists` controller concern: `load_concerts(events)` sets `@upcoming_events`, `@past_events` (most recent first) and `@my_event_ids` (one query).
 
 **Page layout** (`app/assets/stylesheets/components/_page.scss`, values in the "Layout" section of `config/_bootstrap_variables.scss`): the layout wraps every view in `<main class="page">` — same max width (1140px), side margins (20px mobile / 32px from md) and top/bottom padding on every page, so content does not move between pages. The navbar inner wrapper uses `.page-container`, so the logo lines up with the content. Building blocks:
+
 - `.page-stack` — vertical list of `<section>`s with a constant gap; to add a block to a page (e.g. the home), add a new `<section>` child, without margins on the partial.
 - `.section-title` — title of a section (`<h2>`); `.page-header` — page `<h1>` with an optional action button on the right.
 - `.card-grid` — responsive card grid: 1 column on mobile, then as many 280px+ columns as the available width allows from md (so it adapts inside a narrower column too).
@@ -74,7 +77,7 @@ This is a learning project (Le Wagon bootcamp): **do not code in our place — h
 
 **Home (signed in)**: "Maintenant / Aujourd'hui" card (mobile), then `.page-columns`: the user's concerts (`current_user.events.spotlight_and_others`, the next upcoming one highlighted) and the mini calendar (`shared/_mini_calendar`, month via `?month=YYYY-MM` in a Turbo Frame, days with one of the user's concerts highlighted).
 
-**Navbar & visitors**: the navbar is rendered only for signed-in users (fixed at the bottom on mobile/tablet with an offcanvas menu, sticky at the top with inline links from lg); `body.has-navbar` reserves its space. Visitors get the welcome page (`pages/_welcome`) on home and can use search (`SearchController#index`/`suggestions` skip authentication); show pages require login.
+**Navbar & visitors**: the navbar is rendered only for signed-in users (below lg: a logo header at the top, `.mobile-header`, and an Instagram-like tab bar fixed at the bottom with 4 icons, Accueil / Explorer / Newsletter / Profil, no searchbar — the Explorer tab opens the search page; on the day of one of the user's concerts the bar also shows the concert's name above the icons and, in the center, its start time, then a REC button from 1h before (`NowCardHelper`) that opens the in-app camera, `shared/_camera` + Stimulus `camera` on the `<nav>`, photos saved as drafts; from lg: sticky at the top with logo, searchbar and links; no logout in the navbar: it is at the top of the user's own profile, `users/_header`); `body.has-navbar` reserves its space. Visitors get the welcome page (`pages/_welcome`) on home and can use search (`SearchController#index`/`suggestions` skip authentication); show pages require login.
 
 **I18n**: default locale is `:fr` with fallback to `:en` (`config/application.rb`). Devise messages are in `config/locales/devise.fr.yml`; Rails validation messages are still English (no `rails-i18n` gem yet).
 

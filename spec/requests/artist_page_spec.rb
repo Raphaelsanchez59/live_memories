@@ -39,7 +39,17 @@ RSpec.describe "Artist page", type: :request do
 
     get artist_path(artist)
 
-    expect(response.body).to include("Dans mon calendrier")
+    expect(CGI.unescapeHTML(response.body)).to include("J'y vais !")
+  end
+
+  it "says 'J'y étais !' on the past concerts of the user's calendar" do
+    event = concert(cigale, 1.month.ago.to_date)
+    Calendar.create!(user: user, event: event)
+
+    get artist_path(artist)
+
+    expect(CGI.unescapeHTML(response.body)).to include("J'y étais !")
+    expect(CGI.unescapeHTML(response.body)).not_to include("J'y vais !")
   end
 
   it "shows the photo when the artist has one" do

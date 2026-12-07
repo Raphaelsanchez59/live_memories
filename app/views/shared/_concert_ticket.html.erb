@@ -30,7 +30,7 @@
     <% end %>
     <% if saved %>
       <div class="concert-ticket__saved">
-        <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Dans mon calendrier
+        <i class="fa-solid fa-circle-check" aria-hidden="true"></i> <%= event.past? ? "J'y étais !" : "J'y vais !" %>
       </div>
     <% end %>
   </div>

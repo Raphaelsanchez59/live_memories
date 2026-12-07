@@ -111,6 +111,9 @@
       scroll-snap-type: x mandatory;
       overscroll-behavior-x: contain; // don't trigger the browser's "back" swipe
       scrollbar-width: none;
+      align-items: center;
+      overflow-y: hidden;           // a taller slide must not create a vertical scroll
+      transition: height 0.3s ease; // smooth resize on each swipe (height set by fitHeight in JS)
 
       &::-webkit-scrollbar {
         display: none;
@@ -122,21 +125,13 @@
       float: none;
       flex: 0 0 100%;
       margin-right: 0;
-      aspect-ratio: 4 / 5;     // same frame for every media (Instagram portrait format)
-      max-height: 70vh;        // stays on screen above the bottom navbar
       scroll-snap-align: start;
       scroll-snap-stop: always; // one media per swipe, even with a fast flick
     }
 
-    // The media fills the frame without being cropped (dark bands around it if its ratio differs)
-    .carousel-item > *,
-    .event-gallery-carousel__link,
     .event-gallery-carousel__img {
-      height: 100%;
-    }
-
-    .event-gallery-carousel__img {
-      max-height: none;
+      height: auto;
+      max-height: 70vh;
       object-fit: contain;
     }
   }

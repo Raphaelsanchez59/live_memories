@@ -1,22 +1,47 @@
-<%# "Add to my calendar" button, or "already in my calendar" status (signed-in users only) %>
+<%# Going to a concert = having it in one's calendar (signed-in users only). 3 states:
+    - not going: "+ Y aller !" button, adds the concert to the calendar
+    - going: "J'y vais !" status
+    - going, with unsubscribe: true: the "J'y vais !" status is a button that becomes "Je n'y vais plus" on hover
+      or keyboard focus; a click (after a confirmation, which also explains it on a phone, without hover)
+      removes the concert from the calendar. One button instead of "J'y vais !" + "Je n'y vais plus" side by side
+    A past concert (event.past?) can still be added, to add one's memories: "+ J'y étais" / "J'y étais !" /
+    "Je n'y étais pas" %>
 <%# Usage: render "events/calendar_button", event: event %>
-<%#   compact: true  -> short labels, for lists on small screens %>
-<%#   status_only: true -> no button, only the "already added" status (e.g. inside another <form>) %>
+<%#   status_only: true -> no button, only the "J'y vais !" status (e.g. inside another <form>) %>
 <%#   form_class:    -> extra classes on the button_to form (e.g. to stay above a .stretched-link) %>
-<% compact = local_assigns.fetch(:compact, false) %>
+<%#   unsubscribe: true -> "J'y vais !" can be clicked to stop going (event page only) %>
 <% if user_signed_in? %>
-  <% if current_user.event_ids.include?(event.id) %>
-    <span class="text-success small text-nowrap flex-shrink-0" title="Déjà dans mon calendrier">
-      <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
-      <%= compact ? "Ajouté" : "Déjà dans mon calendrier" %>
+  <% past = event.past? %>
+  <% going_label = past ? "J'y étais !" : "J'y vais !" %>
+  <% calendar = current_user.calendars.find_by(event: event) %>
+  <% if calendar && local_assigns[:unsubscribe] %>
+    <%# Stop going: with a confirmation, the user loses access to the tribe chat %>
+    <%= button_to calendar_path(calendar), method: :delete,
+          class: "btn btn-outline-success btn-sm text-nowrap calendar-toggle",
+          form_class: "flex-shrink-0 #{local_assigns[:form_class]}",
+          title: past ? "Tu étais à ce concert (clique si tu n'y étais pas)" :
+                        "Tu vas à ce concert (clique pour ne plus y aller)",
+          form: { data: { turbo_confirm: "#{past ? "Tu n'y étais pas" : "Tu n'y vas plus"} ? Le concert sortira " \
+                                         "de ton calendrier et tu ne pourras plus écrire dans le chat de la tribu." } } do %>
+      <%# Both labels in the same grid cell: the button keeps the width of the longest one when they swap %>
+      <span class="calendar-toggle__label calendar-toggle__label--going">
+        <i class="fa-solid fa-circle-check" aria-hidden="true"></i> <%= going_label %>
+      </span>
+      <span class="calendar-toggle__label calendar-toggle__label--leave">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i> <%= past ? "Je n'y étais pas" : "Je n'y vais plus" %>
+      </span>
+    <% end %>
+  <% elsif calendar %>
+    <span class="text-success small text-nowrap flex-shrink-0"
+          title="<%= past ? "Tu étais à ce concert" : "Tu vas à ce concert" %>">
+      <i class="fa-solid fa-circle-check" aria-hidden="true"></i> <%= going_label %>
     </span>
   <% elsif !local_assigns[:status_only] %>
     <%= button_to calendars_path(event_id: event.id),
           class: "btn btn-primary btn-sm text-nowrap",
           form_class: "flex-shrink-0 #{local_assigns[:form_class]}",
-          title: "Ajouter à mon calendrier" do %>
-      <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>
-      <%= compact ? "Ajouter" : "Ajouter à mon calendrier" %>
+          title: "#{past ? "J'y étais" : "J'y vais"} : le concert sera ajouté à ton calendrier" do %>
+      <i class="fa-solid fa-plus" aria-hidden="true"></i> <%= past ? "J'y étais" : "Y aller !" %>
     <% end %>
   <% end %>
 <% end %>

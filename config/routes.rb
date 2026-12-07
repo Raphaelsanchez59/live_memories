@@ -26,7 +26,7 @@ Rails.application.routes.draw do
     resources :drafts, only: :create # Brouillons : photo prise pendant le concert
   end
 
-  resources :calendars, only: :create
+  resources :calendars, only: [:create, :destroy]
   resources :drafts, only: [:index, :create, :destroy] # Brouillons : liste et suppression
 
   get "search", to: "search#index", as: :search

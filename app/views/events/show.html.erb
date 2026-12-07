@@ -14,7 +14,7 @@
 
 <div class="page-header mb-2">
   <h1 class="h4"><%= @event.title %></h1>
-  <%= render "events/calendar_button", event: @event %>
+  <%= render "events/calendar_button", event: @event, unsubscribe: true %>
 </div>
 <p class="text-muted mb-4">
   <i class="fa-solid fa-calendar-days"></i> <%= @event.date&.strftime("%d/%m/%Y") || "Date à venir" %>

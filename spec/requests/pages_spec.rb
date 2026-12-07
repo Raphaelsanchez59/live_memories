@@ -74,7 +74,7 @@ RSpec.describe "Pages", type: :request do
           get root_path
 
           expect(response.body).to include("Les plus suivis sur Live Memories", "Le Hangar 42 · 2 inscrits")
-          expect(response.body).to include("Dans mon calendrier")
+          expect(CGI.unescapeHTML(response.body)).to include("J'y vais !")
         end
 
         it "falls back to the current month when the month param is invalid" do
