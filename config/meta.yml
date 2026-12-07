@@ -1,0 +1,6 @@
+# Default meta tags (title, description, Open Graph image), read by config/initializers/default_meta.rb.
+# A page can override them with content_for :title / :meta_description / :meta_image (see MetaTagsHelper).
+meta_product_name: "Live Memories"
+meta_title: "Live Memories, ta mémoire collective de concert !"
+meta_description: "Retrouve tes concerts, ajoute-les à ton calendrier et partage tes photos et vidéos avec ceux qui y étaient."
+meta_image: "og-image.png" # app/assets/images, 1200x630 (built from public/icon.png)
