@@ -19,7 +19,9 @@ Rails.application.routes.draw do
     resources :medias, except: [:index] do
       resources :reviews
     end
-    resources :messages, only: [:index, :create]
+    resources :messages, only: [:index, :create] do
+      post :typing, on: :collection
+    end
     resources :drafts, only: :create # Brouillons : photo prise pendant le concert
   end
 
