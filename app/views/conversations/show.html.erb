@@ -11,8 +11,7 @@
   <%# En-tête : ‹ + avatar + nom + petite ligne en dessous %>
   <div class="d-flex align-items-center gap-3 pb-3 mb-2 border-bottom">
     <%= link_to conversations_path, class: "text-reset text-decoration-none d-flex align-items-center justify-content-center",
-          style: "width: 32px; height: 44px;", aria: { label: "Retour aux messages" },
-          data: { controller: "back", action: "back#go" } do %>
+          style: "width: 32px; height: 44px;", aria: { label: "Retour aux messages" } do %>
       <i class="fa-solid fa-chevron-left fs-5"></i>
     <% end %>
     <% if group %>
@@ -57,7 +56,7 @@
   <% elsif @conversation.can_write?(current_user) %>
     <% if @messages.empty? && @conversation.conversation_participants.where.not(user: current_user).where(status: "pending").exists? %>
       <p id="direct_message_hint" class="small text-body-secondary text-center mb-2">
-        <%= others.map(&:nickname).to_sentence(last_word_connector: " et ") %> recevra une demande de message.
+        <%= people_sentence(others) %> <%= others.size > 1 ? "recevront" : "recevra" %> une demande de message.
       </p>
     <% end %>
     <%= render "direct_messages/form", conversation: @conversation, direct_message: DirectMessage.new %>

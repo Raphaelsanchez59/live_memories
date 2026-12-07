@@ -128,7 +128,7 @@
 // ---------- Hauteur de la conversation ----------
 // La conversation remplit l'écran : la liste des messages prend toute la place entre l'en-tête et la barre d'écriture
 .dm-thread {
-  height: calc(100dvh - #{$lm-navbar-height});
+  height: calc(100dvh - #{$lm-navbar-height} - 2rem); // 2rem : marge de la page autour du contenu
 
   #direct_messages {
     flex: 1 1 auto;
@@ -138,7 +138,7 @@
 
 // Jour de concert : la carte "Maintenant" est fixée en bas, on lui laisse sa place (même règle que _now_card.scss)
 body.has-navbar:has(.now-card) .dm-thread {
-  height: calc(100dvh - #{$lm-navbar-height + $lm-now-card-height});
+  height: calc(100dvh - #{$lm-navbar-height + $lm-now-card-height} - 2rem);
 }
 
 // Le champ reste transparent, même quand on écrit dedans (Bootstrap lui met un fond au focus)
@@ -181,5 +181,15 @@ body.has-navbar:has(.now-card) .dm-thread {
     right: 1rem;
     width: 44px;
     height: 44px;
+  }
+}
+
+// Barre de défilement invisible (on peut toujours faire défiler), comme sur Instagram
+.dm-thread #messages,
+.dm-thread #direct_messages {
+  scrollbar-width: none; // Firefox, Chrome récents
+
+  &::-webkit-scrollbar {
+    display: none; // Safari, anciens Chrome
   }
 }

@@ -1,11 +1,16 @@
-<%# Formulaire d'envoi d'un message. L'id "message_form" permet au controller de le vider après envoi %>
+<%# Barre d'écriture du chat de la tribu : pilule, champ qui grandit jusqu'à 4 lignes, Envoyer (pas de média) %>
+<%# Entrée = envoyer, Maj + Entrée = retour à la ligne (controller "chat") %>
+<%# Remplacé par MessagesController après chaque envoi (id "message_form") pour vider le champ %>
 <div id="message_form">
-  <%= simple_form_for [event, message], html: { class: "d-flex gap-2 align-items-start" } do |f| %>
-    <%= f.input :content, label: false, wrapper_html: { class: "flex-grow-1 mb-0" },
-          input_html: { placeholder: "Écris ici…", autocomplete: "off", rows: 1, autofocus: true,
-                        data: { action: "keydown.enter->chat#send" } } %>
-    <%= f.button :button, class: "btn btn-success", aria: { label: "Envoyer" } do %>
-      <i class="fa-solid fa-paper-plane"></i>
+  <%= form_with model: [event, message] do |f| %>
+    <% if message.errors.any? %>
+      <p class="small text-danger mb-1"><%= message.errors.full_messages.to_sentence %></p>
     <% end %>
+
+    <div class="dm-composer ps-3">
+      <%= f.text_area :content, rows: 1, placeholder: "Écris à la tribu…", class: "form-control flex-grow-1 py-2",
+            aria: { label: "Message" }, data: { action: "keydown.enter->chat#send" } %>
+      <%= f.button "Envoyer", type: "submit", class: "btn btn-link text-success fw-semibold text-decoration-none flex-shrink-0 px-2" %>
+    </div>
   <% end %>
 </div>

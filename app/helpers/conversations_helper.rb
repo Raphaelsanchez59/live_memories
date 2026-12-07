@@ -1,4 +1,9 @@
 module ConversationsHelper
+  # "Raphaël", "Raphaël et Léa", "Raphaël, Léa et Max"
+  def people_sentence(users)
+    users.map(&:nickname).to_sentence(two_words_connector: " et ", last_word_connector: " et ")
+  end
+
   # Heure courte façon Instagram : "maintenant", "5 min", "3 h", "2 j", puis la date
   def short_time_ago(time)
     seconds = Time.current - time

@@ -11,6 +11,7 @@ export default class extends Controller {
 
   // Appelé automatiquement pour chaque message affiché (au chargement ET en temps réel)
   messageTargetConnected(element) {
+    document.getElementById("messages_empty")?.remove() // premier message : on retire "Personne n'a encore écrit"
     if (Number(element.dataset.authorId) === this.currentUserIdValue) {
       element.classList.add("justify-content-end", "is-mine") // is-mine : utilisé par le style des messages privés
       const bubble = element.querySelector(".chat-bubble")
