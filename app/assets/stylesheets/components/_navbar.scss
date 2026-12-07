@@ -1,3 +1,29 @@
+// Mobile/tablet header (shared/_navbar, d-lg-none): logo at the top, Instagram-like
+.mobile-header {
+  position: sticky;
+  top: 0;
+  z-index: $zindex-sticky;
+  display: flex;
+  align-items: center;
+  min-height: $lm-mobile-header-height;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+  background-color: $lm-background;
+}
+
+.mobile-header__brand {
+  display: inline-flex;
+  gap: 0.75rem;
+  align-items: center;
+  color: $lm-text-light;
+  font-weight: 700;
+  text-decoration: none;
+
+  img {
+    display: block;
+  }
+}
+
+// Mobile/tablet: tab bar fixed at the bottom of the screen (thumb zone)
 .navbar-lm {
   position: fixed;
   right: 0;
@@ -9,17 +35,21 @@
   border-top: 1px solid var(--bs-border-color-translucent);
   background-color: $lm-background;
 
-  .searchbar-results {
-    top: auto;
-    bottom: 100%;
-    margin-top: 0;
-    margin-bottom: 0.5rem;
+  // The searchbar is desktop only: on mobile, the Explorer tab opens the search page and its own field
+  .searchbar {
+    display: none;
   }
 }
 
-// Keep the page content visible above the fixed navbar (only when the navbar is rendered)
+// Keep the page content visible above the fixed navbar (only when the navbar is rendered).
+// --lm-tabbar-height is also used by the alerts: the bar is taller on the day of a concert.
 body.has-navbar {
-  padding-bottom: $lm-navbar-height;
+  --lm-tabbar-height: #{$lm-navbar-height};
+  padding-bottom: var(--lm-tabbar-height);
+}
+
+body.has-navbar:has(.navbar-lm--now) {
+  --lm-tabbar-height: #{$lm-navbar-height + $lm-now-strip-height};
 }
 
 .navbar-lm-brand {
@@ -32,68 +62,93 @@ body.has-navbar {
   }
 }
 
-.navbar-lm-menu-btn {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-right: -12px; // aligns the icon (not the 44px touch area) with the page margin
-  margin-left: auto;
-  padding: 0;
-  border: 0;
-  border-radius: $border-radius-xxl;
-  color: $lm-green;
-  font-size: 1.25rem;
-
-  &:hover,
-  &:focus-visible {
-    background-color: rgba($lm-green, 0.12);
-  }
-
-  &:focus {
-    box-shadow: none;
-  }
-}
-
-.offcanvas-lm {
-  --bs-offcanvas-bg: #{$lm-background};
-  --bs-offcanvas-width: 300px;
-}
-
-.offcanvas-lm-title {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  color: $lm-text-light;
-  font-weight: 700;
-  text-decoration: none;
-}
-
+// Mobile: icons spread over the whole width
 .navbar-lm-links {
-  gap: 0.25rem;
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
   .nav-link {
     display: flex;
     gap: 0.75rem;
     align-items: center;
+    justify-content: center;
+    min-width: 44px; // touch target
     min-height: 44px;
     padding: 0 0.5rem;
     border-radius: $border-radius;
     color: $lm-text-light;
+    font-size: 1.25rem;
 
     &:hover,
     &.active {
-      background-color: rgba($lm-green, 0.12);
       color: $lm-green;
     }
   }
 
   i {
     width: 1.25rem;
-    color: $lm-green;
     text-align: center;
+  }
+}
+
+// Concert of the day (mobile/tablet, only on the day of one of the user's concerts):
+// one line with its name above the icons, REC button (or start time) in the center of the icons
+.navbar-lm--now {
+  padding-top: 8px;
+}
+
+.navbar-lm-now {
+  display: block;
+  height: $lm-now-strip-height;
+  margin-bottom: 8px;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: $lm-now-strip-height;
+  text-align: center; // above the REC button, in the center of the icons
+  text-decoration: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.navbar-lm-now-btn {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  height: 44px;
+  padding: 0 1rem;
+  border-radius: $border-radius-pill;
+  font-weight: 700;
+
+  .navbar-lm-links & i {
+    width: auto;
+  }
+}
+
+// Camera error (shared/_camera): just above the bar
+.navbar-lm-camera-error {
+  position: absolute;
+  right: $lm-gutter;
+  bottom: 100%;
+  left: $lm-gutter;
+  margin-bottom: 8px;
+  padding: 0.5rem 0.75rem;
+  border-radius: $border-radius;
+  background-color: $lm-surface;
+}
+
+// Active profile tab: green ring around the avatar (the icon color can't show it)
+.navbar-lm-profile.active .rounded-circle {
+  box-shadow: 0 0 0 2px $lm-green;
+}
+
+// Labels for screen readers only, until there is room to show them (xl)
+@include media-breakpoint-down(xl) {
+  .navbar-lm-label {
+    @include visually-hidden;
   }
 }
 
@@ -105,11 +160,8 @@ body.has-navbar {
     border-top: 0;
     border-bottom: 1px solid var(--bs-border-color-translucent);
 
-    .searchbar-results {
-      top: 100%;
-      bottom: auto;
-      margin-top: 0.25rem;
-      margin-bottom: 0;
+    .searchbar {
+      display: block;
     }
   }
 
@@ -117,18 +169,27 @@ body.has-navbar {
     padding-bottom: 0;
   }
 
-  .navbar-lm {
-    --bs-navbar-nav-link-padding-x: 0.75rem;
+  .navbar-lm--now {
+    padding-top: 16px;
   }
 
-  .navbar-lm .offcanvas-lm {
-    flex-grow: 0;
+  .navbar-lm-links {
+    gap: 0.25rem;
+    justify-content: flex-end;
+    width: auto;
     margin-left: auto;
-  }
-}
 
-@include media-breakpoint-only(lg) {
-  .navbar-lm-label {
-    @include visually-hidden;
+    .nav-link {
+      font-size: 1rem;
+
+      &:hover,
+      &.active {
+        background-color: rgba($lm-green, 0.12);
+      }
+    }
+
+    i {
+      color: $lm-green;
+    }
   }
 }

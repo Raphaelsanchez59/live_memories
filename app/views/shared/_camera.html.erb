@@ -1,0 +1,62 @@
+<%# In-app camera of the concert of the day, opened by the REC button of the tab bar (shared/_navbar). %>
+<%# Rendered inside the <nav>, which holds the Stimulus "camera" controller (all targets must be inside it). %>
+<%# Each photo is saved as a draft (DraftsController). %>
+<%# Usage: render "shared/camera", event: event %>
+
+<%# Secours si la caméra n'est pas disponible : sélecteur de photos du téléphone %>
+<input type="file" accept="image/*" multiple capture="environment" class="d-none"
+       data-camera-target="fallback" data-action="change->camera#pick">
+
+<%# Message si l'accès à la caméra est refusé ou impossible (au-dessus de la barre du bas) %>
+<p class="navbar-lm-camera-error d-none small text-danger mb-0" data-camera-target="error" role="alert"></p>
+
+<%# Vue caméra plein écran, cachée tant qu'on n'a pas cliqué sur le bouton rouge %>
+<div class="d-none position-fixed top-0 start-0 w-100 h-100 bg-black" style="z-index: 2000;"
+     data-camera-target="overlay" role="dialog" aria-label="Appareil photo">
+  <div class="d-flex flex-column h-100">
+    <%# Barre du haut : fermer, nombre de photos + lien brouillons, changer de caméra %>
+    <div class="d-flex justify-content-between align-items-center p-3 text-white">
+      <button type="button" class="btn btn-outline-light rounded-circle" style="width: 44px; height: 44px;"
+              aria-label="Fermer l'appareil photo" data-action="camera#close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="text-center small">
+        <div><span data-camera-target="count">0</span> photo(s) en brouillon</div>
+        <%= link_to "Mes brouillons", drafts_path(event_id: event.id), class: "link-light", data: { turbo_frame: "_top" } %>
+      </div>
+      <button type="button" class="btn btn-outline-light rounded-circle" style="width: 44px; height: 44px;"
+              aria-label="Changer de caméra" data-action="camera#flip">
+        <i class="fa-solid fa-camera-rotate"></i>
+      </button>
+    </div>
+
+    <%# Image de la caméra en direct %>
+    <video class="flex-grow-1 w-100" style="min-height: 0; object-fit: cover;"
+           playsinline muted autoplay data-camera-target="video"></video>
+
+    <%# Barre du bas : miniatures des photos prises + déclencheur %>
+    <div class="p-3 d-flex flex-column gap-3">
+      <div class="d-flex gap-2 overflow-auto" style="min-height: 56px;" data-camera-target="thumbs"></div>
+      <div class="d-flex justify-content-center">
+        <button type="button" class="rounded-circle border border-4 border-light bg-white"
+                style="width: 76px; height: 76px;"
+                aria-label="Prendre une photo" data-action="camera#capture"></button>
+      </div>
+    </div>
+  </div>
+
+  <%# Photo en grand (clic sur une miniature), par-dessus la caméra %>
+  <div class="d-none position-absolute top-0 start-0 w-100 h-100 bg-black d-flex flex-column"
+       data-camera-target="viewer">
+    <img class="flex-grow-1 w-100" style="min-height: 0; object-fit: contain;" alt="Photo prise"
+         data-camera-target="viewerImage">
+    <div class="d-flex justify-content-between p-3 gap-2">
+      <button type="button" class="btn btn-outline-light flex-grow-1" data-action="camera#closeViewer">
+        <i class="fa-solid fa-arrow-left me-1"></i> Retour
+      </button>
+      <button type="button" class="btn btn-danger flex-grow-1" data-action="camera#remove">
+        <i class="fa-solid fa-trash me-1"></i> Supprimer
+      </button>
+    </div>
+  </div>
+</div>
