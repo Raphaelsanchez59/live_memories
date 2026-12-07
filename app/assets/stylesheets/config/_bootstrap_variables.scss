@@ -57,6 +57,7 @@ $border-radius-pill:          50rem;
 
 // Layout — shared by every page (components/_page.scss) and the navbar, so nothing moves between pages
 $lm-navbar-height:    76px;   // Figma "Header" frame height
+$lm-mobile-header-height: 56px; // logo header at the top on mobile/tablet (shared/_navbar, below lg)
 $lm-now-card-height:  115px;  // approximate height of shared/_now_card on mobile (fixed above the navbar)
 $lm-page-max-width:   1140px; // content width on large screens (same as Bootstrap .container at xl)
 $lm-gutter:           20px;   // side margin on mobile (Figma)
