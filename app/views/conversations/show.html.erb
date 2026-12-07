@@ -1,0 +1,79 @@
+<%# Une conversation privée façon Instagram (à deux ou en groupe) %>
+<%# Demande reçue : Accepter / Refuser · Demande envoyée : en attente · Sinon : barre d'écriture %>
+<% content_for :title, @conversation.display_name(current_user) %>
+<% others = @conversation.other_users(current_user).to_a %>
+<% group = others.size > 1 %>
+
+<%= turbo_stream_from @conversation %>
+
+<div class="container py-3 d-flex flex-column dm-thread <%= 'dm-thread--group' if group %>" style="max-width: 640px;"
+     data-controller="chat lightbox typing" data-chat-current-user-id-value="<%= current_user.id %>"
+     data-typing-current-user-id-value="<%= current_user.id %>"
+     data-typing-url-value="<%= typing_conversation_path(@conversation) %>"
+     data-action="input->typing#ping">
+  <%# En-tête : ‹ + avatar + nom + petite ligne en dessous %>
+  <div class="d-flex align-items-center gap-3 pb-3 mb-2 border-bottom">
+    <%= link_to conversations_path, class: "text-reset text-decoration-none d-flex align-items-center justify-content-center",
+          style: "width: 32px; height: 44px;", aria: { label: "Retour aux messages" },
+          data: { turbo_frame: "_top" } do %>
+      <i class="fa-solid fa-chevron-left fs-5"></i>
+    <% end %>
+    <% if group %>
+      <%= link_to details_conversation_path(@conversation), class: "text-reset text-decoration-none min-w-0",
+                  data: { turbo_frame: "_top" } do %>
+        <h1 class="h6 fw-bold mb-0 text-truncate"><%= @conversation.display_name(current_user) %></h1>
+        <div class="small text-body-secondary"><%= others.size + 1 %> membres</div>
+      <% end %>
+    <% else %>
+      <%= link_to details_conversation_path(@conversation), class: "d-flex align-items-center gap-2 text-reset text-decoration-none min-w-0" do %>
+        <%= render "users/avatar", user: others.first, size: 40, editable: false %>
+        <div class="min-w-0">
+          <h1 class="h6 fw-bold mb-0 text-truncate"><%= others.first.nickname %></h1>
+          <div class="small text-body-secondary text-truncate"><%= others.first.address_city.presence || "Voir le profil" %></div>
+        </div>
+      <% end %>
+    <% end %>
+    <%# Médias partagés : à droite de l.en-tête %>
+    <%= link_to media_conversation_path(@conversation), class: "ms-auto text-reset text-decoration-none d-flex align-items-center justify-content-center",
+          style: "width: 44px; height: 44px;", title: "Médias partagés", aria: { label: "Médias partagés" } do %>
+      <i class="fa-regular fa-images fs-5"></i>
+    <% end %>
+  </div>
+
+  <%# Les messages %>
+  <div id="direct_messages" class="py-2 mb-2" data-chat-target="list" style="overflow-y: auto;">
+    <%= render partial: "direct_messages/direct_message", collection: @messages, as: :direct_message %>
+  </div>
+
+  <%# "X est en train d'écrire…" (controller Stimulus "typing", comme la tribu) %>
+  <div id="typing_events" class="d-none"></div>
+  <p class="small text-body-secondary fst-italic mb-1 ps-2" style="min-height: 1.25rem;" data-typing-target="label" aria-live="polite"></p>
+
+  <% if @participant.pending? %>
+    <%# Demande reçue : on lit le message, puis on accepte ou on refuse %>
+    <div class="text-center d-flex flex-column gap-2 py-2">
+      <p class="mb-0"><strong><%= others.map(&:nickname).to_sentence(last_word_connector: " et ") %></strong> souhaite t'écrire.</p>
+      <p class="small text-body-secondary mb-1">Si tu acceptes, vous pourrez discuter. Si tu refuses, la demande sera supprimée.</p>
+      <div class="d-flex gap-2">
+        <%= button_to "Refuser", decline_conversation_path(@conversation), method: :delete,
+              class: "btn btn-outline-light w-100", form: { class: "flex-fill" } %>
+        <%= button_to "Accepter", accept_conversation_path(@conversation), method: :patch,
+              class: "btn btn-success w-100", form: { class: "flex-fill" } %>
+      </div>
+    </div>
+
+  <% elsif @conversation.can_write?(current_user) %>
+    <% if @messages.empty? && @conversation.conversation_participants.where.not(user: current_user).where(status: "pending").exists? %>
+      <p id="direct_message_hint" class="small text-body-secondary text-center mb-2">
+        <%= people_sentence(others) %> <%= others.size > 1 ? "recevront" : "recevra" %> une demande de message.
+      </p>
+    <% end %>
+    <%= render "direct_messages/form", conversation: @conversation, direct_message: DirectMessage.new %>
+
+  <% else %>
+    <%# Demande envoyée, pas encore acceptée %>
+    <%= render "direct_messages/pending_notice", conversation: @conversation %>
+  <% end %>
+
+  <%= render "shared/lightbox" %>
+</div>

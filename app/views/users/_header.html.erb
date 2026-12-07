@@ -85,15 +85,29 @@
           <i class="fa-solid fa-user-plus me-1"></i> S'abonner
         <% end %>
       <% end %>
+
+      <%# Message : rouvre la conversation, ou en commence une (demande si on n.est pas Amis) %>
+      <% conversation = Conversation.direct_between(current_user, user) %>
+      <% request_sent = conversation && conversation.participant_for(current_user)&.accepted? && !conversation.can_write?(current_user) %>
+      <%= button_to conversations_path(user_id: user.id), method: :post,
+            class: "btn btn-sm w-100 #{request_sent ? "btn-outline-secondary" : "btn-outline-light"}",
+            form: { class: "flex-fill" } do %>
+        <% if request_sent %>
+          <i class="fa-regular fa-clock me-1"></i> Demande envoyée
+        <% else %>
+          <i class="fa-regular fa-envelope me-1"></i> Message
+        <% end %>
+      <% end %>
     <% end %>
 
-    <button type="button" class="btn btn-outline-light btn-sm flex-fill"
+    <button type="button" class="btn btn-outline-light btn-sm <%= own_profile ? "flex-fill" : "flex-shrink-0" %>"
+            aria-label="Partager"
             data-controller="share"
             data-share-url-value="<%= user_url(user) %>"
             data-share-title-value="<%= user.nickname %> sur Live Memories"
             data-share-text-value="<%= own_profile ? "Découvre mes souvenirs de concerts sur Live Memories" : "Découvre les souvenirs de concerts de #{user.nickname} sur Live Memories" %>"
             data-action="share#share">
-      <i class="fa-solid fa-share-nodes me-1"></i> <span data-share-target="label">Partager</span>
+      <i class="fa-solid fa-share-nodes me-1"></i> <span data-share-target="label" class="<%= "d-none" unless own_profile %>">Partager</span>
     </button>
   </div>
 

@@ -1,40 +1,52 @@
+<%# Chat de la tribu d'un concert : même design que la messagerie privée (styles .dm-…), sans envoi de média %>
+<%# Temps réel : turbo_stream_from @event · "X est en train d'écrire…" : controller "typing" %>
 <% content_for :title, "Chat · #{@event.title}" %>
 
-<%# Abonnement au temps réel : les nouveaux messages de ce concert arrivent tout seuls %>
 <%= turbo_stream_from @event %>
 
-<div data-controller="chat typing" data-chat-current-user-id-value="<%= current_user&.id %>" data-typing-current-user-id-value="<%= current_user&.id %>" data-typing-url-value="<%= typing_event_messages_path(@event) %>" data-action="input->typing#ping">
-  <%# En-tête : retour au concert + nom, salle, date %>
-  <div class="d-flex align-items-center gap-3 mb-3">
-    <%# chat#back : vrai retour arrière du navigateur (event_path reste en secours) %>
-    <%= link_to event_path(@event), class: "btn btn-outline-secondary btn-sm",
-          aria: { label: "Retour au concert" }, data: { action: "chat#back" } do %>
-      <i class="fa-solid fa-arrow-left"></i>
+<div class="container py-3 d-flex flex-column dm-thread dm-thread--group" style="max-width: 640px;"
+     data-controller="chat typing"
+     data-chat-current-user-id-value="<%= current_user&.id %>"
+     data-typing-current-user-id-value="<%= current_user&.id %>"
+     data-typing-url-value="<%= typing_event_messages_path(@event) %>"
+     data-action="input->typing#ping">
+
+  <%# En-tête : ‹ (retour au concert) + icône tribu + nom du concert + salle · date %>
+  <div class="d-flex align-items-center gap-3 pb-3 mb-2 border-bottom">
+    <%= link_to event_path(@event), class: "text-reset text-decoration-none d-flex align-items-center justify-content-center",
+          style: "width: 32px; height: 44px;", aria: { label: "Retour au concert" }, data: { action: "chat#back" } do %>
+      <i class="fa-solid fa-chevron-left fs-5"></i>
     <% end %>
-    <div>
-      <h1 class="h5 fw-bold mb-0"><%= @event.title %></h1>
-      <p class="small text-muted mb-0">
-        <%= @event.concert_hall.name %> · <%= l(@event.date, format: :long, locale: :fr) %>
-      </p>
+    <span class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center flex-shrink-0"
+          style="width: 40px; height: 40px;" aria-hidden="true">
+      <i class="fa-solid fa-users"></i>
+    </span>
+    <div class="min-w-0">
+      <h1 class="h6 fw-bold mb-0 text-truncate"><%= @event.title %></h1>
+      <div class="small text-body-secondary text-truncate">
+        <%= pluralize(Calendar.where(event: @event).count, "membre", plural: "membres") %> · <%= @event.concert_hall.name %>
+      </div>
     </div>
   </div>
 
-  <%# Conversation : zone qui défile %>
-  <div id="messages" class="border rounded-3 p-3 mb-3" data-chat-target="list"
-       style="height: 60vh; overflow-y: auto;">
+  <%# Les messages (la liste remplit la hauteur disponible et défile) %>
+  <div id="messages" class="py-2 mb-2" data-chat-target="list" style="flex: 1 1 auto; min-height: 0; overflow-y: auto;">
+    <% if @messages.empty? %>
+      <p id="messages_empty" class="small text-body-secondary text-center my-4">Personne n'a encore écrit. Lance la conversation !</p>
+    <% end %>
     <%= render @messages %>
   </div>
 
   <%# "X est en train d'écrire…" (controller Stimulus "typing") %>
   <div id="typing_events" class="d-none"></div>
-  <p class="small text-muted fst-italic mb-2" style="min-height: 1.25rem;" data-typing-target="label" aria-live="polite"></p>
+  <p class="small text-body-secondary fst-italic mb-1 ps-2" style="min-height: 1.25rem;" data-typing-target="label" aria-live="polite"></p>
 
   <%# Écrire : seulement pour les participants %>
   <% if !user_signed_in? %>
-    <p class="text-muted small">Connecte-toi pour discuter avec la tribu.</p>
+    <p class="small text-body-secondary text-center mb-0">Connecte-toi pour discuter avec la tribu.</p>
   <% elsif policy(Message.new(event: @event)).create? %>
     <%= render "messages/form", event: @event, message: Message.new %>
   <% else %>
-    <p class="text-muted small">Ajoute ce concert à ton calendrier pour rejoindre la tribu et discuter.</p>
+    <p class="small text-body-secondary text-center mb-0">Suis ce concert pour rejoindre la tribu et discuter.</p>
   <% end %>
 </div>

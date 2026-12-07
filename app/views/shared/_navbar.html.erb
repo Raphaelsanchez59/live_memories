@@ -69,12 +69,30 @@
           <% end %>
         </li>
       <% end %>
-      <li>
+      <%# Newsletter: desktop only (on mobile, its place in the tab bar goes to Messages) %>
+      <li class="d-none d-lg-block">
         <%# controller_name: also active on an article page, not only on the list %>
         <%= link_to articles_path, class: ["nav-link", ("active" if controller_name == "articles")],
                                    aria: { current: ("page" if current_page?(articles_path)) } do %>
           <i class="fa-solid fa-newspaper"></i>
           <span class="navbar-lm-label">Newsletter</span>
+        <% end %>
+      </li>
+      <%# Messagerie privée : badge rouge = demandes + conversations avec des messages non lus %>
+      <li>
+        <% on_messages = controller_name == "conversations" %>
+        <% unread_count = current_user.unread_conversations_count %>
+        <%= link_to conversations_path, class: ["nav-link", ("active" if on_messages)],
+                                        aria: { current: ("page" if current_page?(conversations_path)) } do %>
+          <span class="position-relative d-inline-block">
+            <i class="fa-regular fa-envelope"></i>
+            <% if unread_count.positive? %>
+              <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                <%= unread_count %><span class="visually-hidden"> non lus</span>
+              </span>
+            <% end %>
+          </span>
+          <span class="navbar-lm-label">Messages</span>
         <% end %>
       </li>
       <li>

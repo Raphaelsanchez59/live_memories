@@ -1,0 +1,25 @@
+<%# Barre d'écriture façon Instagram : pilule avec photo / vidéo à gauche, champ qui grandit (4 lignes max), Envoyer à droite %>
+<%# Entrée = envoyer, Maj + Entrée = retour à la ligne (controller "chat") %>
+<%# Remplacé par le controller après chaque envoi (id "direct_message_form") pour vider le champ %>
+<div id="direct_message_form">
+  <%= form_with model: [conversation, direct_message] do |f| %>
+    <% if direct_message.errors.any? %>
+      <p class="small text-danger mb-1"><%= direct_message.errors.full_messages.to_sentence %></p>
+    <% end %>
+
+    <div class="dm-composer">
+      <%# Joindre un média : le vrai champ fichier est caché derrière l'icône %>
+      <label class="dm-composer__icon btn btn-success d-flex align-items-center justify-content-center p-0 mb-0"
+             title="Joindre une photo ou une vidéo">
+        <i class="fa-solid fa-image" aria-hidden="true"></i>
+        <span class="visually-hidden">Joindre une photo ou une vidéo</span>
+        <%= f.file_field :file, accept: "image/*,video/*", class: "d-none" %>
+      </label>
+
+      <%= f.text_area :content, rows: 1, placeholder: "Message…", class: "form-control flex-grow-1 py-2",
+            aria: { label: "Message" }, data: { action: "keydown.enter->chat#send" } %>
+
+      <%= f.button "Envoyer", type: "submit", class: "btn btn-link text-success fw-semibold text-decoration-none flex-shrink-0 px-2" %>
+    </div>
+  <% end %>
+</div>

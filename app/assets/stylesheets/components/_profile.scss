@@ -53,3 +53,8 @@
 .profile-layout .page-stack > * {
   min-width: 0;
 }
+
+// Utilitaire absent de Bootstrap : un enfant flex peut rétrécir (sinon text-truncate ne coupe pas le texte)
+.min-w-0 {
+  min-width: 0 !important;
+}

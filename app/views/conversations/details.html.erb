@@ -1,0 +1,106 @@
+<%# Détails d'une conversation (façon Instagram) %>
+<%# À deux : voir le profil, supprimer · Groupe : membres, renommer, ajouter, nommer / retirer un admin, quitter, supprimer (admins) %>
+<%# Le créateur du groupe reste admin : pas de bouton sur sa ligne %>
+<% content_for :title, "Détails · #{@conversation.display_name(current_user)}" %>
+<% group = @conversation.group? %>
+<% can_manage_admins = policy(@conversation).toggle_admin? %>
+<% creator = @conversation.creator %>
+
+<div class="container py-3 d-flex flex-column gap-4" style="max-width: 640px;">
+  <div class="d-flex align-items-center gap-2">
+    <%= link_to conversation_path(@conversation), class: "text-reset text-decoration-none d-flex align-items-center justify-content-center",
+          style: "width: 32px; height: 44px;", aria: { label: "Retour à la conversation" } do %>
+      <i class="fa-solid fa-chevron-left fs-5"></i>
+    <% end %>
+    <h1 class="h5 fw-bold mb-0">Détails</h1>
+  </div>
+
+  <% if group %>
+    <%# Renommer le groupe %>
+    <% if policy(@conversation).update? %>
+      <%= form_with model: @conversation, class: "d-flex gap-2" do |f| %>
+        <%= f.text_field :title, class: "form-control", placeholder: "Nom du groupe", maxlength: 60,
+              aria: { label: "Nom du groupe" } %>
+        <%= f.submit "Renommer", class: "btn btn-outline-light flex-shrink-0" %>
+      <% end %>
+    <% end %>
+
+    <%# Membres %>
+    <section class="d-flex flex-column gap-2">
+      <h2 class="h6 fw-bold mb-0">Membres · <%= @members.size %></h2>
+      <% @members.each do |member| %>
+        <div class="dm-inbox-row">
+          <%= link_to user_path(member.user), class: "d-flex align-items-center gap-3 flex-grow-1 min-w-0 text-reset text-decoration-none" do %>
+            <%= render "users/avatar", user: member.user, size: 44, editable: false %>
+            <span class="min-w-0 fw-semibold text-truncate">
+              <%= member.user.nickname %><%= " (toi)" if member.user == current_user %>
+            </span>
+            <% if member.pending? %><span class="small text-body-secondary text-nowrap">· en attente</span><% end %>
+          <% end %>
+
+          <% if member.admin? %>
+            <span class="badge text-bg-success flex-shrink-0">Admin</span>
+          <% end %>
+
+          <%# Admins : nommer / retirer un admin (pas sur le créateur, ni sur un invité qui n'a pas encore accepté) %>
+          <% if can_manage_admins && member.accepted? && member.user != creator %>
+            <%= button_to (member.admin? ? "Retirer admin" : "Nommer admin"),
+                  toggle_admin_conversation_path(@conversation, user_id: member.user_id), method: :patch,
+                  class: "btn btn-link btn-sm text-body-secondary p-0 text-nowrap",
+                  form: { class: "flex-shrink-0" } %>
+          <% end %>
+        </div>
+      <% end %>
+      <% if can_manage_admins %>
+        <p class="small text-body-secondary mb-0">Les admins peuvent renommer le groupe, ajouter des membres et nommer d'autres admins. Le créateur reste toujours admin.</p>
+      <% end %>
+    </section>
+
+    <%# Ajouter des membres : parmi mes abonnés / abonnements pas encore dans le groupe %>
+    <% if policy(@conversation).add_members? %>
+      <section class="d-flex flex-column gap-2">
+        <h2 class="h6 fw-bold mb-0">Ajouter des membres</h2>
+        <% if @candidates.empty? %>
+          <p class="small text-body-secondary mb-0">Tous tes abonnés et abonnements sont déjà dans le groupe. Suis quelqu'un pour pouvoir l'ajouter.</p>
+        <% else %>
+        <%= form_with url: add_members_conversation_path(@conversation), method: :post, class: "d-flex flex-column gap-2" do %>
+          <% @candidates.each do |candidate| %>
+            <label class="dm-inbox-row mb-0" style="cursor: pointer;">
+              <%= render "users/avatar", user: candidate, size: 44, editable: false %>
+              <span class="flex-grow-1 min-w-0 fw-semibold text-truncate"><%= candidate.nickname %></span>
+              <%= check_box_tag "user_ids[]", candidate.id, false, class: "form-check-input fs-5 m-0 flex-shrink-0",
+                    id: "add_member_#{candidate.id}", aria: { label: "Ajouter #{candidate.nickname}" } %>
+            </label>
+          <% end %>
+          <%= submit_tag "Ajouter au groupe", class: "btn btn-success" %>
+        <% end %>
+        <% end %>
+      </section>
+    <% end %>
+
+  <% else %>
+    <%# Conversation à deux : l'autre personne %>
+    <% other = @conversation.other_users(current_user).first %>
+    <% if other %>
+      <section class="d-flex flex-column align-items-center gap-2 text-center">
+        <%= render "users/avatar", user: other, size: 84, editable: false %>
+        <div class="fw-bold fs-5"><%= other.nickname %></div>
+        <%= link_to "Voir le profil", user_path(other), class: "btn btn-outline-light btn-sm" %>
+      </section>
+    <% end %>
+  <% end %>
+
+  <%# Actions dangereuses, avec confirmation %>
+  <section class="d-flex flex-column gap-2 pt-3 border-top">
+    <% if group && policy(@conversation).leave? %>
+      <%= button_to "Quitter le groupe", leave_conversation_path(@conversation), method: :delete,
+            class: "btn btn-outline-danger w-100",
+            form: { data: { turbo_confirm: "Quitter ce groupe ? Tu ne verras plus ses messages." } } %>
+    <% end %>
+    <% if policy(@conversation).destroy? %>
+      <%= button_to (group ? "Supprimer le groupe" : "Supprimer la conversation"), conversation_path(@conversation),
+            method: :delete, class: "btn btn-danger w-100",
+            form: { data: { turbo_confirm: group ? "Supprimer ce groupe pour tous les membres ? Tous les messages et médias seront perdus." : "Supprimer cette conversation ? Tous les messages et médias seront perdus, pour vous deux." } } %>
+    <% end %>
+  </section>
+</div>
