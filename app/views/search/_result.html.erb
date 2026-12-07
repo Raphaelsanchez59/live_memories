@@ -21,6 +21,10 @@
     <i class="fa-solid fa-ticket text-success"></i>
     <div class="flex-grow-1">
       <%= link_to result.title, event_path(result), class: "fw-semibold text-reset text-decoration-none stretched-link" %>
+      <%# Past concerts stay in the search results (memories), with the same "Passé" badge as the calendar %>
+      <% if result.past? %>
+        <span class="badge rounded-pill text-bg-secondary align-middle ms-1">Passé</span>
+      <% end %>
       <small class="text-muted d-block">
         Concert · <%= result.concert_hall.name %><%= " · #{result.date.strftime('%d/%m/%Y')}" if result.date %>
       </small>

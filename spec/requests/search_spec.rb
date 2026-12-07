@@ -24,6 +24,33 @@ RSpec.describe "Search", type: :request do
     expect(response.body).to include(concert_hall_path(hall), event_path(event))
   end
 
+  it "GET /search finds the concerts of a city, not only its halls" do
+    lyon = ConcertHall.create!(name: "Halle Tony Garnier", address_city: "Lyon", address_zip: "69007")
+    concert = Event.create!(concert_hall: lyon, date: Date.current + 10)
+
+    get search_path(query: "lyon")
+
+    expect(response.body).to include(concert_hall_path(lyon), event_path(concert))
+    expect(response.body).not_to include(event_path(event))
+  end
+
+  it "finds the concerts with the new city when their hall moves" do
+    hall.update!(address_city: "Marseille")
+
+    get search_path(query: "marseille")
+
+    expect(response.body).to include(event_path(event))
+  end
+
+  it "GET /search keeps past concerts in the results, with a 'Passé' badge" do
+    past = Event.create!(concert_hall: hall, date: Date.current - 30)
+
+    get search_path(query: "hangar")
+
+    expect(response.body).to include(event_path(past), event_path(event))
+    expect(response.body.scan(">Passé</span>").size).to eq(1)
+  end
+
   it "GET /search ignores accents and leading articles with an apostrophe" do
     echo = ConcertHall.create!(name: "L'Écho", address_zip: "69007")
     maree = Artist.create!(name: "Marée Basse")
