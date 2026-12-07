@@ -14,11 +14,13 @@
   <%# En-tête : ‹ + avatar + nom + petite ligne en dessous %>
   <div class="d-flex align-items-center gap-3 pb-3 mb-2 border-bottom">
     <%= link_to conversations_path, class: "text-reset text-decoration-none d-flex align-items-center justify-content-center",
-          style: "width: 32px; height: 44px;", aria: { label: "Retour aux messages" } do %>
+          style: "width: 32px; height: 44px;", aria: { label: "Retour aux messages" },
+          data: { turbo_frame: "_top" } do %>
       <i class="fa-solid fa-chevron-left fs-5"></i>
     <% end %>
     <% if group %>
-      <%= link_to details_conversation_path(@conversation), class: "text-reset text-decoration-none min-w-0" do %>
+      <%= link_to details_conversation_path(@conversation), class: "text-reset text-decoration-none min-w-0",
+                  data: { turbo_frame: "_top" } do %>
         <h1 class="h6 fw-bold mb-0 text-truncate"><%= @conversation.display_name(current_user) %></h1>
         <div class="small text-body-secondary"><%= others.size + 1 %> membres</div>
       <% end %>
