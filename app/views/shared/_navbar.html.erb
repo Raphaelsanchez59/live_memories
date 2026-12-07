@@ -45,6 +45,23 @@
               <span class="navbar-lm-label">Mon profil</span>
             <% end %>
           </li>
+          <%# Messagerie privée : badge rouge = demandes + conversations avec des messages non lus %>
+          <li class="nav-item">
+            <% unread_count = current_user.unread_conversations_count %>
+            <%= link_to conversations_path,
+                        class: ["nav-link", ("active" if current_page?(conversations_path))],
+                        title: "Messages" do %>
+              <span class="position-relative d-inline-block">
+                <i class="fa-regular fa-envelope"></i>
+                <% if unread_count.positive? %>
+                  <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                    <%= unread_count %><span class="visually-hidden"> non lus</span>
+                  </span>
+                <% end %>
+              </span>
+              <span class="navbar-lm-label">Messages</span>
+            <% end %>
+          </li>
           <li class="nav-item">
             <%= link_to destroy_user_session_path, data: { turbo_method: :delete },
                                                    class: "nav-link", title: "Déconnexion" do %>

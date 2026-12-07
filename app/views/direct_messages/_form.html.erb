@@ -16,7 +16,7 @@
       </label>
 
       <%= f.text_area :content, rows: 1, placeholder: "Écris ton message…", class: "form-control",
-            aria: { label: "Message" } %>
+            aria: { label: "Message" }, data: { action: "keydown.enter->chat#send" } %>
 
       <%= f.button type: "submit", class: "btn btn-success d-flex align-items-center justify-content-center flex-shrink-0",
             style: "width: 44px; height: 44px;", aria: { label: "Envoyer" } do %>
