@@ -1,22 +1,190 @@
-// The Live Memories palette as CSS variables: --lm-green, --lm-surface... (and --lm-green-rgb: "34, 197, 94").
-// Sass variables ($lm-green) are replaced by their value once, when the CSS is compiled: they can't change
-// for one user. CSS variables are read by the browser, so a theme can give them other values.
-// Imported after Bootstrap (application.scss): to-rgb() is one of Bootstrap's functions.
+// Color themes. Each user picks one on their profile; the layout puts it on <body data-lm-theme="...">.
+//
+// 1. Our palette as CSS variables: --lm-accent, --lm-surface... (and --lm-accent-rgb: "34, 197, 94").
+//    Sass variables ($lm-green) are replaced by their value once, when the CSS is compiled: they can't change
+//    for one user. CSS variables are read by the browser, so each theme gives them its own values.
+// 2. Bootstrap's colors for the other themes: Bootstrap writes its colors in the compiled CSS
+//    (btn-primary, form focus, nav-pills...), so they are recomputed here with Bootstrap's own functions,
+//    the same way config/_bootstrap_variables.scss does for the classic theme.
+//
+// Imported after Bootstrap (application.scss): it uses Bootstrap's functions and mixins.
 //
 // In components/ and pages/, write:
-//   color: var(--lm-green);                                            not  color: $lm-green;
-//   background: rgba(var(--lm-green-rgb), 0.12);                       not  rgba($lm-green, 0.12)
-//   background: color-mix(in srgb, var(--lm-green) 18%, var(--lm-background));
+//   color: var(--lm-accent);                                           not  color: $lm-green;
+//   background: rgba(var(--lm-accent-rgb), 0.12);                      not  rgba($lm-green, 0.12)
+//   background: color-mix(in srgb, var(--lm-accent) 18%, var(--lm-background));
 //                                                                      not  mix($lm-green, $lm-background, 18%)
 
-@mixin lm-theme-colors($colors) {
-  @each $name, $value in $colors {
+@mixin lm-theme-variables($theme) {
+  @each $name, $value in $theme {
     --lm-#{$name}: #{$value};
-    --lm-#{$name}-rgb: #{to-rgb($value)};
+    @if type-of($value) == color {
+      --lm-#{$name}-rgb: #{to-rgb($value)};
+    }
   }
 }
 
-// Default theme
-:root {
-  @include lm-theme-colors(map-get($lm-themes, "classic"));
+@mixin lm-bootstrap-theme($theme) {
+  $accent: map-get($theme, "accent");
+  $background: map-get($theme, "background");
+  $surface: map-get($theme, "surface");
+  $text: map-get($theme, "text-light");
+  $border: map-get($theme, "border");
+  $success: map-get($theme, "success");
+
+  // Same mapping as $theme-colors in config/_bootstrap_variables.scss
+  $colors: (
+    "primary":   $accent,
+    "secondary": map-get($theme, "placeholder"),
+    "success":   map-get($theme, "success"),
+    "info":      map-get($theme, "yellow"),
+    "warning":   map-get($theme, "orange"),
+    "danger":    map-get($theme, "red"),
+    "light":     $text,
+    "dark":      $background,
+    "lavender":  map-get($theme, "lavender"),
+    "surface":   $surface
+  );
+
+  // Bootstrap's CSS variables (bg-*, text-*, alerts, body, links...)
+  @each $name, $value in $colors {
+    --bs-#{$name}: #{$value};
+    --bs-#{$name}-rgb: #{to-rgb($value)};
+  }
+  @each $name in ("primary", "secondary", "success", "info", "warning", "danger") {
+    $value: map-get($colors, $name);
+    --bs-#{$name}-text-emphasis: #{tint-color($value, 40%)};
+    --bs-#{$name}-bg-subtle: #{shade-color($value, 80%)};
+    --bs-#{$name}-border-subtle: #{shade-color($value, 40%)};
+  }
+  --bs-body-color: #{$text};
+  --bs-body-color-rgb: #{to-rgb($text)};
+  --bs-body-bg: #{$background};
+  --bs-body-bg-rgb: #{to-rgb($background)};
+  --bs-secondary-color: #{map-get($theme, "placeholder")};
+  --bs-secondary-color-rgb: #{to-rgb(map-get($theme, "placeholder"))};
+  --bs-secondary-bg: #{$surface};
+  --bs-secondary-bg-rgb: #{to-rgb($surface)};
+  --bs-tertiary-color: #{rgba($text, .5)};
+  --bs-tertiary-color-rgb: #{to-rgb($text)};
+  --bs-tertiary-bg: #{mix($surface, $background, 50%)};
+  --bs-tertiary-bg-rgb: #{to-rgb(mix($surface, $background, 50%))};
+  --bs-heading-color: #{map-get($theme, "heading")};
+  --bs-link-color: #{$accent};
+  --bs-link-color-rgb: #{to-rgb($accent)};
+  --bs-link-hover-color: #{tint-color($accent, 20%)};
+  --bs-link-hover-color-rgb: #{to-rgb(tint-color($accent, 20%))};
+  --bs-highlight-color: #{$text};
+  --bs-border-color: #{mix($border, $background, 30%)};
+  --bs-border-color-translucent: #{rgba($border, .25)};
+  --bs-focus-ring-color: #{rgba($accent, .25)};
+  // Fields marked valid by simple_form: border and check icon (Bootstrap's dark default is a pale green)
+  --bs-form-valid-color: #{tint-color($success, 40%)};
+  --bs-form-valid-border-color: #{tint-color($success, 40%)};
+
+  // Components whose colors Bootstrap writes in the CSS (see bootstrap/_buttons.scss, _forms...)
+  @each $name, $value in $colors {
+    .btn-#{$name} {
+      @if $name == "light" {
+        @include button-variant(
+          $value,
+          $value,
+          $hover-background: shade-color($value, $btn-hover-bg-shade-amount),
+          $hover-border: shade-color($value, $btn-hover-border-shade-amount),
+          $active-background: shade-color($value, $btn-active-bg-shade-amount),
+          $active-border: shade-color($value, $btn-active-border-shade-amount)
+        );
+      } @else if $name == "dark" {
+        @include button-variant(
+          $value,
+          $value,
+          $hover-background: tint-color($value, $btn-hover-bg-tint-amount),
+          $hover-border: tint-color($value, $btn-hover-border-tint-amount),
+          $active-background: tint-color($value, $btn-active-bg-tint-amount),
+          $active-border: tint-color($value, $btn-active-border-tint-amount)
+        );
+      } @else {
+        @include button-variant($value, $value);
+      }
+    }
+
+    .btn-outline-#{$name} {
+      @include button-outline-variant($value);
+    }
+  }
+
+  .form-control:focus,
+  .form-select:focus,
+  .form-check-input:focus {
+    border-color: tint-color($accent, 50%);
+    box-shadow: 0 0 0 $input-btn-focus-width rgba($accent, $input-btn-focus-color-opacity);
+  }
+
+  .form-check-input:checked,
+  .form-check-input[type="checkbox"]:indeterminate {
+    border-color: $accent;
+    background-color: $accent;
+  }
+
+  // Check icon of valid fields: Bootstrap writes its color in the SVG (same icon as $form-feedback-icon-valid)
+  $valid-icon: escape-svg(url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><path fill='#{$success}' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1'/></svg>"));
+
+  .was-validated .form-control:valid,
+  .form-control.is-valid {
+    background-image: $valid-icon;
+  }
+
+  .was-validated .form-select:valid:not([multiple]):not([size]),
+  .was-validated .form-select[size="1"]:valid:not([multiple]),
+  .form-select.is-valid:not([multiple]):not([size]),
+  .form-select.is-valid[size="1"]:not([multiple]) {
+    --bs-form-select-bg-icon: #{$valid-icon};
+  }
+
+  .form-range {
+    &::-webkit-slider-thumb { background-color: $accent; }
+    &::-moz-range-thumb { background-color: $accent; }
+    &::-webkit-slider-thumb:active { background-color: tint-color($accent, 70%); }
+    &::-moz-range-thumb:active { background-color: tint-color($accent, 70%); }
+    // One rule per browser: a selector list mixing -webkit- and -moz- would be dropped entirely
+    &:focus::-webkit-slider-thumb { box-shadow: 0 0 0 1px $white, 0 0 0 $input-btn-focus-width rgba($accent, .25); }
+    &:focus::-moz-range-thumb { box-shadow: 0 0 0 1px $white, 0 0 0 $input-btn-focus-width rgba($accent, .25); }
+  }
+
+  .nav-link:focus-visible {
+    box-shadow: 0 0 0 $input-btn-focus-width rgba($accent, $input-btn-focus-color-opacity);
+  }
+
+  .nav-pills {
+    --bs-nav-pills-link-active-bg: #{map-get($theme, "tab-bg")};
+    --bs-nav-pills-link-active-color: #{map-get($theme, "tab-text")};
+    --bs-nav-link-color: #{map-get($theme, "tab-idle-text")};
+    --bs-nav-link-hover-color: #{map-get($theme, "tab-text")};
+  }
+
+  .list-group {
+    --bs-list-group-active-color: #{color-contrast($accent)};
+    --bs-list-group-active-bg: #{$accent};
+    --bs-list-group-active-border-color: #{$accent};
+  }
+
+  .progress,
+  .progress-stacked {
+    --bs-progress-bar-bg: #{$accent};
+  }
+}
+
+// Default theme (visitors, and users who never chose one). Bootstrap's compiled colors are already the classic ones.
+:root,
+[data-lm-theme="classic"] {
+  @include lm-theme-variables(map-get($lm-themes, "classic"));
+}
+
+@each $name, $theme in $lm-themes {
+  @if $name != "classic" {
+    [data-lm-theme="#{$name}"] {
+      @include lm-theme-variables($theme);
+      @include lm-bootstrap-theme($theme);
+    }
+  }
 }

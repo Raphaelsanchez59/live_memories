@@ -34,7 +34,10 @@
     <%= javascript_importmap_tags %>
   </head>
   <%# The navbar is only for signed-in users: visitors get the welcome page instead (pages/_welcome) %>
-  <body class="<%= "has-navbar" if user_signed_in? %>">
+  <%# data-lm-theme: color theme chosen on the profile (config/_themes.scss), visitors get the default one. %>
+  <%# On <body>, not <html>: Turbo replaces the body on each visit but keeps <html> as it is. %>
+  <body class="<%= "has-navbar" if user_signed_in? %>"
+        data-lm-theme="<%= user_signed_in? ? current_user.theme : "classic" %>">
     <%= render "shared/navbar" if user_signed_in? %>
     <%= render "shared/flashes" %>
     <%# Every page is wrapped in .page (components/_page.scss): same width and margins everywhere, %>

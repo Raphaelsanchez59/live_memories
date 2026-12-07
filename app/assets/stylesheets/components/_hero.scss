@@ -10,7 +10,7 @@
   // "in srgb": blend like before (with a color-mix() inside, browsers would blend in oklab)
   background: linear-gradient(
     135deg in srgb,
-    color-mix(in srgb, var(--lm-green) 35%, var(--lm-surface)),
+    color-mix(in srgb, var(--lm-accent) 35%, var(--lm-surface)),
     var(--lm-background)
   );
 

@@ -1,0 +1,22 @@
+<%# Choix du thème de couleurs, sur son propre profil (users/_header) : un clic sur un aperçu l'applique %>
+<%# Chaque aperçu a son propre data-lm-theme : ses couleurs sont celles de ce thème, quel que soit le thème de la page %>
+<%# Utilisation : render "users/theme_picker", user: current_user %>
+<div class="theme-picker">
+  <span class="theme-picker__label" id="theme-picker-label">Thème</span>
+  <div class="theme-picker__options" role="group" aria-labelledby="theme-picker-label">
+    <% User.themes.each_key do |theme| %>
+      <% name, description = theme_label(theme) %>
+      <%= button_to theme_user_path(user), method: :patch, params: { user: { theme: theme } },
+            class: ["theme-picker__option", ("is-active" if user.theme == theme)],
+            title: description, aria: { pressed: user.theme == theme },
+            form: { class: "theme-picker__form" } do %>
+        <span class="theme-picker__preview" data-lm-theme="<%= theme %>" aria-hidden="true">
+          <span class="theme-picker__preview-heading"></span>
+          <span class="theme-picker__preview-surface"></span>
+          <span class="theme-picker__preview-accent"></span>
+        </span>
+        <span><%= name %></span>
+      <% end %>
+    <% end %>
+  </div>
+</div>

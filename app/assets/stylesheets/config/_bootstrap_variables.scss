@@ -9,10 +9,12 @@ $font-family-sans-serif: $body-font;
 $headings-font-family:   $headers-font;
 $font-size-base:         1rem;
 
-// Colors — Bootstrap theme colors mapped to the Figma tokens (config/_colors.scss)
+// Colors — Bootstrap theme colors mapped to the Figma tokens (config/_colors.scss).
+// These are the values of the "classic" theme: the other themes recompute the same things
+// in config/_themes.scss (lm-bootstrap-theme): keep both in sync when changing a formula here.
 $primary:    $lm-green;
 $secondary:  $lm-placeholder; // light gray: stays readable on the black background
-$success:    $lm-green-dark;
+$success:    $lm-green;
 $info:       $lm-yellow;
 $warning:    $lm-orange;
 $danger:     $lm-red;
@@ -46,6 +48,10 @@ $border-color-dark:             mix($lm-border, $lm-background, 30%);
 $border-color-translucent-dark: rgba($lm-border, .25);
 $headings-color-dark:           $lm-green; // Figma titles are green
 $link-color-dark:               $lm-green;
+
+// Active tab of .nav-pills (e.g. "À venir" / "Passés" on the home): dark text on the green,
+// white was hard to read (contrast 2.3:1)
+$nav-pills-link-active-color:   $lm-text-dark;
 
 // Radius — Figma radius tokens (8px, 16px, pill)
 $border-radius-sm:            .25rem;

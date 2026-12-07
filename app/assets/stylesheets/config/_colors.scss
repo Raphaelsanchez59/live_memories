@@ -1,6 +1,6 @@
 // Live Memories design tokens — taken from the Figma file "Live Memories" (variables panel).
-// Use these variables in every SCSS partial instead of hard-coded hex values,
-// so a color changed in Figma only has to be changed here.
+// They are the values of the "classic" theme below. Components don't use them directly:
+// they use the theme's CSS variables (var(--lm-accent)...), see config/_themes.scss.
 
 // Backgrounds
 $lm-background:   #08090B; // Figma "Background"   — app background (dark)
@@ -8,40 +8,94 @@ $lm-lavender:     #EADDFF; // Figma "Background 2" — search field, light surfa
 $lm-surface:      #393E47; // Figma "Background 3" — cards, calendar
 
 // Text
-$lm-green:        #22C55E; // Figma "Text"   — brand green (titles, icons, active states)
+$lm-green:        #22C55E; // Figma "Text"   — brand green (titles, icons, active states, success)
 $lm-text-light:   #E5E7EB; // Figma "Text 2" — body text on dark backgrounds
 $lm-text-dark:    #1E1E1E; // text and icons on light backgrounds
 $lm-placeholder:  #B3B3B3; // placeholders, disabled text
 
 // Borders & accents
 $lm-border:       #CAC4D0; // Figma "Border"
-$lm-green-dark:   #14AE5C; // positive / success
 $lm-red:          #FF383C; // Figma "Accents/Red" — record button, errors
 
 // Not in Figma yet (kept from the Le Wagon template)
 $lm-yellow:       #FFC65A;
 $lm-orange:       #E67E22;
 
-// Themes: each key becomes a CSS variable --lm-<key> (and --lm-<key>-rgb), see config/_themes.scss.
-// Components use these CSS variables, not the Sass variables above, so the colors can change per user.
-// The first keys are the palette; the last ones are roles (cards, titles), so a theme can style them differently.
+// Themes, chosen by each user on their profile (users.theme, data-lm-theme on <body>).
+// Each key becomes a CSS variable --lm-<key> (and --lm-<key>-rgb for colors), see config/_themes.scss.
+// Every theme must have every key. To add a theme: add a map here, then its name to User.themes.
 $lm-themes: (
+  // The original look (Figma)
   "classic": (
-    "background":  $lm-background,
-    "lavender":    $lm-lavender,
-    "surface":     $lm-surface,
-    "green":       $lm-green,
-    "text-light":  $lm-text-light,
-    "text-dark":   $lm-text-dark,
-    "placeholder": $lm-placeholder,
-    "border":      $lm-border,
-    "green-dark":  $lm-green-dark,
-    "red":         $lm-red,
-    "yellow":      $lm-yellow,
-    "orange":      $lm-orange,
+    "background":    $lm-background,
+    "surface":       $lm-surface,     // tickets, calendar, profile card
+    "accent":        $lm-green,       // links, active states, dates, buttons (Bootstrap "primary")
+    "success":       $lm-green,       // "J'y vais !", confirmations (Bootstrap "success")
+    "text-light":    $lm-text-light,  // body text
+    "text-dark":     $lm-text-dark,   // text on the accent or lavender (must stay readable on both)
+    "placeholder":   $lm-placeholder, // secondary text
+    "border":        $lm-border,      // used with transparency for lines and borders
+    "lavender":      $lm-lavender,    // chips (hero)
+    "red":           $lm-red,
+    "yellow":        $lm-yellow,
+    "orange":        $lm-orange,
     // Roles
-    "heading":     $lm-green, // titles (Figma: green)
-    "card":        #141414,   // event cards (shared/_event_card), gallery carousel
-    "card-border": #D8D8D8
+    "heading":       $lm-green,       // titles
+    "card":          #141414,         // event cards (shared/_event_card), gallery carousel
+    "card-border":   #D8D8D8,
+    "search-bg":     $lm-lavender,    // searchbar (desktop navbar)
+    "search-text":   $lm-text-dark,
+    "search-scheme": light,           // not a color: color-scheme of the searchbar field
+    "tab-bg":        $lm-green,       // active tab of .nav-pills ("À venir" / "Passés", messages)
+    "tab-text":      $lm-text-dark,
+    "tab-idle-text": $lm-green        // the other tabs
+  ),
+  // Graphite surfaces, brighter green kept for actions, white titles, discreet borders
+  "backstage": (
+    "background":    #0A0B0D,
+    "surface":       #1C1F25,
+    "accent":        #4ADE80,
+    "success":       #4ADE80,
+    "text-light":    #F4F4F5,
+    "text-dark":     #0A0B0D,
+    "placeholder":   #A1A1AA,
+    "border":        #8B8E96,
+    "lavender":      #C4B5FD,
+    "red":           $lm-red,
+    "yellow":        $lm-yellow,
+    "orange":        $lm-orange,
+    "heading":       #F4F4F5,
+    "card":          #15171B,
+    "card-border":   rgba(255, 255, 255, 0.08),
+    "search-bg":     #1F2228,
+    "search-text":   #F4F4F5,
+    "search-scheme": dark,
+    "tab-bg":        #2A2E35,         // gray segment, no green fill
+    "tab-text":      #F4F4F5,
+    "tab-idle-text": #A1A1AA
+  ),
+  // Stage lights: violet everywhere, no green
+  "violet_night": (
+    "background":    #0C0A12,
+    "surface":       #1E1A29,
+    "accent":        #A78BFA,
+    "success":       #A78BFA,
+    "text-light":    #F5F3FF,
+    "text-dark":     #1E1035,
+    "placeholder":   #A8A3B8,
+    "border":        #8E88A0,
+    "lavender":      #DDD6FE,
+    "red":           $lm-red,
+    "yellow":        $lm-yellow,
+    "orange":        $lm-orange,
+    "heading":       #F5F3FF,
+    "card":          #17141F,
+    "card-border":   rgba(255, 255, 255, 0.08),
+    "search-bg":     #221E2D,
+    "search-text":   #F5F3FF,
+    "search-scheme": dark,
+    "tab-bg":        #2E2840,         // gray-violet segment, no violet fill
+    "tab-text":      #F5F3FF,
+    "tab-idle-text": #A8A3B8
   )
 );

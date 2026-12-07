@@ -9,21 +9,21 @@
   padding: 12px 44px 12px 16px;
   border: 1px solid var(--lm-border);
   border-radius: $border-radius-pill;
-  background-color: var(--lm-lavender);
-  color: var(--lm-text-dark);
+  background-color: var(--lm-search-bg);
+  color: var(--lm-search-text);
   font-size: 16px;
   line-height: 1;
-  color-scheme: light;
+  color-scheme: var(--lm-search-scheme); // light or dark, depends on the theme
 
   &::placeholder {
     color: var(--lm-placeholder);
   }
 
   &:focus {
-    border-color: var(--lm-green);
-    background-color: var(--lm-lavender);
-    color: var(--lm-text-dark);
-    box-shadow: 0 0 0 0.2rem rgba(var(--lm-green-rgb), 0.25);
+    border-color: var(--lm-accent);
+    background-color: var(--lm-search-bg);
+    color: var(--lm-search-text);
+    box-shadow: 0 0 0 0.2rem rgba(var(--lm-accent-rgb), 0.25);
   }
 }
 
@@ -34,7 +34,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--lm-text-dark);
+  color: var(--lm-search-text);
   font-size: 16px;
   transform: translateY(-50%);
 }
@@ -73,17 +73,17 @@
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    background: color-mix(in srgb, var(--lm-green) 15%, var(--lm-surface));
+    background: color-mix(in srgb, var(--lm-accent) 15%, var(--lm-surface));
     color: var(--lm-text-light);
 
     &:hover,
     &:focus-visible {
-      background: color-mix(in srgb, var(--lm-green) 25%, var(--lm-surface));
+      background: color-mix(in srgb, var(--lm-accent) 25%, var(--lm-surface));
       color: var(--lm-text-light);
     }
 
     i {
-      color: var(--lm-green);
+      color: var(--lm-accent);
       font-size: 1.25rem;
     }
 

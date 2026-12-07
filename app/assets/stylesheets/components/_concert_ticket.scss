@@ -24,7 +24,7 @@
 
   &:hover,
   &:focus-visible {
-    border-color: var(--lm-green);
+    border-color: var(--lm-accent);
     color: var(--lm-text-light);
   }
 
@@ -43,7 +43,7 @@
     padding: 0.25rem;
     border-radius: 0.75rem;
     background: var(--lm-background);
-    color: var(--lm-green);
+    color: var(--lm-accent);
     line-height: 1;
     text-align: center;
   }
@@ -82,7 +82,7 @@
 
   &__saved {
     margin-top: 0.25rem;
-    color: var(--lm-green);
+    color: var(--lm-success);
     font-size: 0.8rem;
     font-weight: 600;
   }
@@ -93,7 +93,7 @@
 
   // Concert tonight: green date block
   &--today &__date {
-    background: var(--lm-green);
+    background: var(--lm-accent);
     color: var(--lm-text-dark);
   }
 
@@ -101,12 +101,12 @@
   // green border and tint like the spotlight event card of the home
   &--spotlight {
     grid-column: 1 / -1;
-    border-color: var(--lm-green);
-    background: color-mix(in srgb, var(--lm-green) 18%, var(--lm-background));
+    border-color: var(--lm-accent);
+    background: color-mix(in srgb, var(--lm-accent) 18%, var(--lm-background));
 
     &:hover,
     &:focus-visible {
-      background: color-mix(in srgb, var(--lm-green) 26%, var(--lm-background));
+      background: color-mix(in srgb, var(--lm-accent) 26%, var(--lm-background));
     }
   }
 }

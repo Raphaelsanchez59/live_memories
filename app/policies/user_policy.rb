@@ -17,4 +17,9 @@ class UserPolicy < ApplicationPolicy
   def app_installed?
     record == user
   end
+
+  # Seul l'utilisateur lui-même choisit son thème de couleurs
+  def theme?
+    record == user
+  end
 end

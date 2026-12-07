@@ -6,6 +6,7 @@ Rails.application.routes.draw do
         patch :avatar
         get :lives
         patch :app_installed
+        patch :theme
       end
       resources :media, only: :destroy, module: :users
       resource :follow, only: [:create, :destroy]

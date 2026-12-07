@@ -13,6 +13,12 @@ class User < ApplicationRecord
   has_many :drafts, dependent: :destroy
   has_one_attached :avatar
 
+  # Thème de couleurs choisi sur son profil (users/_theme_picker), posé sur <body data-lm-theme="...">.
+  # Les couleurs de chaque thème sont dans $lm-themes (app/assets/stylesheets/config/_colors.scss).
+  # validate: true → une valeur inconnue donne une erreur de validation au lieu d'une exception.
+  enum :theme, { classic: "classic", backstage: "backstage", violet_night: "violet_night" },
+       default: :classic, validate: true
+
   # Messagerie privée : mes places dans les conversations, mes conversations, mes messages
   has_many :conversation_participants, dependent: :destroy
   has_many :conversations, through: :conversation_participants

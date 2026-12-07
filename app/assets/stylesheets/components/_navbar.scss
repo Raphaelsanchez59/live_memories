@@ -85,7 +85,7 @@ body.has-navbar:has(.navbar-lm--now) {
 
     &:hover,
     &.active {
-      color: var(--lm-green);
+      color: var(--lm-accent);
     }
   }
 
@@ -142,7 +142,7 @@ body.has-navbar:has(.navbar-lm--now) {
 
 // Active profile tab: green ring around the avatar (the icon color can't show it)
 .navbar-lm-profile.active .rounded-circle {
-  box-shadow: 0 0 0 2px var(--lm-green);
+  box-shadow: 0 0 0 2px var(--lm-accent);
 }
 
 // Labels for screen readers only, until there is room to show them (xl)
@@ -184,12 +184,12 @@ body.has-navbar:has(.navbar-lm--now) {
 
       &:hover,
       &.active {
-        background-color: rgba(var(--lm-green-rgb), 0.12);
+        background-color: rgba(var(--lm-accent-rgb), 0.12);
       }
     }
 
     i {
-      color: var(--lm-green);
+      color: var(--lm-accent);
     }
   }
 }

@@ -12,7 +12,7 @@
   transition: border-color 0.2s ease, background-color 0.2s ease;
 
   &:hover {
-    border-color: rgba(var(--lm-green-rgb), 0.55);
+    border-color: rgba(var(--lm-accent-rgb), 0.55);
     background: color-mix(in srgb, var(--lm-card) 98%, white); // a bit lighter
     color: var(--bs-emphasis-color);
   }
@@ -38,14 +38,14 @@
   // Day of the concert: "C'est le jour J, le concert commence à 20h30 !"
   &__concert-day {
     margin-top: 6px;
-    color: var(--lm-green);
+    color: var(--lm-accent);
     font-size: 0.85rem;
     font-weight: 600;
     line-height: 1.3;
   }
 
   &__date {
-    color: var(--lm-green);
+    color: var(--lm-accent);
     font-weight: 700;
     font-size: 0.82rem;
     white-space: nowrap;
@@ -56,12 +56,12 @@
   // same card, green-tinted background and green border
   &--spotlight {
     grid-column: 1 / -1; // full width of its .card-grid row, the other cards below
-    border-color: var(--lm-green);
-    background: color-mix(in srgb, var(--lm-green) 18%, var(--lm-background));
+    border-color: var(--lm-accent);
+    background: color-mix(in srgb, var(--lm-accent) 18%, var(--lm-background));
 
     &:hover {
-      border-color: var(--lm-green);
-      background: color-mix(in srgb, var(--lm-green) 26%, var(--lm-background));
+      border-color: var(--lm-accent);
+      background: color-mix(in srgb, var(--lm-accent) 26%, var(--lm-background));
     }
   }
 }

@@ -42,7 +42,7 @@
     flex-direction: column;
 
     & + & { border-left: 1px solid rgba(var(--lm-border-rgb), 0.25); }
-    strong { font-size: 1.25rem; color: var(--lm-green); } // même vert que les dates des billets
+    strong { font-size: 1.25rem; color: var(--lm-accent); } // même vert que les dates des billets
     span { font-size: 0.7rem; color: var(--lm-placeholder); }
   }
 }
