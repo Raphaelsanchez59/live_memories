@@ -1,8 +1,16 @@
-<%# Retour : vrai retour arrière du navigateur (controller Stimulus "back"), accueil en secours %>
-<%= link_to root_path, class: "btn btn-outline-secondary btn-sm mb-3",
-      data: { controller: "back", action: "back#go" } do %>
-  <i class="fa-solid fa-arrow-left"></i> Retour
-<% end %>
+<%# Barre du haut : Retour à gauche, ajouter un souvenir à droite %>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <%# Retour : vrai retour arrière du navigateur (controller Stimulus "back"), accueil en secours %>
+  <%= link_to root_path, class: "btn btn-outline-secondary btn-sm",
+        data: { controller: "back", action: "back#go" } do %>
+    <i class="fa-solid fa-arrow-left"></i> Retour
+  <% end %>
+
+  <%# Ajouter un souvenir (photo / vidéo) à ce concert %>
+  <%= link_to new_event_media_path(@event), class: "btn btn-outline-secondary btn-sm" do %>
+    <i class="fa-solid fa-camera"></i> Ajouter un souvenir
+  <% end %>
+</div>
 
 <div class="page-header mb-2">
   <h1 class="h4"><%= @event.title %></h1>
