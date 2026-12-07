@@ -5,14 +5,14 @@ class LikesController < ApplicationController
     @like = current_user.likes.find_or_initialize_by(likeable: @media)
     authorize @like
     @like.save
-    redirect_back fallback_location: event_path(@event)
+    redirect_back fallback_location: event_media_path(@event, @media)
   end
 
   def destroy
     @like = current_user.likes.find_by!(likeable: @media)
     authorize @like
     @like.destroy
-    redirect_back fallback_location: event_path(@event)
+    redirect_back fallback_location: event_media_path(@event, @media)
   end
 
   private
