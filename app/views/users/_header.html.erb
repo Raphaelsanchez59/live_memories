@@ -31,7 +31,16 @@
         <span class="badge text-bg-success">Amis</span>
       <% end %>
     </div>
-    <div style="width: 44px;"></div>
+    <div style="width: 44px;">
+      <%# Logout: only here, not in the navbar %>
+      <% if own_profile %>
+        <%= link_to destroy_user_session_path, data: { turbo_method: :delete },
+              class: "d-flex align-items-center justify-content-center text-reset text-decoration-none",
+              style: "width: 44px; height: 44px;", aria: { label: "Déconnexion" }, title: "Déconnexion" do %>
+          <i class="fa-solid fa-right-from-bracket fs-5"></i>
+        <% end %>
+      <% end %>
+    </div>
   </div>
 
   <%# Avatar + compteurs : côte à côte sur mobile, l'un au-dessus de l'autre sur grand écran (colonne étroite) %>

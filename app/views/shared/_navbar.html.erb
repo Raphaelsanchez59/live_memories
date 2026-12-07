@@ -1,67 +1,92 @@
-<%# Mobile/tablet: fixed at the bottom of the screen (thumb zone), menu in a side panel (offcanvas). %>
-<%# Desktop (lg and up): sticky at the top, links displayed directly in the navbar. %>
-<%# Only rendered for signed-in users (see layouts/application). %>
-<%# Bootstrap does the switch itself: an .offcanvas inside a .navbar-expand-lg becomes inline from lg. %>
-<nav class="navbar navbar-expand-lg navbar-lm">
+<%# Only rendered for signed-in users (see layouts/application). Logout is at the top of the profile (users/_header). %>
+<%# Mobile/tablet: header with the logo at the top (Instagram-like) + tab bar fixed at the bottom (icons only). %>
+<%# Desktop (lg and up): no header, the navbar is sticky at the top with logo, searchbar and labelled links. %>
+<header class="mobile-header d-lg-none">
+  <div class="page-container">
+    <%= link_to root_path, class: "mobile-header__brand" do %>
+      <%= image_tag "logo-b.svg", alt: "", width: 32, height: 32 %>
+      <span>Live Memories</span>
+    <% end %>
+  </div>
+</header>
+
+<%# Concert of the day (only on the day of one of the user's concerts, below lg): name above the icons + REC in %>
+<%# the center. The camera opens from 1h before the start (concert_in_progress?); before that, the start time. %>
+<% now_event = todays_concert_for(current_user) %>
+<% camera_on = now_event.present? && concert_in_progress?(now_event) %>
+<% camera_data = { controller: "camera", camera_upload_url_value: event_drafts_path(now_event),
+                   camera_drafts_url_value: drafts_path } if camera_on %>
+
+<%= tag.nav class: ["navbar navbar-lm", ("navbar-lm--now" if now_event)],
+            aria: { label: "Navigation principale" }, data: camera_data do %>
+  <% if now_event %>
+    <div class="page-container d-lg-none">
+      <%= link_to event_path(now_event), class: "navbar-lm-now", aria: { label: "Concert du jour : #{now_event.title}" } do %>
+        <span class="text-success fw-semibold"><%= now_event.title %></span>
+        <span class="text-body-secondary">
+          · <%= [now_event.concert_hall.name, now_event.concert_hall.address_city].compact_blank.join(", ") %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
+
   <div class="page-container d-flex flex-nowrap align-items-center gap-2">
-    <%= link_to root_path, class: "navbar-brand navbar-lm-brand", aria: { label: "Live Memories — accueil" } do %>
+    <%= link_to root_path, class: "navbar-brand navbar-lm-brand d-none d-lg-block",
+                           aria: { label: "Live Memories — accueil" } do %>
       <%= image_tag "logo-b.svg", alt: "Live Memories", width: 40, height: 40 %>
     <% end %>
-    <%# Hidden on the search page, which has its own search field (the menu button stays on the right: margin-left auto) %>
+    <%# Desktop only (hidden in CSS below lg): on mobile, the magnifying glass opens the Explorer page %>
     <%= render "shared/searchbar" unless current_page?(search_path) %>
-    <button class="navbar-toggler navbar-lm-menu-btn" type="button" data-bs-toggle="offcanvas"
-            data-bs-target="#navbarMenu" aria-controls="navbarMenu" aria-label="Ouvrir le menu">
-      <i class="fa-solid fa-bars"></i>
-    </button>
-    <div class="offcanvas offcanvas-end offcanvas-lm" tabindex="-1" id="navbarMenu" aria-labelledby="navbarMenuLabel">
-      <div class="offcanvas-header">
-        <%= link_to root_path, id: "navbarMenuLabel", class: "offcanvas-lm-title" do %>
-          <%= image_tag "logo-b.svg", alt: "", width: 32, height: 32 %>
-          <span>Live Memories</span>
+
+    <ul class="navbar-lm-links">
+      <li>
+        <% on_home = current_page?(root_path) %>
+        <%= link_to root_path, class: ["nav-link", ("active" if on_home)],
+                               aria: { current: ("page" if on_home) } do %>
+          <i class="fa-solid fa-house"></i>
+          <span class="navbar-lm-label">Accueil</span>
         <% end %>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
-      </div>
-      <div class="offcanvas-body">
-        <ul class="navbar-nav navbar-lm-links ms-lg-auto">
-          <li class="nav-item">
-            <%= link_to root_path, class: ["nav-link", ("active" if current_page?(root_path))],
-                                   title: "Accueil" do %>
-              <i class="fa-solid fa-house"></i>
-              <span class="navbar-lm-label">Accueil</span>
-            <% end %>
-          </li>
-          <li class="nav-item">
-            <%= link_to search_path, class: ["nav-link", ("active" if current_page?(search_path))],
-                                     title: "Voir les Live Memories" do %>
-              <i class="fa-solid fa-compass"></i>
-              <span class="navbar-lm-label">Explorer</span>
-            <% end %>
-          </li>
-          <%# Newsletter: desktop only (hidden in the mobile menu) %>
-          <li class="nav-item d-none d-lg-block">
-            <%= link_to articles_path, class: ["nav-link", ("active" if current_page?(articles_path))],
-                                       title: "Newsletter" do %>
-              <i class="fa-solid fa-newspaper"></i>
-              <span class="navbar-lm-label">Newsletter</span>
-            <% end %>
-          </li>
-          <li class="nav-item">
-            <%= link_to user_path(current_user),
-                        class: ["nav-link", ("active" if current_page?(user_path(current_user)))],
-                        title: "Mon profil" do %>
-              <%= render "users/avatar", user: current_user, size: 28 %>
-              <span class="navbar-lm-label">Mon profil</span>
-            <% end %>
-          </li>
-          <li class="nav-item">
-            <%= link_to destroy_user_session_path, data: { turbo_method: :delete },
-                                                   class: "nav-link", title: "Déconnexion" do %>
-              <i class="fa-solid fa-right-from-bracket"></i>
-              <span class="navbar-lm-label">Déconnexion</span>
-            <% end %>
-          </li>
-        </ul>
-      </div>
-    </div>
+      </li>
+      <li>
+        <% on_search = current_page?(search_path) %>
+        <%= link_to search_path, class: ["nav-link", ("active" if on_search)],
+                                 aria: { current: ("page" if on_search) } do %>
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span class="navbar-lm-label">Explorer</span>
+        <% end %>
+      </li>
+      <% if now_event %>
+        <li class="d-lg-none">
+          <% if camera_on %>
+            <button type="button" class="btn btn-danger navbar-lm-now-btn"
+                    aria-label="Ouvrir l'appareil photo" data-action="camera#open">
+              <i class="fa-solid fa-circle fa-2xs"></i> REC
+            </button>
+          <% elsif now_event.start_time %>
+            <%= link_to now_event.start_time.strftime("%H:%M"), event_path(now_event),
+                        class: "btn btn-outline-success navbar-lm-now-btn",
+                        aria: { label: "Concert du jour à #{now_event.start_time.strftime('%H:%M')}" } %>
+          <% end %>
+        </li>
+      <% end %>
+      <li>
+        <%# controller_name: also active on an article page, not only on the list %>
+        <%= link_to articles_path, class: ["nav-link", ("active" if controller_name == "articles")],
+                                   aria: { current: ("page" if current_page?(articles_path)) } do %>
+          <i class="fa-solid fa-newspaper"></i>
+          <span class="navbar-lm-label">Newsletter</span>
+        <% end %>
+      </li>
+      <li>
+        <% on_profile = current_page?(user_path(current_user)) %>
+        <%= link_to user_path(current_user), class: ["nav-link navbar-lm-profile", ("active" if on_profile)],
+                                             aria: { current: ("page" if on_profile) } do %>
+          <%= render "users/avatar", user: current_user, size: 28 %>
+          <span class="navbar-lm-label">Mon profil</span>
+        <% end %>
+      </li>
+    </ul>
   </div>
-</nav>
+
+  <%= render "shared/camera", event: now_event if camera_on %>
+<% end %>

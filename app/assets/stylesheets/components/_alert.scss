@@ -7,6 +7,6 @@
 
 @include media-breakpoint-down(lg) {
   .has-navbar .alert {
-    bottom: $lm-navbar-height + 16px;
+    bottom: calc(var(--lm-tabbar-height) + 16px); // taller bar on the day of a concert
   }
 }
