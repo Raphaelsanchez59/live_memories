@@ -57,4 +57,10 @@ class Event < ApplicationRecord
 
     [spotlight, others]
   end
+
+  # Adresse lisible : /events/47-les-neons-les-ombres-lille-2026-12-13 (l'id reste devant, donc Event.find marche toujours)
+  def to_param
+    return unless persisted? # pas encore enregistré : pas d'adresse (comportement normal de Rails)
+    [id, title.to_s.parameterize, concert_hall&.address_city.to_s.parameterize, date&.iso8601].compact_blank.join("-")
+  end
 end
