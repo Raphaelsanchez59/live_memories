@@ -18,6 +18,7 @@ Rails.application.routes.draw do
   resources :events do
     resources :medias, except: [:index] do
       resources :reviews
+      resource :like, only: [:create, :destroy]
     end
     resources :messages, only: [:index, :create] do
       post :typing, on: :collection
