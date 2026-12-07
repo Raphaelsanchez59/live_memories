@@ -26,7 +26,6 @@ export default class extends Controller {
     try {
       await this.startStream()
       this.overlayTarget.classList.remove("d-none")
-      this.element.classList.add("now-card--camera-open") // la card passe au-dessus de la navbar
       document.body.style.overflow = "hidden"
     } catch (error) {
       this.showError(error)
@@ -159,7 +158,6 @@ export default class extends Controller {
     this.stopStream()
     this.closeViewer()
     this.overlayTarget.classList.add("d-none")
-    this.element.classList.remove("now-card--camera-open")
     document.body.style.overflow = ""
   }
 

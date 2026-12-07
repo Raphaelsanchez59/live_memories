@@ -4,8 +4,10 @@ class SearchController < ApplicationController
 
   def index
     skip_policy_scope
-    @query = params[:query]
-    @results = @query.present? ? search(@query) : []
+    @query = params[:query].to_s.strip
+    # Without a query (navbar "Explorer"): every upcoming concert of Live Memories.
+    # The page's search field updates this list while typing (Turbo Frame, see search/index)
+    @results = @query.present? ? search(@query) : upcoming_concerts
     # JamBase only when asked (external=1): Enter in the searchbar or the "Chercher d'autres concerts" button.
     # The suggestions while typing search Live Memories only: each JamBase search costs API calls (1,000 a month)
     @external_search = user_signed_in? && @query.present? && params[:external].present?
@@ -23,6 +25,14 @@ class SearchController < ApplicationController
 
   def search(query, limit: nil)
     PgSearch.multisearch(query).includes(:searchable).limit(limit).map(&:searchable)
+  end
+
+  # Upcoming concerts (and announced ones without a date yet), the soonest first.
+  # Hall and artists preloaded: the result rows show the hall name and event.title
+  def upcoming_concerts
+    Event.includes(:concert_hall, event_artists: :artist)
+         .where(date: [Date.current.., nil])
+         .order(:date)
   end
 
   def external_search(query)
