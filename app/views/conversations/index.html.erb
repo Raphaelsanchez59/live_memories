@@ -52,11 +52,11 @@
       <% list.each do |conversation| %>
         <% others = conversation.other_users(current_user).to_a %>
         <% last = conversation.last_message %>
-        <% next unless last %>
+        <% group = conversation.group? %>
+        <% next unless last || group %>
         <% unread = conversation.participant_for(current_user)&.unread? %>
-        <% group = conversation.title.present? || others.size > 1 %>
         <%= link_to conversation_path(conversation), class: "dm-inbox-row #{"is-unread" if unread}",
-              data: { list_filter_target: "item", text: "#{conversation.display_name(current_user)} #{last.content}" } do %>
+              data: { list_filter_target: "item", text: "#{conversation.display_name(current_user)} #{last&.content}" } do %>
           <% if group %>
             <%# Groupe : icône à la place de l'avatar %>
             <span class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center flex-shrink-0"
@@ -69,10 +69,16 @@
           <div class="flex-grow-1 min-w-0">
             <div class="dm-inbox-name text-truncate fw-semibold <%= "fw-bold" if unread %>"><%= conversation.display_name(current_user) %></div>
             <div class="d-flex gap-1 small <%= unread ? "fw-semibold text-body" : "text-body-secondary" %>">
-              <span class="text-truncate">
-                <%= "Toi : " if last.user_id == current_user.id %><%= "#{last.user.nickname} : " if group && last.user_id != current_user.id %><%= last.content.presence || (last.video? ? "Vidéo" : "Photo") %>
-              </span>
-              <span class="flex-shrink-0">· <%= short_time_ago(last.created_at) %></span>
+              <% if last %>
+                <span class="text-truncate">
+                  <%= "Toi : " if last.user_id == current_user.id %><%= "#{last.user.nickname} : " if group && last.user_id != current_user.id %><%= last.content.presence || (last.video? ? "Vidéo" : "Photo") %>
+                </span>
+                <span class="flex-shrink-0">· <%= short_time_ago(last.created_at) %></span>
+              <% else %>
+                <%# Groupe encore vide %>
+                <span class="text-truncate">Groupe créé · <%= others.size + 1 %> membres</span>
+                <span class="flex-shrink-0">· <%= short_time_ago(conversation.created_at) %></span>
+              <% end %>
             </div>
           </div>
           <% if unread %>

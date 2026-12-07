@@ -28,9 +28,14 @@ Rails.application.routes.draw do
   resources :calendars, only: [:create, :destroy]
 
   # Messagerie privée : boîte de réception, conversation, demandes de message (accepter / refuser)
-  resources :conversations, only: [:index, :show, :new, :create] do
+  resources :conversations, only: [:index, :show, :new, :create, :update, :destroy] do
     member do
       get :media # médias partagés dans la conversation
+      get :details # page Détails : membres, renommer, ajouter, quitter, supprimer
+      post :add_members
+      patch :toggle_admin # nommer / retirer un admin (user_id)
+      post :typing # indicateur « en train d’écrire »
+      delete :leave
       patch :accept
       delete :decline
     end

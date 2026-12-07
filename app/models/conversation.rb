@@ -19,7 +19,7 @@ class Conversation < ApplicationRecord
   def self.start_direct!(creator, other)
     transaction do
       conversation = create!
-      conversation.conversation_participants.create!(user: creator, status: "accepted")
+      conversation.conversation_participants.create!(user: creator, status: "accepted", admin: true)
       conversation.conversation_participants.create!(user: other, status: creator.friends_with?(other) ? "accepted" : "pending")
       conversation
     end
@@ -29,13 +29,47 @@ class Conversation < ApplicationRecord
   def self.start_group!(creator, members, title: nil)
     transaction do
       conversation = create!(title: title.presence)
-      conversation.conversation_participants.create!(user: creator, status: "accepted")
+      conversation.conversation_participants.create!(user: creator, status: "accepted", admin: true)
       members.uniq.excluding(creator).each do |member|
         status = creator.friends_with?(member) ? "accepted" : "pending"
         conversation.conversation_participants.create!(user: member, status: status)
       end
       conversation
     end
+  end
+
+  # Groupe : un titre, ou plus de 2 personnes
+  def group?
+    title.present? || conversation_participants.count > 2
+  end
+
+  # Createur : le premier participant enregistre (start_direct! et start_group! le creent en premier)
+  def creator
+    conversation_participants.order(:id).first&.user
+  end
+
+  # Ajouter des membres a un groupe : les Amis de celui qui ajoute sont acceptes, les autres invites
+  def add_members!(inviter, members)
+    transaction do
+      members.each do |member|
+        next if participant?(member)
+
+        status = inviter.friends_with?(member) ? "accepted" : "pending"
+        conversation_participants.create!(user: member, status: status)
+      end
+    end
+  end
+
+  # Admin du groupe : peut nommer / retirer des admins et supprimer le groupe
+  def admin?(user)
+    participant_for(user)&.admin? || false
+  end
+
+  # Toujours au moins un admin : sinon le membre le plus ancien le devient (ex. : le dernier admin a quitte le groupe)
+  def ensure_admin!
+    return if conversation_participants.exists?(admin: true)
+
+    conversation_participants.order(:id).first&.update!(admin: true)
   end
 
   def participant_for(user)
