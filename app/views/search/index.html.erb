@@ -1,68 +1,90 @@
-<%# Visitors have no navbar: give them the logo (back to home) and the search bar here %>
-<% unless user_signed_in? %>
-  <div class="d-flex align-items-center gap-2 mb-4">
-    <%= link_to root_path, aria: { label: "Live Memories — accueil" } do %>
-      <%= image_tag "logo-b.svg", alt: "Live Memories", width: 40, height: 40 %>
-    <% end %>
-    <%= render "shared/searchbar" %>
-  </div>
-<% end %>
-
-<% if @query.present? %>
-  <div class="page-stack">
-    <h1 class="h5 mb-0">Résultats pour « <%= @query %> »</h1>
-
-    <%# 1. Our database (PgSearch), like the searchbar suggestions %>
-    <section>
-      <h2 class="section-title">
-        Sur Live Memories <span class="badge rounded-pill text-bg-secondary align-middle"><%= @results.size %></span>
-      </h2>
-      <% if @results.any? %>
-        <div class="list-group">
-          <%= render partial: "search/result", collection: @results, locals: { calendar: :button } %>
-        </div>
-      <% else %>
-        <p class="text-muted mb-0">Aucun résultat. Essayez avec un nom d'artiste, de salle ou une ville.</p>
-      <% end %>
-
+<div class="page-stack">
+  <div class="page-header">
+    <div class="d-flex align-items-center gap-2">
+      <%# Visitors have no navbar: give them the logo (back to home) %>
       <% unless user_signed_in? %>
-        <p class="text-muted small mt-3 mb-0">
-          <%= link_to "Connectez-vous", new_user_session_path %> pour voir le détail des concerts
-          et chercher d'autres concerts.
-        </p>
+        <%= link_to root_path, aria: { label: "Live Memories — accueil" } do %>
+          <%= image_tag "logo-b.svg", alt: "Live Memories", width: 40, height: 40 %>
+        <% end %>
       <% end %>
-    </section>
+      <h1 class="h4">Explorer</h1>
+    </div>
+  </div>
 
-    <%# 2. Concerts not in our database yet, from JamBase: only on demand (button, external=1) %>
-    <% if user_signed_in? %>
+  <%# The page's own search field (the navbar searchbar is hidden on this page). Outside the frame: it is not
+      reloaded, so it keeps focus and text while auto-submit updates the list below at each keystroke (300 ms).
+      turbo_action "advance" puts the query in the URL (back button, shareable link).
+      No "external" field: JamBase is only searched from the "Chercher d'autres concerts" button (API quota) %>
+  <%= form_with url: search_path, method: :get,
+                html: { role: "search" },
+                data: { controller: "auto-submit", turbo_frame: "search_results", turbo_action: "advance" } do |f| %>
+    <%= f.search_field :query, value: @query,
+                       class: "form-control",
+                       placeholder: "Artiste, salle, ville...",
+                       autocomplete: "off",
+                       autofocus: true,
+                       aria: { label: "Rechercher" },
+                       data: { action: "input->auto-submit#debounce" } %>
+  <% end %>
+
+  <%# target "_top": links and buttons inside the frame (concert, add to calendar) open full pages %>
+  <%= turbo_frame_tag "search_results", target: "_top" do %>
+    <div class="page-stack">
+      <%# 1. Our database: every upcoming concert without a query, else PgSearch like the searchbar suggestions %>
       <section>
-        <h2 class="section-title">Autres concerts en France</h2>
-        <% if @external_search %>
-          <%# JamBase attribution rules: visible credit linking to jambase.com, with rel="nofollow" %>
-          <p class="text-muted small">
-            Pas encore sur Live Memories : ajoutez-en un à votre calendrier pour l'importer.
-            <%= link_to "Concert data by JamBase", "https://www.jambase.com", target: "_blank", rel: "nofollow noopener" %>
-          </p>
-          <% if @external_results.any? %>
-            <div class="list-group">
-              <%= render partial: "search/external_result", collection: @external_results, as: :concert %>
-            </div>
-          <% else %>
-            <p class="text-muted mb-0">Aucun autre concert à venir trouvé pour « <%= @query %> ».</p>
-          <% end %>
-        <% else %>
-          <p class="text-muted">
-            Vous ne trouvez pas votre concert ? Cherchez parmi les concerts à venir en France
-            qui ne sont pas encore sur Live Memories.
-          </p>
-          <%# d-grid: full width button on a phone, normal size from md %>
-          <div class="d-grid d-md-block">
-            <%= link_to search_path(query: @query, external: 1), class: "btn btn-success" do %>
-              <i class="fa-solid fa-globe" aria-hidden="true"></i> Chercher d'autres concerts
-            <% end %>
+        <h2 class="section-title">
+          <%= @query.present? ? "Résultats pour « #{@query} »" : "Live Memories à venir" %>
+          <span class="badge rounded-pill text-bg-secondary align-middle"><%= @results.size %></span>
+        </h2>
+        <% if @results.any? %>
+          <div class="list-group">
+            <%= render partial: "search/result", collection: @results, locals: { calendar: :button } %>
           </div>
+        <% elsif @query.present? %>
+          <p class="text-muted mb-0">Aucun résultat. Essayez avec un nom d'artiste, de salle ou une ville.</p>
+        <% else %>
+          <p class="text-muted mb-0">Pas encore de Live Memories à venir.</p>
+        <% end %>
+
+        <% unless user_signed_in? %>
+          <p class="text-muted small mt-3 mb-0">
+            <%= link_to "Connectez-vous", new_user_session_path %> pour voir le détail des concerts
+            et chercher d'autres concerts.
+          </p>
         <% end %>
       </section>
-    <% end %>
-  </div>
-<% end %>
+
+      <%# 2. Concerts not in our database yet, from JamBase: only on demand (button, external=1) %>
+      <% if user_signed_in? && @query.present? %>
+        <section>
+          <h2 class="section-title">Autres concerts en France</h2>
+          <% if @external_search %>
+            <%# JamBase attribution rules: visible credit linking to jambase.com, with rel="nofollow" %>
+            <p class="text-muted small">
+              Pas encore sur Live Memories : ajoutez-en un à votre calendrier pour l'importer.
+              <%= link_to "Concert data by JamBase", "https://www.jambase.com", target: "_blank", rel: "nofollow noopener" %>
+            </p>
+            <% if @external_results.any? %>
+              <div class="list-group">
+                <%= render partial: "search/external_result", collection: @external_results, as: :concert %>
+              </div>
+            <% else %>
+              <p class="text-muted mb-0">Aucun autre concert à venir trouvé pour « <%= @query %> ».</p>
+            <% end %>
+          <% else %>
+            <p class="text-muted">
+              Vous ne trouvez pas votre concert ? Cherchez parmi les concerts à venir en France
+              qui ne sont pas encore sur Live Memories.
+            </p>
+            <%# d-grid: full width button on a phone, normal size from md %>
+            <div class="d-grid d-md-block">
+              <%= link_to search_path(query: @query, external: 1), class: "btn btn-success" do %>
+                <i class="fa-solid fa-globe" aria-hidden="true"></i> Chercher d'autres concerts
+              <% end %>
+            </div>
+          <% end %>
+        </section>
+      <% end %>
+    </div>
+  <% end %>
+</div>

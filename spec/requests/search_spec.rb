@@ -60,16 +60,49 @@ RSpec.describe "Search", type: :request do
   end
 
   it "the searchbar searches other concerts on JamBase right away when submitted (Enter)" do
-    get search_path(query: "nova")
+    get root_path
 
     expect(response.body).to include('name="external"')
+  end
+
+  it "GET /search without a query lists upcoming concerts only (and announced ones without a date)" do
+    upcoming = Event.create!(concert_hall: hall, date: Date.current + 3)
+    undated = Event.create!(concert_hall: hall)
+    past = Event.create!(concert_hall: hall, date: Date.current - 3)
+
+    get search_path
+
+    expect(response.body).to include("Live Memories à venir", event_path(upcoming), event_path(undated))
+    expect(response.body).not_to include(event_path(past))
+    expect(JambaseClient).not_to have_received(:search)
+  end
+
+  it "GET /search without a query says when there is no upcoming concert" do
+    Event.destroy_all
+
+    get search_path
+
+    expect(response.body).to include("Explorer", "Pas encore de Live Memories à venir.")
+  end
+
+  it "GET /search has its own search field updating the list (no navbar searchbar, no JamBase while typing)" do
+    get search_path(query: "nova")
+
+    expect(response.body).to include('data-turbo-frame="search_results"', '<turbo-frame id="search_results"')
+    expect(response.body).not_to include('name="external"')
+  end
+
+  it "the navbar links to the search page (Explorer)" do
+    get root_path
+
+    expect(response.body).to include("Explorer", %(href="#{search_path}"))
   end
 
   it "GET /search does not call JamBase without the button, but offers it" do
     get search_path(query: "nova")
 
     expect(JambaseClient).not_to have_received(:search)
-    expect(response.body).to include("Sur Live Memories", html_path(search_path(query: "nova", external: 1)))
+    expect(response.body).to include("Résultats pour « nova »", html_path(search_path(query: "nova", external: 1)))
   end
 
   it "GET /search/suggestions returns nothing under 3 characters" do
@@ -122,7 +155,7 @@ RSpec.describe "Search", type: :request do
     end
 
     it "the searchbar does not send external=1" do
-      get search_path(query: "nova")
+      get root_path
       expect(response.body).not_to include('name="external"')
     end
 
