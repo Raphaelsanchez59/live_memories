@@ -7,7 +7,7 @@
 <%= turbo_stream_from @conversation %>
 
 <div class="container py-3 d-flex flex-column dm-thread <%= 'dm-thread--group' if group %>" style="max-width: 640px;"
-     data-controller="chat" data-chat-current-user-id-value="<%= current_user.id %>">
+     data-controller="chat lightbox" data-chat-current-user-id-value="<%= current_user.id %>">
   <%# En-tête : ‹ + avatar + nom + petite ligne en dessous %>
   <div class="d-flex align-items-center gap-3 pb-3 mb-2 border-bottom">
     <%= link_to conversations_path, class: "text-reset text-decoration-none d-flex align-items-center justify-content-center",
@@ -28,6 +28,11 @@
           <div class="small text-body-secondary text-truncate"><%= others.first.address_city.presence || "Voir le profil" %></div>
         </div>
       <% end %>
+    <% end %>
+    <%# Médias partagés : à droite de l.en-tête %>
+    <%= link_to media_conversation_path(@conversation), class: "ms-auto text-reset text-decoration-none d-flex align-items-center justify-content-center",
+          style: "width: 44px; height: 44px;", title: "Médias partagés", aria: { label: "Médias partagés" } do %>
+      <i class="fa-regular fa-images fs-5"></i>
     <% end %>
   </div>
 
@@ -61,4 +66,6 @@
     <%# Demande envoyée, pas encore acceptée %>
     <%= render "direct_messages/pending_notice", conversation: @conversation %>
   <% end %>
+
+  <%= render "shared/lightbox" %>
 </div>

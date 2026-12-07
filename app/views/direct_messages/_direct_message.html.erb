@@ -15,7 +15,8 @@
         <% if direct_message.video? %>
           <%= video_tag url_for(direct_message.file), controls: true, playsinline: true, preload: "metadata" %>
         <% else %>
-          <%= link_to url_for(direct_message.file), target: "_blank", rel: "noopener" do %>
+          <%= link_to url_for(direct_message.file),
+                data: { action: "lightbox#open", lightbox_src: url_for(direct_message.file), lightbox_type: "image" } do %>
             <%= image_tag direct_message.file, alt: "Photo envoyée par #{direct_message.user.nickname}" %>
           <% end %>
         <% end %>

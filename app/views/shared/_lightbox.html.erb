@@ -1,0 +1,9 @@
+<%# Visionneuse plein écran (controller Stimulus "lightbox") : à placer DANS l'élément qui porte data-controller="lightbox" %>
+<div class="lightbox" hidden data-lightbox-target="overlay" data-action="click->lightbox#backdrop"
+     role="dialog" aria-modal="true" aria-label="Média en grand">
+  <button type="button" class="btn btn-outline-light rounded-circle lightbox__close" aria-label="Fermer" data-action="lightbox#close">
+    <i class="fa-solid fa-xmark"></i>
+  </button>
+  <img alt="Média en grand" hidden data-lightbox-target="image">
+  <video controls playsinline hidden data-lightbox-target="video"></video>
+</div>

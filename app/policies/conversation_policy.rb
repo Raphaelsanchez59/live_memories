@@ -11,9 +11,19 @@ class ConversationPolicy < ApplicationPolicy
     user.present?
   end
 
+  # Formulaire "Nouveau groupe"
+  def new?
+    create?
+  end
+
   # Ouvrir une conversation : seulement ses participants
   def show?
     record.participant?(user)
+  end
+
+  # Médias partagés : mêmes droits que la conversation
+  def media?
+    show?
   end
 
   # Accepter / refuser : seulement si j'ai une demande en attente dans cette conversation

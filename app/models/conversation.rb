@@ -25,6 +25,19 @@ class Conversation < ApplicationRecord
     end
   end
 
+  # Creer un groupe : moi accepte, chaque membre invite (les Amis sont ajoutes directement, les autres en demande)
+  def self.start_group!(creator, members, title: nil)
+    transaction do
+      conversation = create!(title: title.presence)
+      conversation.conversation_participants.create!(user: creator, status: "accepted")
+      members.uniq.excluding(creator).each do |member|
+        status = creator.friends_with?(member) ? "accepted" : "pending"
+        conversation.conversation_participants.create!(user: member, status: status)
+      end
+      conversation
+    end
+  end
+
   def participant_for(user)
     conversation_participants.find_by(user: user)
   end

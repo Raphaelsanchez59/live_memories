@@ -1,0 +1,46 @@
+<%# Médias partagés dans une conversation : grille 3 colonnes, du plus récent au plus ancien (façon Instagram) %>
+<%# Un clic ouvre la visionneuse plein écran (controller "lightbox") %>
+<% content_for :title, "Médias · #{@conversation.display_name(current_user)}" %>
+
+<div class="container py-3 d-flex flex-column gap-3" style="max-width: 640px;" data-controller="lightbox">
+  <div class="d-flex align-items-center gap-2">
+    <%= link_to conversation_path(@conversation), class: "text-reset text-decoration-none d-flex align-items-center justify-content-center",
+          style: "width: 32px; height: 44px;", aria: { label: "Retour à la conversation" },
+          data: { controller: "back", action: "back#go" } do %>
+      <i class="fa-solid fa-chevron-left fs-5"></i>
+    <% end %>
+    <div class="min-w-0">
+      <h1 class="h5 fw-bold mb-0">Médias partagés</h1>
+      <div class="small text-body-secondary text-truncate"><%= @conversation.display_name(current_user) %> · <%= pluralize(@medias.size, "média") %></div>
+    </div>
+  </div>
+
+  <% if @medias.empty? %>
+    <p class="text-body-secondary text-center py-5 mb-0">
+      Aucune photo ni vidéo partagée pour l'instant.<br>Envoie-en une avec l'icône <i class="fa-solid fa-image"></i> de la barre d'écriture.
+    </p>
+  <% else %>
+    <div class="row row-cols-3 g-1">
+      <% @medias.each do |message| %>
+        <div class="col">
+          <%= link_to url_for(message.file),
+                class: "d-block position-relative ratio ratio-1x1 overflow-hidden rounded-2",
+                data: { action: "lightbox#open", lightbox_src: url_for(message.file), lightbox_type: (message.video? ? "video" : "image") },
+                aria: { label: "#{message.video? ? 'Vidéo' : 'Photo'} de #{message.user.nickname}, #{l(message.created_at, format: '%d/%m')}" } do %>
+            <% if message.video? %>
+              <%= video_tag url_for(message.file), muted: true, preload: "metadata", playsinline: true,
+                    class: "w-100 h-100", style: "object-fit: cover;" %>
+              <span class="position-absolute top-0 end-0 m-1 text-white" style="left: auto; width: auto; height: auto;">
+                <i class="fa-solid fa-play"></i>
+              </span>
+            <% else %>
+              <%= image_tag message.file, alt: "", class: "w-100 h-100", style: "object-fit: cover;" %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render "shared/lightbox" %>
+</div>
