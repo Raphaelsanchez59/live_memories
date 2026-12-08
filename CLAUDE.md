@@ -70,7 +70,8 @@ This is a learning project (Le Wagon bootcamp): **help us code**.
 - `.section-title` — title of a section (`<h2>`); `.page-header` — page `<h1>` with an optional action button on the right.
 - `.card-grid` — responsive card grid: 1 column on mobile, then as many 280px+ columns as the available width allows from md (so it adapts inside a narrower column too).
 - `.page-columns` — two columns from lg: `.page-columns__main` (left) + `.page-columns__aside` (right, 380px, sticky under the navbar); below lg a vertical stack in HTML order (e.g. home: calendar aside first, so it comes before the concerts on mobile).
-- Sass gotcha: don't use CSS `min()`/`max()` with mixed units (`min(280px, 100%)`) — libsass evaluates them as Sass functions and the build fails.
+- Sass gotcha: never use CSS `min()`/`max()`/`clamp()` with mixed units (`min(280px, 100%)`, `min(92dvh, 860px)`) — libsass evaluates them as Sass functions and the build fails. `unquote("min(...)")` or `#{...}` is **not** a fix: it passes in development, but in production `assets:precompile` re-reads the compiled CSS with the Sass compressor, sees a bare `min()` and fails ("Incompatible units"), which breaks the Heroku deploy. Write it with plain properties instead: `height: 92dvh; max-height: 860px;` for `min()`, `min-width`/`min-height` for `max()`.
+- After changing styles, check the production build before deploying: `RAILS_ENV=production SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile`, then `bin/rails assets:clobber` (otherwise the compiled `public/assets` masks your CSS changes in development).
 - `.page-narrow` — 720px column, left-aligned, for long text and forms (articles).
 - `content_for :page_class, "..."` adds classes to `<main>` for a page that really needs it.
 - CSS variables `--lm-gutter`, `--lm-page-padding-y`, `--lm-stack-gap` are available to components (e.g. the visitor welcome page uses them to fill exactly one screen).

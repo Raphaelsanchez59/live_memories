@@ -53,7 +53,8 @@ turbo-frame#modal[busy]::after {
 .media-viewer__card {
   width: 100%;
   max-width: 470px;
-  height: unquote("min(92dvh, 860px)"); // unquote : SassC laisse min() au navigateur
+  height: 92dvh;
+  max-height: 860px;
   overflow-y: auto;
   background: var(--bs-body-bg);
   border-radius: 0.75rem;
@@ -107,7 +108,8 @@ turbo-frame#modal[busy]::after {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: unquote("min(58dvh, 560px)"); // unquote : SassC laisse min() au navigateur
+  height: 58dvh;
+  max-height: 560px;
   background: #000;
 
   > div {
