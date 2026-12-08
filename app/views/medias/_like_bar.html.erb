@@ -10,10 +10,10 @@
       <i class="<%= liked ? "fa-solid text-danger" : "fa-regular" %> fa-heart"></i>
     <% end %>
 
-    <%# 💬 : place le curseur dans "Ajouter un commentaire…" %>
-    <label for="review_comment" class="mb-0" role="button" aria-label="Commenter">
+    <%# 💬 : affiche "Ajouter un commentaire…" (caché par défaut) et y place le curseur (controller "reveal" de medias/_post) %>
+    <button type="button" class="btn btn-link p-0 text-reset" data-action="reveal#toggle" aria-label="Commenter">
       <i class="fa-regular fa-comment"></i>
-    </label>
+    </button>
 
     <%# ✈︎ : partage (menu de partage du téléphone, sinon copie du lien) %>
     <button type="button" class="btn btn-link p-0 text-reset" aria-label="Partager ce souvenir"

@@ -4,7 +4,8 @@
   <%= simple_form_for [event, media, Review.new], html: { class: "d-flex align-items-center gap-2" } do |f| %>
     <%= f.input :comment, as: :string, label: false, wrapper: false,
           input_html: { class: "form-control border-0 bg-transparent shadow-none px-0",
-                        placeholder: "Ajouter un commentaire…", required: true, autocomplete: "off" } %>
+                        placeholder: "Ajouter un commentaire…", required: true, autocomplete: "off",
+                        id: "new_review_comment" } %>
     <%= f.button :submit, "Publier", class: "btn btn-link fw-semibold text-success p-0 text-decoration-none" %>
   <% end %>
 <% end %>
