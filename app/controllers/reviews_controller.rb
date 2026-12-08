@@ -53,7 +53,7 @@ class ReviewsController < ApplicationController
   private
 
   def set_review
-    @review = @media.reviews.find(params[:id])
+    @review = Review.for_media(@media).find(params[:id]) # commentaires ET réponses
   end
 
 

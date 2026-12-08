@@ -1,0 +1,9 @@
+<%# La réponse apparaît sous le commentaire principal, sans recharger la page %>
+<%= turbo_stream.append dom_id(@parent, :replies) do %>
+  <%= render "reviews/review", review: @reply, event: @event, media: @media %>
+<% end %>
+
+<%# Le champ utilisé est remplacé par un champ neuf (re-pré-rempli avec @pseudo) %>
+<%= turbo_stream.replace dom_id(@target, :reply_form) do %>
+  <%= render "reviews/reply_form", review: @target, event: @event, media: @media %>
+<% end %>
