@@ -42,7 +42,7 @@
 }
 
 // Keep the page content visible above the fixed navbar (only when the navbar is rendered).
-// --lm-tabbar-height is also used by the alerts: the bar is taller on the day of a concert.
+// The bar is taller on the day of a concert.
 body.has-navbar {
   --lm-tabbar-height: #{$lm-navbar-height};
   padding-bottom: var(--lm-tabbar-height);
