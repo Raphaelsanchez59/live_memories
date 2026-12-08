@@ -46,7 +46,7 @@ Rails.application.routes.draw do
     end
     resources :direct_messages, only: :create
   end
-  resources :drafts, only: [:index, :create, :destroy] # Brouillons : liste et suppression
+  resources :drafts, only: [:index, :create, :edit, :update, :destroy]
 
   get "search", to: "search#index", as: :search
   get "search/suggestions", to: "search#suggestions", as: :search_suggestions

@@ -1,7 +1,27 @@
-<h1>Medias#edit</h1>
-<p>Find me in app/views/medias/edit.html.erb</p>
-<%= simple_form_for @media, url: event_media_path(@event, @media), method: :patch do |f| %>
+<%# app/views/medias/edit.html.erb %>
+<%= link_to event_media_path(@event, @media), class: "btn btn-outline-secondary btn-sm mb-3" do %>
+  <i class="fa-solid fa-arrow-left"></i> Retour au média
+<% end %>
+
+<% editable = @media.file.attached? %>
+<% kind = @media.file.content_type.to_s.start_with?("video/") ? "video" : "image" if editable %>
+
+<%= simple_form_for @media, url: event_media_path(@event, @media), method: :patch,
+      html: { data: { controller: "media-editor", action: "submit->media-editor#submit",
+                      media_editor_url_value: (editable ? @media.file.url : nil),
+                      media_editor_type_value: kind } } do |f| %>
+
   <%= f.input :name %>
   <%= f.input :content %>
-  <%= f.button :submit, "Modifier le média", class: "btn btn-primary" %>
+
+  <% if editable %>
+    <%# Reçoit l'image retouchée générée par le navigateur (jamais visible) %>
+    <%= f.file_field :file, hidden: true, accept: "image/*", data: { media_editor_target: "input" } %>
+    <%= render "medias/editor" %>
+    <p class="text-muted small">
+      Les retouches remplacent le fichier actuel. Elles se cumulent si vous modifiez plusieurs fois le même média.
+    </p>
+  <% end %>
+
+  <%= f.button :submit, "Enregistrer les modifications", class: "btn btn-primary" %>
 <% end %>

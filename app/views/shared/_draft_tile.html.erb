@@ -6,7 +6,17 @@
   <%= link_to drafts_path, class: "d-block position-relative ratio ratio-1x1 overflow-hidden",
         style: "border: 1px dashed var(--lm-surface);", data: { turbo_frame: "_top" },
         aria: { label: "Brouillon du concert #{draft.event.title}" } do %>
-    <%= image_tag draft.photo, alt: "", class: "w-100 h-100", style: "object-fit: cover;" %>
+    <% if draft.video? %>
+      <%# #t=0.1 : affiche une image d'aperçu sans lancer la lecture %>
+      <video src="<%= draft.photo.url %>#t=0.1" preload="metadata" muted playsinline
+             class="w-100 h-100" style="object-fit: cover;"></video>
+      <span class="badge rounded-pill bg-dark position-absolute top-0 start-0 m-1"
+            style="width: auto; height: auto;">
+        <i class="fa-solid fa-play"></i>
+      </span>
+    <% else %>
+      <%= image_tag draft.photo, alt: "", class: "w-100 h-100", style: "object-fit: cover;" %>
+    <% end %>
 
     <% if show_concert %>
       <span class="position-absolute bottom-0 start-0 end-0 px-2 py-1 small fw-semibold text-white text-truncate"

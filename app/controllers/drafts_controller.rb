@@ -1,6 +1,8 @@
 # Brouillons : photos en attente de publication.
 # On en crée avec la caméra de l'app pendant un concert, ou avec le "+" (profil, page Mes brouillons).
 class DraftsController < ApplicationController
+  include MediaEditing
+
   # GET /drafts : page "Mes brouillons"
   # GET /drafts?event_id=54 : seulement les brouillons de ce concert (lien depuis la page concert, onglet "Mes médias")
   def index
@@ -30,6 +32,32 @@ class DraftsController < ApplicationController
     end
   end
 
+  # GET /drafts/:id/edit : retoucher la photo (recadrage, filtre) avant publication
+  def edit
+    @draft = Draft.find(params[:id])
+    authorize @draft
+  end
+
+  # PATCH /drafts/:id : photo -> reçue déjà retouchée (JPEG) ; vidéo -> retraitée par ffmpeg.
+  # Sans modification, aucun fichier n'est envoyé et rien ne change.
+  def update
+    @draft = Draft.find(params[:id])
+    authorize @draft
+
+    if attach_edited_file(@draft, :photo, draft_params[:photo]) && @draft.save
+      if params[:publish].present?
+        # "Enregistrer et publier" : retouche enregistrée, on enchaîne sur le formulaire du média
+        redirect_to new_event_media_path(@draft.event, draft_id: @draft.id)
+      else
+        redirect_to drafts_path(event_id: @draft.event_id), notice: "Brouillon retouché"
+      end
+    else
+      render :edit, status: :unprocessable_entity
+    end
+  ensure
+    @processed&.close! # supprime le fichier temporaire ffmpeg
+  end
+
   # DELETE /drafts/:id : depuis la caméra (JavaScript) ou depuis la page brouillons
   def destroy
     @draft = Draft.find(params[:id])
@@ -40,5 +68,12 @@ class DraftsController < ApplicationController
       format.json { head :no_content }
       format.html { redirect_back fallback_location: drafts_path, notice: "Brouillon supprimé", status: :see_other }
     end
+  end
+
+  private
+
+  # fetch (et non require) : sans retouche, aucun paramètre :draft n'est envoyé
+  def draft_params
+    params.fetch(:draft, {}).permit(:photo)
   end
 end
