@@ -1,9 +1,11 @@
 <%# Page header (artist, concert hall): photo with the title on top, or a gradient with an icon without photo.
     locals: title, icon (Font Awesome name, shown without photo), photo (attachment, optional),
-            chip (small label above the title, optional), subtitle (optional) %>
+            chip (small label above the title, optional), subtitle (optional),
+            url (optional: the whole banner becomes a link, e.g. the headliner on the event page) %>
 <% photo = local_assigns[:photo] %>
 <% chip = local_assigns[:chip] %>
 <% subtitle = local_assigns[:subtitle] %>
+<% url = local_assigns[:url] %>
 <section class="<%= class_names("hero", "hero--no-photo": !photo&.attached?) %>">
   <% if photo&.attached? %>
     <%= image_tag photo, class: "hero__photo", alt: "" %>
@@ -19,4 +21,8 @@
       <p class="hero__subtitle"><%= subtitle %></p>
     <% end %>
   </div>
+  <%# stretched-link (Bootstrap) : un lien invisible étiré sur toute la bannière %>
+  <% if url %>
+    <%= link_to "", url, class: "stretched-link", aria: { label: "Voir la page de #{title}" } %>
+  <% end %>
 </section>

@@ -16,7 +16,7 @@
 
 <div class="page-stack">
   <%# Header: the headliner's photo (JamBase press photo), else a gradient with an icon %>
-  <%= render "shared/hero", title: @event.title, icon: "music", photo: @headliner&.photo, chip: date_label,
+  <%= render "shared/hero", title: @event.title, url: (artist_path(@headliner) if @headliner), icon: "music", photo: @headliner&.photo, chip: date_label,
                             subtitle: [hall.name, hall.address_city, @event.start_time&.strftime("%H:%M")]
                                         .compact_blank.join(" · ") %>
 
