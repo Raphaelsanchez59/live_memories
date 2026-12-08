@@ -1,0 +1,29 @@
+# Like d'un commentaire (Review) sur un média
+# Même principe que LikesController (like d'un média) : la table likes est polymorphe (likeable)
+class ReviewLikesController < ApplicationController
+  before_action :set_review
+
+  # POST /events/:event_id/medias/:media_id/reviews/:review_id/like
+  def create
+    @like = current_user.likes.find_or_initialize_by(likeable: @review) # find_or_initialize : pas de double like
+    authorize @like
+    @like.save
+    redirect_back fallback_location: event_media_path(@event, @media)
+  end
+
+  # DELETE /events/:event_id/medias/:media_id/reviews/:review_id/like
+  def destroy
+    @like = current_user.likes.find_by!(likeable: @review) # current_user.likes : on ne retire que SON like
+    authorize @like
+    @like.destroy
+    redirect_back fallback_location: event_media_path(@event, @media)
+  end
+
+  private
+
+  def set_review
+    @event = Event.find(params[:event_id])
+    @media = @event.medias.find(params[:media_id])
+    @review = @media.reviews.find(params[:review_id])
+  end
+end

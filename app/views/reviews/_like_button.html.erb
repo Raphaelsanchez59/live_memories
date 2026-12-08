@@ -1,0 +1,12 @@
+<%# Like d'un commentaire : cœur + nombre de likes (même principe que shared/_like_button pour un média) %>
+<%# turbo_frame : après le clic, seul ce bloc est remplacé (pas de rechargement ni de retour en haut de page) %>
+<% liked = current_user.liked?(review) %>
+<%= turbo_frame_tag dom_id(review, :like) do %>
+  <div class="d-inline-flex align-items-center gap-1">
+    <%= button_to event_media_review_like_path(event, media, review), method: (liked ? :delete : :post),
+          class: "btn btn-link p-0 text-danger", aria: { label: liked ? "Retirer le like du commentaire" : "Liker le commentaire" } do %>
+      <i class="<%= liked ? "fa-solid" : "fa-regular" %> fa-heart"></i>
+    <% end %>
+    <span class="text-body-secondary"><%= review.likes.count %></span>
+  </div>
+<% end %>

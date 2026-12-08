@@ -13,5 +13,6 @@
     </div>
     <p>Note : <%= review.rating %></p>
     <p><%= review.comment %></p>
+    <%= render "reviews/like_button", review: review, event: event, media: media %>
   </div>
 <% end %>
