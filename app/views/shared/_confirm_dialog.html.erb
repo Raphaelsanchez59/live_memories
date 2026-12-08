@@ -1,0 +1,17 @@
+<%# Replaces the browser's confirm() window for every data-turbo-confirm (Stimulus "confirm"): %>
+<%# same banner as the flash messages (components/_flash.scss), the message is filled in by the controller. %>
+<%# "Annuler" comes first: it gets the focus, so pressing Enter by mistake doesn't confirm. %>
+<dialog class="confirm-dialog"
+        role="alertdialog"
+        aria-labelledby="confirm-dialog-message"
+        data-controller="confirm"
+        data-action="cancel->confirm#cancel close->confirm#closed click->confirm#clickOutside">
+  <div class="flash flash--confirm flash--danger" data-confirm-target="box">
+    <i class="fa-solid fa-circle-question flash__icon" aria-hidden="true"></i>
+    <p class="flash__message" id="confirm-dialog-message" data-confirm-target="message"></p>
+    <div class="flash__actions">
+      <button type="button" class="btn btn-outline-secondary" data-action="confirm#cancel">Annuler</button>
+      <button type="button" class="btn btn-danger" data-action="confirm#accept">Confirmer</button>
+    </div>
+  </div>
+</dialog>

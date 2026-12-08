@@ -1,7 +1,7 @@
 class UsersController < ApplicationController
   include ConcertLists
 
-  before_action :set_user, only: [:show, :avatar, :lives, :app_installed, :theme]
+  before_action :set_user, only: %i[show avatar lives app_installed theme]
 
   def show
     authorize @user

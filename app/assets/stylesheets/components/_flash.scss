@@ -1,0 +1,167 @@
+// Flash messages (shared/_flashes): slide in from the top of the screen, then hide themselves (Stimulus "flash").
+// Mobile: a banner across the whole width, like a phone notification. From md: a compact centered pill.
+// The confirmations (shared/_confirm_dialog, data-turbo-confirm) use the same banner, at the same place.
+
+// Same place for the flashes and the confirmation
+.flashes,
+.confirm-dialog {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 8px); // below the iPhone notch
+  left: 8px;
+  right: 8px;
+  width: auto; // the browser gives a <dialog> "fit-content"
+}
+
+@include media-breakpoint-up(md) {
+  .flashes,
+  .confirm-dialog {
+    top: calc(env(safe-area-inset-top) + 12px);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: 420px;
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  .has-navbar .flashes,
+  .has-navbar .confirm-dialog {
+    top: $lm-navbar-height + 12px; // under the desktop navbar
+  }
+}
+
+.flashes {
+  z-index: $zindex-toast; // above the sticky headers
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none; // taps between two flashes reach the page
+}
+
+.flash {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 8px 14px 16px;
+  border: 1px solid rgba(var(--lm-border-rgb), 0.15);
+  border-radius: $border-radius-xl;
+  background-color: rgba(var(--lm-surface-rgb), 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px); // Safari
+  box-shadow: 0 8px 24px rgba(var(--lm-background-rgb), 0.6);
+  color: var(--lm-text-light);
+  font-size: 0.95rem;
+  cursor: pointer;
+  animation: flash-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; // small bounce
+}
+
+.flash__icon {
+  flex-shrink: 0;
+  font-size: 1.35rem;
+  color: var(--lm-success);
+}
+
+@include media-breakpoint-up(md) {
+  .flash {
+    gap: 10px;
+    padding: 8px 8px 8px 16px;
+    border-radius: $border-radius-pill;
+    font-size: 0.875rem;
+  }
+
+  .flash__icon {
+    font-size: 1.1rem;
+  }
+}
+
+.flash--danger .flash__icon {
+  color: var(--lm-red);
+}
+
+// Confirmation: the message, then the buttons on a second row
+.flash--confirm {
+  flex-wrap: wrap;
+  padding: 16px;
+  cursor: default;
+
+  @include media-breakpoint-up(md) {
+    padding: 16px;
+    border-radius: $border-radius-xl; // two rows: a pill would look like a big button
+  }
+}
+
+.flash__actions {
+  display: flex;
+  flex-basis: 100%;
+  gap: 8px;
+
+  .btn {
+    flex: 1; // big tap targets on mobile
+  }
+
+  @include media-breakpoint-up(md) {
+    justify-content: flex-end;
+
+    .btn {
+      flex: 0 0 auto;
+    }
+  }
+}
+
+// <dialog> opened with showModal(): drawn above everything, the page behind can't be used.
+// Reset the browser's dialog styles (centered white box) so only the banner shows.
+.confirm-dialog {
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: inherit;
+
+  &::backdrop {
+    background-color: rgba(var(--lm-background-rgb), 0.5);
+  }
+}
+
+.flash__message {
+  flex: 1;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.flash__close {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--lm-placeholder);
+  line-height: 1;
+}
+
+.flash--leaving {
+  animation: flash-out 0.25s ease-in forwards;
+}
+
+// Only the hidden state is written: the other end of the animation is the element's normal state
+@keyframes flash-in {
+  from { opacity: 0; transform: translateY(-120%) scale(0.95); }
+}
+
+@keyframes flash-out {
+  to { opacity: 0; transform: translateY(-120%) scale(0.95); }
+}
+
+// Users who ask their phone to reduce motion: a simple fade, no slide.
+// Not "animation: none": the Stimulus controller waits for animationend to remove the flash.
+@media (prefers-reduced-motion: reduce) {
+  .flash { animation-name: flash-fade-in; }
+  .flash--leaving { animation-name: flash-fade-out; }
+}
+
+@keyframes flash-fade-in { from { opacity: 0; } }
+@keyframes flash-fade-out { to { opacity: 0; } }

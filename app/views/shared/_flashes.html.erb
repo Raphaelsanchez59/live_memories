@@ -1,14 +1,21 @@
-<% if notice %>
-  <div class="alert alert-info alert-dismissible fade show m-1" role="alert">
-    <%= notice %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
-    </button>
-  </div>
-<% end %>
-<% if alert %>
-  <div class="alert alert-warning alert-dismissible fade show m-1" role="alert">
-    <%= alert %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
-    </button>
+<%# Flash messages as a small pill sliding in from the top (components/_flash.scss, Stimulus "flash"). %>
+<%# data-turbo-temporary: removed before Turbo caches the page, so it doesn't come back with the back button. %>
+<%# Devise can put non-text values in the flash (timedout: true): only strings are shown. %>
+<% messages = flash.to_h.select { |_type, message| message.is_a?(String) } %>
+<% if messages.any? %>
+  <div class="flashes" data-turbo-temporary>
+    <% messages.each do |type, message| %>
+      <% danger = type.in?(%w[alert error]) %>
+      <div class="flash <%= "flash--danger" if danger %>"
+           role="<%= danger ? "alert" : "status" %>"
+           data-controller="flash"
+           data-action="click->flash#dismiss">
+        <i class="fa-solid <%= danger ? "fa-circle-exclamation" : "fa-circle-check" %> flash__icon" aria-hidden="true"></i>
+        <p class="flash__message"><%= message %></p>
+        <button type="button" class="flash__close" aria-label="Fermer">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+    <% end %>
   </div>
 <% end %>
