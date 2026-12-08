@@ -83,7 +83,7 @@
           </div>
         </div>
       <% elsif @media.file.image? %>
-        <%= cl_image_tag(@media.file.key, class: "media-post__img", alt: "Souvenir de #{@media.user.nickname}") %>
+        <%= cl_image_tag(@media.file.key, width: 1080, crop: :limit, quality: "auto", fetch_format: "auto", class: "media-post__img", alt: "Souvenir de #{@media.user.nickname}") %>
       <% end %>
     <% end %>
   </div>

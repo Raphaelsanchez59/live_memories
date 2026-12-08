@@ -1,5 +1,35 @@
 // Visionneuse d'un média : medias/show ouvert dans le turbo-frame "modal" (controller Stimulus "viewer")
 
+// Pendant le chargement (Turbo ajoute l'attribut "busy" au cadre) : fond sombre + indicateur tout de suite
+turbo-frame#modal[busy]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1079;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+turbo-frame#modal[busy]::after {
+  content: "";
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1080;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: -1.25rem 0 0 -1.25rem;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: media-viewer-spin 0.8s linear infinite;
+}
+
+@keyframes media-viewer-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 // Fond sombre plein écran, au-dessus de la navbar et de la barre d'onglets
 .media-viewer {
   position: fixed;
@@ -19,11 +49,11 @@
   z-index: 1;
 }
 
-// La carte : largeur d'une publication Instagram, défilement interne invisible
+// La carte : même taille pour une photo en portrait ou en paysage ; défilement interne invisible
 .media-viewer__card {
   width: 100%;
   max-width: 470px;
-  max-height: 100%;
+  height: unquote("min(92dvh, 860px)"); // unquote : SassC laisse min() au navigateur
   overflow-y: auto;
   background: var(--bs-body-bg);
   border-radius: 0.75rem;
@@ -31,6 +61,18 @@
 
   &::-webkit-scrollbar {
     display: none;
+  }
+
+  // La publication remplit la carte : le champ de commentaire reste tout en bas
+  .media-post {
+    max-width: none;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .media-post__body {
+    flex-grow: 1;
   }
 }
 
@@ -53,10 +95,6 @@
   margin: 0 auto;
 }
 
-.media-viewer__card .media-post {
-  max-width: none;
-}
-
 .media-post__header {
   display: flex;
   align-items: center;
@@ -64,21 +102,27 @@
   padding: 0.75rem 1rem;
 }
 
-// Le média sur fond noir, sans le déformer
+// Zone du média à hauteur fixe : portrait ou paysage, il s'adapte dedans (bandes noires) sans changer l'écran
 .media-post__media {
   display: flex;
+  align-items: center;
   justify-content: center;
+  height: unquote("min(58dvh, 560px)"); // unquote : SassC laisse min() au navigateur
   background: #000;
+
+  > div {
+    height: 100%; // le lecteur vidéo prend toute la zone
+  }
 }
 
 .media-post__img {
   display: block;
   width: 100%;
-  max-height: 70dvh;
+  height: 100%;
   object-fit: contain;
 }
 
-// ♡ 💬 ✈︎
+// ♡ 💬 ✈︎ : même taille pour les trois (les boutons ont sinon la taille de texte de Bootstrap)
 .media-post__actions {
   display: flex;
   align-items: center;
@@ -86,6 +130,12 @@
   padding: 0.75rem 1rem 0;
   font-size: 1.5rem;
   line-height: 1;
+
+  .btn,
+  label {
+    font-size: inherit;
+    line-height: 1;
+  }
 }
 
 .media-post__likes {
