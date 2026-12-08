@@ -20,6 +20,7 @@ Rails.application.routes.draw do
     resources :medias, except: [:index] do
       resources :reviews do
         resource :like, only: [:create, :destroy], controller: "review_likes" # liker un commentaire
+        resources :replies, only: :create # répondre à un commentaire
       end
       resource :like, only: [:create, :destroy]
     end

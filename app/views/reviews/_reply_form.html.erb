@@ -1,0 +1,8 @@
+<%# Champ de réponse à un commentaire, pré-rempli avec @pseudo (comme Instagram) %>
+<%# id : après l'envoi, replies/create.turbo_stream.erb remplace ce formulaire par un neuf %>
+<%= form_with model: Review.new, url: event_media_review_replies_path(event, media, review),
+      id: dom_id(review, :reply_form), class: "d-flex gap-2 mt-1" do |f| %>
+  <%= f.text_field :comment, value: "@#{review.user.nickname} ", required: true,
+        class: "form-control form-control-sm", aria: { label: "Répondre à #{review.user.nickname}" } %>
+  <%= f.submit "Envoyer", class: "btn btn-sm btn-success" %>
+<% end %>

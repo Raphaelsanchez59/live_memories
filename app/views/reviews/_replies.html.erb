@@ -1,0 +1,15 @@
+<%# "Répondre" + réponses d'un commentaire (un seul niveau, comme Instagram) %>
+<%# <details> : le champ s'ouvre au clic sur "Répondre", sans JavaScript %>
+<details class="mt-1">
+  <summary class="small text-body-secondary" style="cursor: pointer;">Répondre</summary>
+  <%= render "reviews/reply_form", review: review, event: event, media: media %>
+</details>
+
+<%# Les réponses, seulement sous un commentaire principal (une réponse n'a pas de sous-réponses) %>
+<% unless review.reply? %>
+  <div id="<%= dom_id(review, :replies) %>" class="ms-4">
+    <% review.reviews.includes(:user).order(:created_at).each do |reply| %>
+      <%= render "reviews/review", review: reply, event: event, media: media %>
+    <% end %>
+  </div>
+<% end %>

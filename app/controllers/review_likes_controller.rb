@@ -24,6 +24,6 @@ class ReviewLikesController < ApplicationController
   def set_review
     @event = Event.find(params[:event_id])
     @media = @event.medias.find(params[:media_id])
-    @review = @media.reviews.find(params[:review_id])
+    @review = Review.for_media(@media).find(params[:review_id]) # commentaires ET réponses
   end
 end
