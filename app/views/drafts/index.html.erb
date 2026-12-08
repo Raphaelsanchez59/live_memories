@@ -1,4 +1,4 @@
-<%# Page "Mes brouillons" : photos prises avec l'appareil photo de l'app ou importées, regroupées par concert %>
+<%# Page "Mes brouillons" : photos et vidéos prises avec l'appareil de l'app ou importées, regroupées par concert %>
 <%# ?event_id=54 : seulement les brouillons de ce concert (lien depuis la page concert, onglet "Mes médias") %>
 <%# "+" : importer un brouillon (filtrée : rattaché d'office au concert · complète : menu "Pour quel concert ?") %>
 <%# La publication en souvenir viendra plus tard (cartes #75 et #92) %>
@@ -11,23 +11,23 @@
     <div>
       <h1 class="section-title mb-0">Mes brouillons</h1>
       <p class="small text-muted mb-0">
-        <%= pluralize(@drafts.size, "photo") %> en attente de publication<%= " · #{@event.title}" if @event %>
+        <%= pluralize(@drafts.size, "brouillon") %> en attente de publication<%= " · #{@event.title}" if @event %>
       </p>
     </div>
   </div>
 
   <% if @event %>
     <%= render "shared/draft_import", url: event_drafts_path(@event),
-          intro: "Ajoute tes photos de ce concert. Elles restent privées jusqu'à leur publication." %>
+          intro: "Ajoute tes photos et vidéos de ce concert. Elles restent privées jusqu'à leur publication." %>
     <%= link_to "Voir tous mes brouillons", drafts_path, class: "small fw-semibold" %>
   <% else %>
     <%= render "shared/draft_import", url: drafts_path,
           events: current_user.events.where("date <= ?", Date.current).order(date: :desc),
-          intro: "Ajoute une photo et choisis son concert. Elle reste privée jusqu'à sa publication." %>
+          intro: "Ajoute une photo ou une vidéo et choisis son concert. Elle reste privée jusqu'à sa publication." %>
   <% end %>
 
   <% if @drafts.empty? %>
-    <p class="text-muted mb-0">Aucun brouillon pour l'instant. Ajoute une photo avec « + », ou prends-en pendant un concert.</p>
+    <p class="text-muted mb-0">Aucun brouillon pour l'instant. Ajoute une photo ou une vidéo avec « + », ou prends-en pendant un concert.</p>
   <% end %>
 
   <% @drafts.group_by(&:event).each do |event, drafts| %>
@@ -41,7 +41,18 @@
         <% drafts.each do |draft| %>
           <div class="col">
             <div class="position-relative ratio ratio-1x1 rounded-3 overflow-hidden">
-              <%= image_tag draft.photo, alt: "Brouillon du #{l(draft.created_at, format: :short)}", class: "w-100 h-100", style: "object-fit: cover;" %>
+              <%= link_to edit_draft_path(draft), aria: { label: "Retoucher ce brouillon" } do %>
+                <% if draft.video? %>
+                  <%# #t=0.1 : affiche une image d'aperçu sans lancer la lecture %>
+                  <video src="<%= draft.photo.url %>#t=0.1" preload="metadata" muted playsinline
+                         class="w-100 h-100" style="object-fit: cover;"></video>
+                  <span class="badge rounded-pill bg-dark position-absolute bottom-0 start-0 m-1">
+                    <i class="fa-solid fa-play"></i>
+                  </span>
+                <% else %>
+                  <%= image_tag draft.photo, alt: "Brouillon du #{l(draft.created_at, format: :short)}", class: "w-100 h-100", style: "object-fit: cover;" %>
+                <% end %>
+              <% end %>
               <%= button_to draft_path(draft), method: :delete,
                     class: "btn btn-sm btn-dark position-absolute top-0 end-0 m-1 rounded-circle",
                     form: { class: "position-absolute top-0 end-0 w-auto h-auto" },

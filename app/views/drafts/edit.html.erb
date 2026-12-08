@@ -1,0 +1,31 @@
+<%# app/views/drafts/edit.html.erb %>
+<%= link_to drafts_path(event_id: @draft.event_id), class: "btn btn-outline-secondary btn-sm mb-3" do %>
+  <i class="fa-solid fa-arrow-left"></i> Mes brouillons
+<% end %>
+
+<%= form_with model: @draft,
+      html: { data: { controller: "media-editor",
+                      action: "submit->media-editor#submit",
+                      media_editor_url_value: @draft.photo.url,
+                      media_editor_type_value: (@draft.video? ? "video" : "image") } } do |f| %>
+
+  <%# Photo retouchée générée par le navigateur (vide pour une vidéo : traitée côté serveur) %>
+  <%= f.file_field :photo, hidden: true, accept: "image/*",
+        data: { media_editor_target: "input" } %>
+
+  <% @draft.errors.full_messages.each do |msg| %>
+    <div class="alert alert-danger"><%= msg %></div>
+  <% end %>
+
+  <%= render "medias/editor" %>
+
+  <p class="text-muted small">
+    La retouche remplace le fichier actuel du brouillon.
+  </p>
+
+  <div class="d-flex flex-wrap gap-2">
+    <%= f.submit "Enregistrer", class: "btn btn-outline-primary" %>
+    <%# name: "publish" : le contrôleur enchaîne sur la création du média %>
+    <%= f.submit "Enregistrer et publier", name: "publish", class: "btn btn-success" %>
+  </div>
+<% end %>

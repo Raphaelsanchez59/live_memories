@@ -1,11 +1,32 @@
-<%# Retour à l'événement (si on a cliqué sur "Ajouter un souvenir" par erreur) %>
-<%= link_to event_path(@event), class: "btn btn-outline-secondary btn-sm mb-3" do %>
-  <i class="fa-solid fa-arrow-left"></i> Retour à l'événement
+<%# app/views/medias/new.html.erb %>
+<% from_draft = @draft.present? %>
+
+<%= link_to (from_draft ? drafts_path(event_id: @event.id) : event_path(@event)),
+      class: "btn btn-outline-secondary btn-sm mb-3" do %>
+  <i class="fa-solid fa-arrow-left"></i> <%= from_draft ? "Mes brouillons" : "Retour à l'événement" %>
 <% end %>
 
-<%= simple_form_for @media, url: event_medias_path(@event), method: :post do |f| %>
+<%= simple_form_for @media, url: event_medias_path(@event), method: :post,
+      html: { data: { controller: "media-editor",
+                      action: "submit->media-editor#submit",
+                      media_editor_url_value: (@draft&.photo&.url),
+                      media_editor_type_value: (@draft ? (@draft.video? ? "video" : "image") : nil) } } do |f| %>
+
+  <%= hidden_field_tag :draft_id, @draft.id if from_draft %>
+
   <%= f.input :name %>
   <%= f.input :content %>
-  <%= f.input :file, as: :file, label: "Image ou vidéo", input_html: { accept: "image/*,video/*" } %>
-  <%= f.button :submit, "Ajouter le média", class: "btn btn-primary" %>
+
+  <% if from_draft %>
+    <%# Reçoit l'image retouchée générée par le navigateur (vide si inchangée ou si vidéo) %>
+    <%= f.file_field :file, hidden: true, accept: "image/*", data: { media_editor_target: "input" } %>
+  <% else %>
+    <%= f.input :file, as: :file, label: "Image ou vidéo",
+          input_html: { accept: "image/*,video/*",
+                        data: { media_editor_target: "input", action: "change->media-editor#pick" } } %>
+  <% end %>
+
+  <%= render "medias/editor" %>
+
+  <%= f.button :submit, (from_draft ? "Publier" : "Ajouter le média"), class: "btn btn-primary" %>
 <% end %>

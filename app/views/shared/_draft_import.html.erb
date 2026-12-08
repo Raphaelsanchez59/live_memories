@@ -1,6 +1,6 @@
-<%# Bouton "+" qui déplie le formulaire d'import d'un brouillon (une photo à la fois) %>
+<%# Bouton "+" qui déplie le formulaire d'import d'un brouillon (une photo ou une vidéo à la fois) %>
 <%# Profil : on passe events → menu "Pour quel concert ?" (url: drafts_path) %>
-<%# Page concert : pas de events → la photo est rattachée d'office au concert (url: event_drafts_path(event)) %>
+<%# Page concert : pas de events → le fichier est rattaché d'office au concert (url: event_drafts_path(event)) %>
 <%# Utilisation : render "shared/draft_import", url: drafts_path, events: [...], intro: "…" %>
 <% events = local_assigns[:events] %>
 <% intro = local_assigns.fetch(:intro, "Visible par toi seul.") %>
@@ -20,13 +20,13 @@
   <div class="collapse" id="draft-import">
     <div class="card">
       <div class="card-body d-flex flex-column gap-2">
-        <h3 class="h6 fw-bold mb-0">Importer une photo</h3>
+        <h3 class="h6 fw-bold mb-0">Importer une photo ou une vidéo</h3>
         <% if events && events.empty? %>
-          <p class="small text-muted mb-0">Ajoute d'abord un concert à ton calendrier pour y rattacher tes photos.</p>
+          <p class="small text-muted mb-0">Ajoute d'abord un concert à ton calendrier pour y rattacher tes photos et vidéos.</p>
         <% else %>
           <%= form_with model: Draft.new, url: url, class: "d-flex flex-column gap-2" do |f| %>
-            <%= f.label :photo, "Photo", class: "form-label small mb-0" %>
-            <%= f.file_field :photo, accept: "image/*", required: true, class: "form-control" %>
+            <%= f.label :photo, "Photo ou vidéo", class: "form-label small mb-0" %>
+            <%= f.file_field :photo, accept: "image/*,video/*", required: true, class: "form-control" %>
 
             <% if events %>
               <%= f.label :event_id, "Pour quel concert ?", class: "form-label small mb-0" %>

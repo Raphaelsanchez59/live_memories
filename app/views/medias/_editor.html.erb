@@ -1,0 +1,47 @@
+<%# app/views/medias/_editor.html.erb — éditeur partagé par new et edit %>
+<%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" %>
+
+<style>
+  .cropper-container img { filter: var(--media-filter, none); }
+  .media-editor video { max-width: 100%; max-height: 60vh; }
+  .media-editor .filter-bar { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .5rem; }
+</style>
+
+<%# Paramètres d'édition : lus par le contrôleur, jamais stockés en base %>
+<%= hidden_field_tag "edit[filter]",     "none", data: { media_editor_target: "filterField" } %>
+<%= hidden_field_tag "edit[trim_start]", nil,    data: { media_editor_target: "startField" } %>
+<%= hidden_field_tag "edit[trim_end]",   nil,    data: { media_editor_target: "endField" } %>
+
+<div class="media-editor card p-3 mb-3" data-media-editor-target="editor" hidden>
+
+  <div data-media-editor-target="imageBox" hidden>
+    <div style="max-height: 60vh;">
+      <img data-media-editor-target="image" alt="Aperçu" style="max-width:100%; display:block;">
+    </div>
+    <div class="btn-group btn-group-sm my-2" role="group" aria-label="Format du recadrage">
+      <button type="button" class="btn btn-outline-secondary" data-action="media-editor#ratio" data-media-editor-ratio-param="0">Libre</button>
+      <button type="button" class="btn btn-outline-secondary" data-action="media-editor#ratio" data-media-editor-ratio-param="1">1:1</button>
+      <button type="button" class="btn btn-outline-secondary" data-action="media-editor#ratio" data-media-editor-ratio-param="0.8">4:5</button>
+      <button type="button" class="btn btn-outline-secondary" data-action="media-editor#ratio" data-media-editor-ratio-param="1.7778">16:9</button>
+      <button type="button" class="btn btn-outline-secondary" data-action="media-editor#rotate"><i class="fa-solid fa-rotate-right"></i></button>
+    </div>
+  </div>
+
+  <div data-media-editor-target="videoBox" hidden>
+    <video data-media-editor-target="video" controls playsinline muted></video>
+    <div class="mt-2">
+      <label class="form-label mb-0">Début : <strong data-media-editor-target="startLabel">0:00.0</strong></label>
+      <input type="range" class="form-range" value="0" data-media-editor-target="start" data-action="input->media-editor#trim">
+      <label class="form-label mb-0">Fin : <strong data-media-editor-target="endLabel">0:00.0</strong></label>
+      <input type="range" class="form-range" value="0" data-media-editor-target="end" data-action="input->media-editor#trim">
+    </div>
+  </div>
+
+  <div class="filter-bar mt-2">
+    <% { "none" => "Original", "bw" => "Noir & blanc", "sepia" => "Sépia", "vintage" => "Vintage",
+         "cool" => "Froid", "warm" => "Chaud", "contrast" => "Contraste" }.each do |key, label| %>
+      <button type="button" class="btn btn-sm btn-outline-primary"
+              data-action="media-editor#filter" data-media-editor-name-param="<%= key %>"><%= label %></button>
+    <% end %>
+  </div>
+</div>

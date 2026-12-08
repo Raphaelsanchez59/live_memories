@@ -15,4 +15,12 @@ class DraftPolicy < ApplicationPolicy
   def destroy?
     record.user == user
   end
+
+  def edit?
+    update?
+  end
+
+  def update?
+    record.user == user
+  end
 end
