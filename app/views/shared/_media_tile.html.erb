@@ -4,7 +4,7 @@
 
 <div class="col">
   <%= link_to event_media_path(media.event, media), class: "d-block position-relative ratio ratio-1x1 overflow-hidden",
-        data: { turbo_frame: "_top" }, aria: { label: "Souvenir de #{media.user.nickname}" } do %>
+        data: { turbo_frame: "modal", turbo_action: "advance" }, aria: { label: "Souvenir de #{media.user.nickname}" } do %>
     <% if media.media_type == "video" %>
       <%= video_tag url_for(media.file), muted: true, preload: "metadata", playsinline: true,
             class: "w-100 h-100", style: "object-fit: cover;" %>

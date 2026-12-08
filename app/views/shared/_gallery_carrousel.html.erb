@@ -26,7 +26,7 @@
             <%# Instagram-like preview: muted loop, played by Stimulus when its slide is visible; tap opens the show %>
             <div class="position-relative">
               <%= link_to event_media_path(event, medium),
-                    class: "d-block event-gallery-carousel__link",
+                    class: "d-block event-gallery-carousel__link", data: { turbo_frame: "modal", turbo_action: "advance" },
                     aria: { label: "Voir la vidéo" } do %>
                 <%= video_tag url_for(medium.file),
                       class: "d-block w-100 event-gallery-carousel__img",
@@ -43,7 +43,7 @@
               </button>
             </div>
           <% else %>
-            <%= link_to event_media_path(event, medium), class: "d-block event-gallery-carousel__link" do %>
+            <%= link_to event_media_path(event, medium), class: "d-block event-gallery-carousel__link", data: { turbo_frame: "modal", turbo_action: "advance" } do %>
               <%= image_tag medium.file, class: "d-block w-100 event-gallery-carousel__img", alt: "Média #{index + 1}",
                     data: { action: "load->carousel-video#fitHeight" } %>
             <% end %>

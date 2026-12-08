@@ -1,0 +1,157 @@
+// Visionneuse d'un média : medias/show ouvert dans le turbo-frame "modal" (controller Stimulus "viewer")
+
+// Fond sombre plein écran, au-dessus de la navbar et de la barre d'onglets
+.media-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.media-viewer__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 1;
+}
+
+// La carte : largeur d'une publication Instagram, défilement interne invisible
+.media-viewer__card {
+  width: 100%;
+  max-width: 470px;
+  max-height: 100%;
+  overflow-y: auto;
+  background: var(--bs-body-bg);
+  border-radius: 0.75rem;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+// Mobile / tablette : plein écran, comme l'appli Instagram
+@media (max-width: 991.98px) {
+  .media-viewer {
+    padding: 0;
+  }
+
+  .media-viewer__card {
+    max-width: none;
+    height: 100%;
+    border-radius: 0;
+  }
+}
+
+// Publication (medias/_post) : dans la visionneuse et en page normale
+.media-post {
+  max-width: 470px;
+  margin: 0 auto;
+}
+
+.media-viewer__card .media-post {
+  max-width: none;
+}
+
+.media-post__header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+
+// Le média sur fond noir, sans le déformer
+.media-post__media {
+  display: flex;
+  justify-content: center;
+  background: #000;
+}
+
+.media-post__img {
+  display: block;
+  width: 100%;
+  max-height: 70dvh;
+  object-fit: contain;
+}
+
+// ♡ 💬 ✈︎
+.media-post__actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem 0;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.media-post__likes {
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 1rem 0;
+}
+
+.media-post__body {
+  padding: 0 1rem 0.75rem;
+}
+
+// "Ajouter un commentaire…" reste visible en bas de la carte pendant qu'on fait défiler
+.media-post__composer {
+  position: sticky;
+  bottom: 0;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--bs-border-color);
+  background: var(--bs-body-bg);
+
+  .form-control:focus {
+    background: transparent !important;
+    box-shadow: none;
+  }
+}
+
+// Un commentaire (reviews/_review) : avatar · texte · petit cœur à droite
+.review {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+
+// date · Répondre · Modifier · Supprimer
+.review__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+
+.review__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--bs-body-color);
+  }
+}
+
+.review__like {
+  flex-shrink: 0;
+  min-width: 1.5rem;
+  font-size: 0.75rem;
+  text-align: center;
+  color: var(--bs-secondary-color);
+}
+
+// Réponses et champ de réponse : décalés sous le texte du commentaire (largeur de l'avatar + espace)
+.review__replies,
+.review__reply-form {
+  margin-left: 2.75rem;
+}
