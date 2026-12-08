@@ -5,10 +5,14 @@ require "json"
 # Docs: https://data.jambase.com/api/docs/getting-started
 #
 #   JambaseClient.search("Orelsan")        # => [{ id: "jambase:16418832", date: ..., venue: {...}, artists: [...] }]
+#   JambaseClient.search("Lille")          # => the concerts in Lille
+#   JambaseClient.search("Olympia")        # => the concerts at L’Olympia
 #   JambaseClient.find("jambase:16418832") # => { id: "jambase:16418832", ... } or nil
 #
 # Free "Developer" plan: 1,000 calls a month, non-commercial use, "Concert data by JamBase" credit required
-# (see the search page). A search costs 1 call (artist name), or 2 when no artist matches (then venue name).
+# (see the search page). A search first looks for a French city with exactly this name (1 call), then searches
+# the concerts in this city (2 calls in all), or else by artist name, then by venue name when no artist matches
+# (2 or 3 calls in all).
 #
 # It never raises: if the API is slow, down or the key is missing, search returns [] and find returns nil,
 # so the search page keeps working with the local results only.
@@ -21,8 +25,13 @@ class JambaseClient
   def self.search(keyword, size: 10)
     return [] if keyword.blank?
 
-    events = search_events(artistName: keyword, perPage: size)
-    events = search_events(venueName: keyword, perPage: size) if events.empty?
+    city_id = find_city_id(keyword)
+    events = if city_id
+               search_events(geoCityId: city_id, perPage: size)
+             else
+               search_events(artistName: keyword, perPage: size).presence ||
+                 search_events(venueName: keyword, perPage: size)
+             end
     events.map { |event| parse_event(event) }
   end
 
@@ -39,6 +48,18 @@ class JambaseClient
   def self.search_events(params)
     json = get("/events", params.merge(geoCountryIso2: "FR", eventType: "concerts", sort: "eventDate"))
     json&.dig("events") || []
+  end
+
+  # JamBase id of the French city named exactly like the keyword, with upcoming concerts
+  # ("lille" -> "jambase:1352601"), or nil. Events can only be filtered by city id, not by city name.
+  # The API returns every city starting with the keyword (Lille, Lillebonne...): keep the exact one only
+  def self.find_city_id(keyword)
+    cities = get("/geographies/cities", geoCityName: keyword, geoCountryIso2: "FR")&.dig("cities") || []
+    city = cities.find do |candidate|
+      NameKeyable.key_for(candidate["name"]) == NameKeyable.key_for(keyword) &&
+        candidate["x-numUpcomingEvents"].to_i.positive?
+    end
+    city&.dig("identifier")
   end
 
   # --- HTTP ------------------------------------------------------------------
@@ -127,6 +148,6 @@ class JambaseClient
     url.presence unless url.to_s.include?(DEFAULT_IMAGE)
   end
 
-  private_class_method :search_events, :get, :http_get, :warn_and_return_nil,
+  private_class_method :search_events, :find_city_id, :get, :http_get, :warn_and_return_nil,
                        :parse_event, :parse_date, :parse_venue, :parse_artists, :parse_image
 end
