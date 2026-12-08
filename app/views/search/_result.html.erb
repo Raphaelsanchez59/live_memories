@@ -26,7 +26,8 @@
         <span class="badge rounded-pill text-bg-secondary align-middle ms-1">Passé</span>
       <% end %>
       <small class="text-muted d-block">
-        Concert · <%= result.concert_hall.name %><%= " · #{result.date.strftime('%d/%m/%Y')}" if result.date %>
+        <%# salle · ville · date (compact_blank : on saute ce qui manque, sans "·" en trop) %>
+        Concert · <%= [result.concert_hall.name, result.concert_hall.address_city, result.date&.strftime("%d/%m/%Y")].compact_blank.join(" · ") %>
       </small>
     </div>
     <%# calendar: :button (add button or status) / :status (status only) / absent (nothing) %>
