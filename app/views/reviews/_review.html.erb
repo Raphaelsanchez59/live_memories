@@ -1,19 +1,44 @@
+<%# Un commentaire façon Instagram : avatar · pseudo + texte · cœur à droite %>
+<%# Dessous, en petit : date · Répondre · Modifier · Supprimer — puis les réponses, décalées (un seul niveau) %>
 <%= turbo_frame_tag dom_id(review) do %>
-  <div class="bg-surface p-2 mt-2 rounded border border-light">
-    <div class="d-flex justify-content-between">
-      <strong><%= link_to review.user.nickname.capitalize, user_path(review.user), class: "text-decoration-none", data: { turbo_frame: "_top" } %></strong>
-      <div>
-        <% if policy(review).update? %>
-          <%= link_to "Modifier", edit_event_media_review_path(event, media, review), class: "btn btn-warning" %>
+  <div data-controller="reveal">
+    <div class="review">
+      <%= link_to user_path(review.user), class: "flex-shrink-0", data: { turbo_frame: "_top" },
+            aria: { label: "Profil de #{review.user.nickname}" } do %>
+        <%= render "users/avatar", user: review.user, size: 32, editable: false %>
+      <% end %>
+
+      <div class="flex-grow-1 min-w-0">
+        <p class="mb-0 text-break">
+          <%= link_to review.user.nickname, user_path(review.user), data: { turbo_frame: "_top" },
+                class: "fw-semibold text-reset text-decoration-none" %>
+          <%= review.comment %>
+        </p>
+        <% if review.rating %>
+          <p class="small text-body-secondary mb-0">Note : <%= review.rating %>/5</p>
         <% end %>
-        <% if policy(review).destroy? %>
-          <%= link_to "X", event_media_review_path(event, media, review), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "btn btn-danger" %>
-        <% end %>
+
+        <div class="review__meta">
+          <span><%= short_time_ago(review.created_at) %></span>
+          <button type="button" class="review__link" data-action="reveal#toggle">Répondre</button>
+          <% if policy(review).update? %>
+            <%= link_to "Modifier", edit_event_media_review_path(event, media, review), class: "review__link" %>
+          <% end %>
+          <% if policy(review).destroy? %>
+            <%= link_to "Supprimer", event_media_review_path(event, media, review), class: "review__link",
+                  data: { turbo_method: :delete, turbo_confirm: "Supprimer ce commentaire ?" } %>
+          <% end %>
+        </div>
       </div>
+
+      <%= render "reviews/like_button", review: review, event: event, media: media %>
     </div>
-    <% if review.rating %><p>Note : <%= review.rating %></p><% end %>
-    <p><%= review.comment %></p>
-    <%= render "reviews/like_button", review: review, event: event, media: media %>
-    <%= render "reviews/replies", review: review, event: event, media: media %>
+
+    <%# Champ de réponse, caché jusqu'au clic sur "Répondre" (controller Stimulus "reveal") %>
+    <div class="review__reply-form" data-reveal-target="content" hidden>
+      <%= render "reviews/reply_form", review: review, event: event, media: media %>
+    </div>
   </div>
+
+  <%= render "reviews/replies", review: review, event: event, media: media %>
 <% end %>

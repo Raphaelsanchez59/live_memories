@@ -1,11 +1,9 @@
+<%# Le nouveau commentaire apparaît sous la publication %>
 <%= turbo_stream.append "reviews" do %>
   <%= render "reviews/review", review: @review, event: @event, media: @media %>
 <% end %>
 
-<%= turbo_stream.update "new_review" do %>
-  <%= simple_form_for [@event, @media, Review.new] do |f| %>
-    <%= f.input :rating, label: "Note :" %>
-    <%= f.input :comment, label: "Commentaire :" %>
-    <%= f.button :submit, "Ajouter un commentaire", class: "btn btn-primary" %>
-  <% end %>
+<%# Le champ est remplacé par un champ vide (partial partagé avec medias/_post) %>
+<%= turbo_stream.replace "new_review" do %>
+  <%= render "reviews/form", event: @event, media: @media %>
 <% end %>

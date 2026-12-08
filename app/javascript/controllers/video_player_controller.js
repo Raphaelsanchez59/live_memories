@@ -25,7 +25,7 @@ export default class extends Controller {
 
   seek() {
     const video = this.videoTarget
-    if (video.duration) video.currentTime = (this.progressTarget.value / 100) * video.duration
+    if (Number.isFinite(video.duration)) video.currentTime = (this.progressTarget.value / 100) * video.duration
   }
 
   fullscreen() {
@@ -49,6 +49,12 @@ export default class extends Controller {
   progress() {
     const video = this.videoTarget
     if (!video.duration) return
+
+    // Durée inconnue (Infinity : vidéo sans durée enregistrée, ex. : filmée avec la caméra de l'appli) : temps écoulé seul
+    if (!Number.isFinite(video.duration)) {
+      this.timeTarget.textContent = this.format(video.currentTime)
+      return
+    }
 
     this.progressTarget.value = (video.currentTime / video.duration) * 100
     this.timeTarget.textContent = `${this.format(video.currentTime)} / ${this.format(video.duration)}`

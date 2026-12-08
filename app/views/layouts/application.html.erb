@@ -45,5 +45,7 @@
     <main class="page <%= yield(:page_class) %>">
       <%= yield %>
     </main>
+    <%# Visionneuse : les médias s'ouvrent ici, par-dessus la page (liens data-turbo-frame="modal") %>
+    <%= turbo_frame_tag "modal" %>
   </body>
 </html>

@@ -1,0 +1,115 @@
+<%# Un souvenir présenté comme une publication Instagram : en-tête, média, actions, likes, légende, commentaires, champ %>
+<%# modal: true dans la visionneuse (turbo-frame "modal", medias/show) ; false en page normale (lien ouvert directement) %>
+<% modal = local_assigns.fetch(:modal, false) %>
+
+<article class="media-post" data-controller="reveal"> <%# reveal : la bulle 💬 affiche le champ de commentaire %>
+  <%# En-tête : ‹ + auteur + concert + menu ··· %>
+  <header class="media-post__header">
+    <% if modal %>
+      <%# Sur ordinateur, la croix est sur le fond sombre ; sur mobile (plein écran), la flèche ferme %>
+      <button type="button" class="btn btn-link text-reset p-0 d-lg-none" data-action="viewer#close" aria-label="Fermer">
+        <i class="fa-solid fa-chevron-left fs-5"></i>
+      </button>
+    <% else %>
+      <%= link_to event_path(@event), class: "text-reset", aria: { label: "Retour au concert" } do %>
+        <i class="fa-solid fa-chevron-left fs-5"></i>
+      <% end %>
+    <% end %>
+
+    <%= link_to user_path(@media.user), data: { turbo_frame: "_top" },
+          class: "d-flex align-items-center gap-2 flex-grow-1 min-w-0 text-reset text-decoration-none" do %>
+      <%= render "users/avatar", user: @media.user, size: 32, editable: false %>
+      <span class="min-w-0">
+        <span class="d-block fw-semibold text-truncate"><%= @media.user.nickname %></span>
+        <span class="d-block small text-body-secondary text-truncate"><%= @event.title %></span>
+      </span>
+    <% end %>
+
+    <%# ··· : Modifier / Supprimer, seulement pour l'auteur (policy) %>
+    <% if policy(@media).edit? || policy(@media).destroy? %>
+      <div class="dropdown">
+        <button type="button" class="btn btn-link text-reset p-1" data-bs-toggle="dropdown"
+                aria-expanded="false" aria-label="Options du souvenir">
+          <i class="fa-solid fa-ellipsis"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <% if policy(@media).edit? %>
+            <li><%= link_to "Modifier", edit_event_media_path(@event, @media), class: "dropdown-item",
+                      data: { turbo_frame: "_top" } %></li>
+          <% end %>
+          <% if policy(@media).destroy? %>
+            <li><%= link_to "Supprimer", event_media_path(@event, @media), class: "dropdown-item text-danger",
+                      data: { turbo_frame: "_top", turbo_method: :delete,
+                              turbo_confirm: "Supprimer ce souvenir ? Ses likes et commentaires seront perdus." } %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+  </header>
+
+  <%# Le média, sur toute la largeur %>
+  <div class="media-post__media">
+    <% if @media.file.attached? %>
+      <% if @media.file.video? %>
+        <%# Lecteur de l'équipe (Stimulus "video-player") : clic sur la vidéo = lecture / pause %>
+        <div class="position-relative w-100" data-controller="video-player">
+          <%= cl_video_tag(@media.file.key, playsinline: true, preload: "metadata", class: "media-post__img",
+                data: {
+                  video_player_target: "video",
+                  action: "click->video-player#toggle play->video-player#update pause->video-player#update " \
+                          "volumechange->video-player#update timeupdate->video-player#progress " \
+                          "loadedmetadata->video-player#progress"
+                }) %>
+          <span class="position-absolute top-50 start-50 translate-middle display-4 text-primary pe-none"
+                data-video-player-target="overlay" aria-hidden="true">
+            <i class="fa-solid fa-circle-play"></i>
+          </span>
+          <div class="position-absolute bottom-0 start-0 end-0 d-flex align-items-center gap-2 px-2 py-1 bg-body bg-opacity-75">
+            <button type="button" class="btn btn-link text-primary p-1" aria-label="Lecture / pause"
+                    data-action="video-player#toggle">
+              <i class="fa-solid fa-play" data-video-player-target="playIcon" aria-hidden="true"></i>
+            </button>
+            <input type="range" class="form-range flex-grow-1" min="0" max="100" step="0.1" value="0"
+                   aria-label="Progression" data-video-player-target="progress" data-action="input->video-player#seek">
+            <small class="text-body-secondary text-nowrap" data-video-player-target="time">0:00</small>
+            <button type="button" class="btn btn-link text-primary p-1" aria-label="Son"
+                    data-action="video-player#toggleSound">
+              <i class="fa-solid fa-volume-high" data-video-player-target="soundIcon" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn btn-link text-primary p-1" aria-label="Plein écran"
+                    data-action="video-player#fullscreen">
+              <i class="fa-solid fa-expand" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      <% elsif @media.file.image? %>
+        <%= cl_image_tag(@media.file.key, width: 1080, crop: :limit, quality: "auto", fetch_format: "auto", class: "media-post__img", alt: "Souvenir de #{@media.user.nickname}") %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <%# ♡ 💬 ✈︎ + "Aimé par…" (se met à jour au clic sur le cœur) %>
+  <%= render "medias/like_bar", media: @media, event: @event %>
+
+  <div class="media-post__body">
+    <%# Légende : pseudo en gras + description (ou titre si pas de description) %>
+    <% caption = @media.content.presence || @media.name %>
+    <% if caption.present? %>
+      <p class="mb-2"><strong><%= @media.user.nickname %></strong> <%= caption %></p>
+    <% end %>
+
+    <%# Commentaires et leurs réponses (id "reviews" : reviews/create.turbo_stream.erb y ajoute les nouveaux) %>
+    <div id="reviews">
+      <% @media.reviews.includes(:user).order(:created_at).each do |review| %>
+        <%= render "reviews/review", review: review, event: @event, media: @media %>
+      <% end %>
+    </div>
+
+    <p class="small text-body-secondary mb-0 mt-2">Il y a <%= short_time_ago(@media.created_at) %></p>
+  </div>
+
+  <%# "Ajouter un commentaire…", collé en bas de la carte %>
+  <div class="media-post__composer" data-reveal-target="content" hidden>
+    <%= render "reviews/form", event: @event, media: @media %>
+  </div>
+</article>
