@@ -1,36 +1,34 @@
-<%# Retour : vrai retour arrière du navigateur (controller Stimulus "back"), accueil en secours %>
-<%= link_to root_path, class: "btn btn-outline-secondary btn-sm mb-3",
-      data: { controller: "back", action: "back#go" } do %>
-  <i class="fa-solid fa-arrow-left"></i> Retour
-<% end %>
-
 <% hall = @event.concert_hall %>
 <% going = user_signed_in? && current_user.calendars.exists?(event: @event) %>
+
+<%# Barre du haut : Retour à gauche ; à droite la salle (lien vers sa page) + Itinéraire, et la date dessous %>
+<div class="event-topbar">
+  <%# Retour : vrai retour arrière du navigateur (controller Stimulus "back"), accueil en secours %>
+  <%= link_to root_path, class: "btn btn-outline-secondary btn-sm",
+        data: { controller: "back", action: "back#go" } do %>
+    <i class="fa-solid fa-arrow-left"></i> Retour
+  <% end %>
+
+  <div class="event-topbar__info">
+    <div class="event-topbar__place">
+      <%= link_to [hall.name, hall.address_city].compact_blank.join(", "), concert_hall_path(hall),
+                  class: "event-topbar__hall" %>
+      <%= link_to concert_hall_maps_url(hall), class: "btn btn-outline-secondary event-topbar__route",
+                  target: "_blank", rel: "noopener" do %>
+        <i class="fa-solid fa-route" aria-hidden="true"></i> Itinéraire
+      <% end %>
+    </div>
+    <span class="event-topbar__when">
+      <%= [@event.date ? l(@event.date, format: "%a %-d %b %Y").capitalize : "Date à venir",
+           @event.start_time&.strftime("%H:%M")].compact.join(" · ") %>
+    </span>
+  </div>
+</div>
 
 <div class="page-stack">
   <div>
     <%# Affiche : photo de la tête d'affiche (JamBase), nom en très grand (refonte) %>
     <%= render "events/poster", event: @event, headliner: @headliner %>
-
-    <%# Bande "billet" sous l'affiche : date · salle · début, séparées par des pointillés %>
-    <div class="event-ticket">
-      <div class="event-ticket__cell">
-        <span class="event-ticket__label">Date</span>
-        <span class="event-ticket__value">
-          <%= @event.date ? l(@event.date, format: "%a %-d %b %Y").capitalize : "Date à venir" %>
-        </span>
-      </div>
-      <div class="event-ticket__cell">
-        <span class="event-ticket__label">Salle</span>
-        <%= link_to concert_hall_path(hall), class: "event-ticket__value event-ticket__value--link" do %>
-          <%= [hall.name, hall.address_city].compact_blank.join(", ") %>
-        <% end %>
-      </div>
-      <div class="event-ticket__cell">
-        <span class="event-ticket__label">Début</span>
-        <span class="event-ticket__value"><%= @event.start_time&.strftime("%H:%M") || "À venir" %></span>
-      </div>
-    </div>
 
     <div class="event-actions">
       <%# Not going: "Y aller !" ; going: "J'y vais !", click to stop going (with confirmation) %>
@@ -45,27 +43,48 @@
         <% end %>
       <% end %>
 
-      <% if going %>
-        <%# Tribe chat: only for the users going to the concert %>
-        <%= link_to event_messages_path(@event), class: "btn btn-outline-secondary" do %>
-          Chat de la tribu · <%= @event.messages.count %>
+      <%# Chat + Partager : toujours ensemble sur une ligne %>
+      <div class="event-actions__secondary">
+        <% if going %>
+          <%# Tribe chat: only for the users going to the concert %>
+          <%= link_to event_messages_path(@event), class: "btn btn-outline-secondary" do %>
+            Chat de la tribu · <%= @event.messages.count %>
+          <% end %>
         <% end %>
-      <% end %>
 
-      <%# Share: the phone's share menu (WhatsApp, SMS...) or copy the link (Stimulus "share") %>
-      <button type="button" class="btn btn-outline-secondary"
-              data-controller="share"
-              data-share-url-value="<%= event_url(@event) %>"
-              data-share-title-value="<%= @event.title %> sur Live Memories"
-              data-share-text-value="<%= [@event.title, hall.name, @event.date && l(@event.date, format: :long)].compact.join(" · ") %> : rejoins-moi sur Live Memories !"
-              data-action="share#share">
-        <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> <span data-share-target="label">Partager</span>
-      </button>
+        <%# Share: the phone's share menu (WhatsApp, SMS...) or copy the link (Stimulus "share") %>
+        <button type="button" class="btn btn-outline-secondary"
+                data-controller="share"
+                data-share-url-value="<%= event_url(@event) %>"
+                data-share-title-value="<%= @event.title %> sur Live Memories"
+                data-share-text-value="<%= [@event.title, hall.name, @event.date && l(@event.date, format: :long)].compact.join(" · ") %> : rejoins-moi sur Live Memories !"
+                data-action="share#share">
+          <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> <span data-share-target="label">Partager</span>
+        </button>
+      </div>
     </div>
   </div>
 
-  <%# Line-up en setlist + qui y va (à gauche), la salle (à droite) — maquette "Concert" %>
-  <% goers = @event.attendees.limit(6).to_a %>
+  <%# Line-up en setlist — maquette "Concert" %>
+  <% if @event_artists.any? %>
+    <section>
+      <h2 class="event-h2">Line-up</h2>
+      <ol class="event-lineup">
+        <% @event_artists.each_with_index do |event_artist, index| %>
+          <li>
+            <span class="event-lineup__rank"><%= format("%02d", index + 1) %></span>
+            <%= link_to event_artist.artist.name, artist_path(event_artist.artist), class: "event-lineup__name" %>
+            <% if event_artist.headliner %>
+              <span class="event-lineup__tag">Tête d'affiche</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+
+  <%# Qui y va : avatars qui se chevauchent, puis "Ils y vont · 27" et les noms dessous %>
+  <% goers = @event.attendees.limit(5).to_a %>
   <% goers_total = @event.calendars.count %>
   <% goers_label, nobody_label = if @event.date && @event.date < Date.current
                                    ["Ils y sont allés", "Personne n'y est allé."]
@@ -74,65 +93,31 @@
                                  else
                                    ["Ils y vont", "Personne n'y va encore. Soyez le premier !"]
                                  end %>
-  <div class="event-columns">
-    <div>
-      <% if @event_artists.any? %>
-        <section>
-          <h2 class="event-h2">Line-up</h2>
-          <ol class="event-lineup">
-            <% @event_artists.each_with_index do |event_artist, index| %>
-              <li>
-                <span class="event-lineup__rank"><%= format("%02d", index + 1) %></span>
-                <%= link_to event_artist.artist.name, artist_path(event_artist.artist), class: "event-lineup__name" %>
-                <% if event_artist.headliner %>
-                  <span class="event-lineup__tag">Tête d'affiche</span>
-                <% end %>
-              </li>
-            <% end %>
-          </ol>
-        </section>
-      <% end %>
-
-      <section>
-        <h2 class="event-h2"><%= goers_label %> · <%= goers_total %></h2>
-        <% if goers.any? %>
-          <div class="event-goers">
-            <%# Jusqu'à 6 avatars qui se chevauchent, chacun mène au profil %>
-            <div class="event-goers__faces">
-              <% goers.each do |user| %>
-                <%= link_to user_path(user), class: "event-goers__face", title: user.nickname do %>
-                  <%= render "users/avatar", user: user, size: 42 %>
-                <% end %>
-              <% end %>
-            </div>
-            <%# "Raphaël, Guillaume et 16 autres" %>
-            <% names = goers.first(2).map(&:nickname) %>
-            <% others = goers_total - names.size %>
-            <span class="event-goers__names">
-              <%= others.positive? ? "#{names.join(', ')} et #{pluralize(others, 'autre')}" : names.join(" et ") %>
-            </span>
-          </div>
-        <% else %>
-          <p class="text-body-secondary mb-0"><%= nobody_label %></p>
+  <section class="event-goers">
+    <% if goers.any? %>
+      <%# Jusqu'à 5 avatars, chacun mène au profil %>
+      <div class="event-goers__faces">
+        <% goers.each do |user| %>
+          <%= link_to user_path(user), class: "event-goers__face", title: user.nickname do %>
+            <%= render "users/avatar", user: user, size: 32 %>
+          <% end %>
         <% end %>
-      </section>
-    </div>
-
-    <%# Carte de la salle %>
-    <aside class="event-hall">
-      <span class="event-hall__label">La salle</span>
-      <%= link_to hall.name, concert_hall_path(hall), class: "event-hall__name" %>
-      <% if hall.address_city.present? %>
-        <p class="event-hall__city"><%= hall.address_city %></p>
-      <% end %>
-      <div class="event-hall__actions">
-        <%= link_to concert_hall_maps_url(hall), class: "btn event-hall__btn", target: "_blank", rel: "noopener" do %>
-          <i class="fa-solid fa-route" aria-hidden="true"></i> Itinéraire
-        <% end %>
-        <%= link_to "Autres concerts ici →", concert_hall_path(hall), class: "event-hall__more" %>
       </div>
-    </aside>
-  </div>
+    <% end %>
+    <div class="event-goers__text">
+      <h2 class="event-goers__title"><%= goers_label %> · <%= goers_total %></h2>
+      <span class="event-goers__names">
+        <% if goers.any? %>
+          <%# "Raphaël, Guillaume et 16 autres" %>
+          <% names = goers.first(2).map(&:nickname) %>
+          <% others = goers_total - names.size %>
+          <%= others.positive? ? "#{names.join(', ')} et #{pluralize(others, 'autre')}" : names.join(" et ") %>
+        <% else %>
+          <%= nobody_label %>
+        <% end %>
+      </span>
+    </div>
+  </section>
 
   <section>
     <h2 class="section-title">Souvenirs</h2>
