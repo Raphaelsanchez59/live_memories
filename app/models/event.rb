@@ -32,7 +32,7 @@ class Event < ApplicationRecord
   # Concert of a past day (tonight's concert is not past yet; a concert without a date is still to come).
   # Labels of the calendar button: "Y aller !" / "J'y vais !" before, "J'y étais" after
   def past?
-    date.present? && date < Date.current
+    finished? # terminé = jour passé, ou aujourd'hui plus de 4h après le début (#201)
   end
 
   # Display name of the concert: its artists, headliner first (e.g. "Marée Basse, Les Ombres"),
@@ -57,13 +57,25 @@ class Event < ApplicationRecord
   def self.spotlight_and_others
     events = includes(:concert_hall, event_artists: :artist).order(:date)
 
-    next_upcoming = events.find { |e| e.date.present? && e.date >= Date.current }
-    last_past = events.reverse.find { |e| e.date.present? && e.date < Date.current }
+    next_upcoming = events.find { |e| e.date.present? && e.date >= Date.current && !e.finished? }
+    last_past = events.reverse.find { |e| e.date.present? && e.finished? }
 
     spotlight = next_upcoming || last_past || events.first
     others = spotlight ? events.reject { |e| e.id == spotlight.id } : events
 
     [spotlight, others]
+  end
+
+  # Durée estimée d'un concert : on n'a pas d'heure de fin (#201)
+  DURATION = 4.hours
+
+  # true quand le concert est terminé : un jour passé, ou aujourd'hui plus de 4h après le début.
+  # Sans heure de début, le concert du jour compte jusqu'à minuit.
+  def finished?
+    return false if date.blank?
+    return date < Date.current if date != Date.current || start_time.blank?
+
+    Time.current > Time.zone.parse("#{date} #{start_time.strftime('%H:%M')}") + DURATION
   end
 
   # Adresse lisible : /events/47-les-neons-les-ombres-lille-2026-12-13 (l'id reste devant, donc Event.find marche toujours)
