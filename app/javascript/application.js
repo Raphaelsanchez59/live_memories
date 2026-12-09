@@ -13,3 +13,7 @@ document.addEventListener("turbo:before-cache", () => {
   document.body.style.removeProperty("overflow")
   document.body.style.removeProperty("padding-right")
 })
+
+// Flèches retour : à chaque changement de page dans l'appli, on le note pour cet onglet (#154)
+import { rememberInternalNavigation } from "controllers/internal_history"
+document.addEventListener("turbo:visit", rememberInternalNavigation)
