@@ -141,7 +141,12 @@ class ConversationsController < ApplicationController
     end
   end
 
+  # Conversation supprimée, ou que j'ai quittée / refusée (ex. bouton retour du téléphone) : retour à Messages
   def set_conversation
-    @conversation = Conversation.find(params[:id])
+    @conversation = Conversation.find_by(id: params[:id])
+    return if @conversation&.participant?(current_user)
+
+    redirect_to conversations_path, alert: "Cette conversation n'existe plus ou tu n'en fais plus partie.",
+                                    status: :see_other
   end
 end

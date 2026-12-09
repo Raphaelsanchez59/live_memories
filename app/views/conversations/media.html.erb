@@ -1,5 +1,7 @@
 <%# Médias partagés dans une conversation : grille 3 colonnes, du plus récent au plus ancien (façon Instagram) %>
 <%# Un clic ouvre la visionneuse plein écran (controller "lightbox") %>
+<%# Pas de copie en cache Turbo : au retour, la page est redemandée (conversation supprimée ou quittée → Messages) %>
+<% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-cache") %>
 <% content_for :title, "Médias · #{@conversation.display_name(current_user)}" %>
 
 <div class="container py-3 d-flex flex-column gap-3" style="max-width: 640px;" data-controller="lightbox">
