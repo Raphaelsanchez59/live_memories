@@ -35,13 +35,17 @@ class UsersController < ApplicationController
     @memories_by_event = @user.media.where(event_id: @past_events.map(&:id)).group(:event_id).count
   end
 
+  # Appelé en arrière-plan par le Stimulus "avatar-cropper", qui recharge la page ensuite :
+  # pas de redirection (fetch la suivrait en PATCH), le message s'affiche après le rechargement
   def avatar
     authorize @user
     if params[:avatar].present?
       @user.avatar.attach(params[:avatar])
-      redirect_to user_path(@user), notice: "Photo de profil mise à jour."
+      flash[:notice] = "Photo de profil mise à jour."
+      head :no_content
     else
-      redirect_to user_path(@user), alert: "Aucune image reçue."
+      flash[:alert] = "Aucune image reçue."
+      head :unprocessable_entity
     end
   end
 
