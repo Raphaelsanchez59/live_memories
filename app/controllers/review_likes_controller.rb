@@ -13,9 +13,14 @@ class ReviewLikesController < ApplicationController
 
   # DELETE /events/:event_id/medias/:media_id/reviews/:review_id/like
   def destroy
-    @like = current_user.likes.find_by!(likeable: @review) # current_user.likes : on ne retire que SON like
-    authorize @like
-    @like.destroy
+    # find_by (sans !) : au 2e clic rapide, c'est déjà supprimé → on ne fait rien, sans erreur (#159)
+    @like = current_user.likes.find_by(likeable: @review) # current_user.likes : on ne retire que SON like
+    if @like
+      authorize @like
+      @like.destroy
+    else
+      skip_authorization
+    end
     redirect_back fallback_location: event_media_path(@event, @media)
   end
 

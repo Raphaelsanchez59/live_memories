@@ -12,9 +12,14 @@ class FollowsController < ApplicationController
 
   # DELETE /users/:user_id/follow
   def destroy
-    @follow = current_user.active_follows.find_by!(followed: @user)
-    authorize @follow
-    @follow.destroy
+    # find_by (sans !) : au 2e clic rapide, c'est déjà supprimé → on ne fait rien, sans erreur (#159)
+    @follow = current_user.active_follows.find_by(followed: @user)
+    if @follow
+      authorize @follow
+      @follow.destroy
+    else
+      skip_authorization
+    end
     redirect_back fallback_location: user_path(@user), status: :see_other
   end
 
