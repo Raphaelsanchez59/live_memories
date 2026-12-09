@@ -28,20 +28,20 @@ $lm-themes: (
   // The original look (Figma)
   "classic": (
     "background":    $lm-background,
-    "surface":       $lm-surface,     // tickets, calendar, profile card
+    "surface":       $lm-surface,     // cards and panels: tickets, mini calendar, navbar, flash messages...
     "accent":        $lm-green,       // links, active states, dates, buttons (Bootstrap "primary")
     "success":       $lm-green,       // "J'y vais !", confirmations (Bootstrap "success")
     "text-light":    $lm-text-light,  // body text
     "text-dark":     $lm-text-dark,   // text on the accent or lavender (must stay readable on both)
     "placeholder":   $lm-placeholder, // secondary text
     "border":        $lm-border,      // used with transparency for lines and borders
-    "lavender":      $lm-lavender,    // chips (hero)
+    "lavender":      $lm-lavender,
     "red":           $lm-red,
     "yellow":        $lm-yellow,
     "orange":        $lm-orange,
     // Roles
     "heading":       $lm-text-light,  // titles (refonte : blancs, le vert est réservé aux actions)
-    "card":          #141414,         // event cards (shared/_event_card), gallery carousel
+    "card":          #141414,         // gallery carousel
     "card-border":   rgba(255, 255, 255, 0.08), // refonte : bordure discrète
     "search-bg":     $lm-surface,     // searchbar (refonte : sombre, plus de lavande)
     "search-text":   $lm-text-light,

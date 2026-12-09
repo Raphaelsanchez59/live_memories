@@ -22,6 +22,8 @@
     <meta name="twitter:description" content="<%= meta_description %>">
     <meta name="twitter:image" content="<%= meta_image %>">
     <%= csrf_meta_tags %>
+    <%# Connecté : Turbo ne garde pas de copie des pages, sinon Retour réaffiche le profil après la déconnexion (#160) %>
+    <% if user_signed_in? %><meta name="turbo-cache-control" content="no-cache"><% end %>
     <%= csp_meta_tag %>
     <%= yield :head %>
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
