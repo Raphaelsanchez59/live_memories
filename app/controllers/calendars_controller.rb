@@ -16,13 +16,14 @@ class CalendarsController < ApplicationController
   end
 
   # DELETE /calendars/:id : ne plus aller à un concert (on garde ses messages et ses brouillons)
+  # On reste sur la page d'où on a cliqué (accueil, Explorer, page du concert...), comme pour l'ajout
   def destroy
     calendar = current_user.calendars.find(params[:id])
     authorize calendar
     event = calendar.event
     calendar.destroy
     notice = event.past? ? "C'est noté, tu n'y étais pas." : "C'est noté, tu n'y vas plus."
-    redirect_to event_path(event), notice: notice, status: :see_other
+    redirect_back fallback_location: event_path(event), notice: notice, status: :see_other
   end
 
   private
