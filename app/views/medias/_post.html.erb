@@ -102,7 +102,7 @@
           <% end %>
           <% if policy(@media).destroy? %>
             <li><%= link_to "Supprimer", event_media_path(@event, @media), class: "dropdown-item text-danger",
-                      data: { turbo_frame: "_top", turbo_method: :delete,
+                      data: { turbo_frame: "_top", turbo_method: :delete, turbo_action: "replace",
                               turbo_confirm: "Supprimer ce souvenir ? Ses likes et commentaires seront perdus." } %></li>
           <% end %>
         </ul>
