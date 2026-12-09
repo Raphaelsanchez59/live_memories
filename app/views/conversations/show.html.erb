@@ -1,5 +1,7 @@
 <%# Une conversation privée façon Instagram (à deux ou en groupe) %>
 <%# Demande reçue : Accepter / Refuser · Demande envoyée : en attente · Sinon : barre d'écriture %>
+<%# Pas de copie en cache Turbo : au retour, la page est redemandée (conversation supprimée ou quittée → Messages) %>
+<% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-cache") %>
 <% content_for :title, @conversation.display_name(current_user) %>
 <% others = @conversation.other_users(current_user).to_a %>
 <% group = others.size > 1 %>
