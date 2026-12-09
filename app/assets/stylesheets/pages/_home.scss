@@ -219,7 +219,6 @@
 .next-live {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;
-  margin-bottom: 3rem;
   border: 1px solid var(--lm-card-border);
   border-radius: 20px;
   overflow: hidden;
