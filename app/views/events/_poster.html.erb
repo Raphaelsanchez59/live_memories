@@ -1,0 +1,27 @@
+<%# Affiche de la page concert (maquette "Concert") : photo de la tête d'affiche, nom en très grand %>
+<%# Utilisation : render "events/poster", event: @event, headliner: @headliner %>
+<%# Sans photo : dégradé vert. Le nom mène à la page de l'artiste. %>
+<% photo = headliner&.photo %>
+<% days = event.date ? (event.date - Date.current).to_i : nil %>
+<section class="<%= class_names("event-poster", "event-poster--no-photo": !photo&.attached?) %>">
+  <% if photo&.attached? %>
+    <%= image_tag photo, class: "event-poster__photo", alt: "" %>
+  <% end %>
+  <div class="event-poster__overlay">
+    <% if days&.zero? %>
+      <span class="event-poster__live"><span class="event-poster__dot" aria-hidden="true"></span>Ce soir</span>
+    <% elsif days&.positive? %>
+      <span class="event-poster__chip">J-<%= days %></span>
+    <% elsif days %>
+      <span class="event-poster__chip">Concert passé</span>
+    <% end %>
+
+    <% if headliner %>
+      <%= link_to artist_path(headliner), class: "event-poster__link" do %>
+        <h1 class="event-poster__title"><%= event.title %></h1>
+      <% end %>
+    <% else %>
+      <h1 class="event-poster__title"><%= event.title %></h1>
+    <% end %>
+  </div>
+</section>

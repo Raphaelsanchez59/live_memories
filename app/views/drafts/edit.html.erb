@@ -1,31 +1,61 @@
-<%# app/views/drafts/edit.html.erb %>
-<%= link_to drafts_path(event_id: @draft.event_id), class: "btn btn-outline-secondary btn-sm mb-3" do %>
-  <i class="fa-solid fa-arrow-left"></i> Mes brouillons
-<% end %>
+<%# app/views/drafts/edit.html.erb — retoucher un brouillon (refonte) : en-tête + mini-billet, éditeur, boutons en bas %>
+<% event = @draft.event %>
 
-<%= form_with model: @draft,
-      html: { data: { controller: "media-editor",
-                      action: "submit->media-editor#submit",
-                      media_editor_url_value: @draft.photo.url,
-                      media_editor_type_value: (@draft.video? ? "video" : "image") } } do |f| %>
+<div class="editor-page">
+  <div class="editor-page__head">
+    <%= link_to drafts_path(event_id: @draft.event_id), class: "drafts__back", aria: { label: "Mes brouillons" } do %>
+      <i class="fa-solid fa-chevron-left"></i>
+    <% end %>
+    <h1 class="drafts__title">Retoucher</h1>
+    <%# turbo_action "replace" : après la suppression, l'éditeur (supprimé) sort de l'historique, le retour ne mène plus à une erreur %>
+    <%= button_to draft_path(@draft, from_editor: 1), method: :delete,
+          class: "editor-page__delete", form_class: "ms-auto",
+          form: { data: { turbo_confirm: "Supprimer ce brouillon ? La photo sera perdue.", turbo_action: "replace" } },
+          aria: { label: "Supprimer ce brouillon" } do %>
+      <i class="fa-solid fa-trash"></i>
+    <% end %>
+  </div>
 
-  <%# Photo retouchée générée par le navigateur (vide pour une vidéo : traitée côté serveur) %>
-  <%= f.file_field :photo, hidden: true, accept: "image/*",
-        data: { media_editor_target: "input" } %>
-
-  <% @draft.errors.full_messages.each do |msg| %>
-    <div class="alert alert-danger"><%= msg %></div>
+  <%# Mini-billet : pour quel concert est ce souvenir %>
+  <%= link_to event_path(event), class: "drafts-ticket" do %>
+    <span class="drafts-ticket__stub">
+      <% if event.date %>
+        <span class="drafts-ticket__day"><%= event.date.strftime("%d") %></span>
+        <span class="drafts-ticket__month"><%= l(event.date, format: event.date.year == Date.current.year ? "%b" : "%b %Y") %></span>
+      <% else %>
+        <i class="fa-solid fa-ticket"></i>
+      <% end %>
+    </span>
+    <span class="drafts-ticket__info">
+      <span class="drafts-ticket__event"><%= event.title %></span>
+      <span class="drafts-ticket__place"><%= [event.concert_hall&.name, event.concert_hall&.address_city].compact_blank.join(" · ") %></span>
+    </span>
   <% end %>
 
-  <%= render "medias/editor" %>
+  <%= form_with model: @draft,
+        html: { data: { controller: "media-editor",
+                        action: "submit->media-editor#submit",
+                        media_editor_url_value: @draft.photo.url,
+                        media_editor_type_value: (@draft.video? ? "video" : "image") } } do |f| %>
 
-  <p class="text-muted small">
-    La retouche remplace le fichier actuel du brouillon.
-  </p>
+    <%# Photo retouchée générée par le navigateur (vide pour une vidéo : traitée côté serveur) %>
+    <%= f.file_field :photo, hidden: true, accept: "image/*",
+          data: { media_editor_target: "input" } %>
 
-  <div class="d-flex flex-wrap gap-2">
-    <%= f.submit "Enregistrer", class: "btn btn-outline-primary" %>
-    <%# name: "publish" : le contrôleur enchaîne sur la création du média %>
-    <%= f.submit "Enregistrer et publier", name: "publish", class: "btn btn-success" %>
-  </div>
-<% end %>
+    <% @draft.errors.full_messages.each do |msg| %>
+      <div class="alert alert-danger"><%= msg %></div>
+    <% end %>
+
+    <%= render "medias/editor" %>
+
+    <%# Boutons : collés en bas de l'écran sur téléphone %>
+    <div class="editor-page__bar">
+      <p class="editor-page__note">La retouche remplace le fichier actuel du brouillon.</p>
+      <div class="editor-page__actions">
+        <%= f.submit "Enregistrer", class: "btn editor-page__save" %>
+        <%# name: "publish" : le contrôleur enchaîne sur la création du média %>
+        <%= f.submit "Publier le souvenir", name: "publish", class: "btn editor-page__publish" %>
+      </div>
+    </div>
+  <% end %>
+</div>

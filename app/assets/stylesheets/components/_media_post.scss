@@ -207,3 +207,262 @@ turbo-frame#modal[busy]::after {
 .review__reply-form {
   margin-left: 2.75rem;
 }
+
+// ---------- Refonte : en-tête "concert d'abord" ----------
+.media-post__who {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.media-post__event {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--lm-heading);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover { color: var(--lm-accent); }
+}
+
+.media-post__sub {
+  font-size: .8rem;
+  color: var(--lm-placeholder);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-post__author {
+  font-weight: 600;
+  color: var(--lm-heading);
+  text-decoration: none;
+
+  &:hover { color: var(--lm-accent); }
+}
+
+// ---------- Refonte : la photo floutée remplit le vide autour (au lieu du noir) ----------
+.media-post__media--ambient {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -40px; // déborde pour que le flou n'ait pas de bord clair
+    z-index: -1;
+    background: var(--media-bg) center / cover no-repeat;
+    filter: blur(28px) brightness(.45) saturate(1.2);
+  }
+
+  .media-post__img {
+    position: relative;
+    background: transparent;
+  }
+}
+
+// ---------- Refonte ADN Live Memories : en-tête minimal ----------
+.media-post__label {
+  flex: 1;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--lm-placeholder);
+}
+
+// ---------- Écran de caméscope : ● REC + horodatage ----------
+.media-post__media { position: relative; }
+
+.media-post__rec,
+.media-post__stamp {
+  position: absolute;
+  top: 12px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(10, 10, 10, .55);
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+  pointer-events: none;
+}
+
+.media-post__rec {
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.media-post__rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lm-red);
+  animation: lm-rec-pulse 2.8s ease-in-out infinite;
+}
+
+.media-post__stamp { right: 12px; }
+
+// ---------- Bande billet du concert ----------
+.media-ticket {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  border-bottom: 1px solid var(--lm-card-border);
+}
+
+.media-ticket__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 0;
+  border-right: 2px dashed var(--lm-card-border);
+  color: var(--lm-accent);
+  text-decoration: none;
+
+  &:hover { background: rgba(var(--lm-accent-rgb), .08); color: var(--lm-accent); }
+}
+
+.media-ticket__day {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.media-ticket__month {
+  margin-top: 2px;
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--lm-placeholder);
+}
+
+.media-ticket__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 12px 16px;
+}
+
+.media-ticket__event {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--lm-heading);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover { color: var(--lm-accent); }
+}
+
+.media-ticket__place {
+  margin-top: 2px;
+  font-size: .8rem;
+  color: var(--lm-placeholder);
+}
+
+.media-ticket__author {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: .8rem;
+  color: var(--lm-placeholder);
+  text-decoration: none;
+
+  strong { color: var(--lm-heading); }
+  &:hover strong { color: var(--lm-accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-post__rec-dot { animation: none; }
+}
+
+// Le menu ··· (Modifier / Supprimer) est dans la bande billet, à droite
+.media-ticket {
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+
+  > .dropdown {
+    align-self: start;
+    padding: 8px 6px 0 0;
+  }
+}
+
+// ---------- Refonte : actions en pastilles avec compteurs ----------
+.media-post__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.media-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--lm-card-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lm-heading);
+  font-size: .875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: border-color .2s ease, color .2s ease, background-color .2s ease;
+
+  i { font-size: 1rem; }
+
+  &:hover {
+    border-color: var(--lm-accent);
+    color: var(--lm-accent);
+  }
+}
+
+// J'ai aimé : rouge (la couleur du REC)
+.media-pill--liked {
+  border-color: var(--lm-red);
+  background: rgba(var(--lm-red-rgb), .12);
+  color: var(--lm-red);
+
+  &:hover {
+    border-color: var(--lm-red);
+    color: var(--lm-red);
+  }
+}
+
+// Partager : poussé à droite
+.media-pill--share { margin-left: auto; }
+
+.media-post__likes {
+  margin: 8px 0 0;
+  font-size: .85rem;
+  color: var(--lm-placeholder);
+
+  strong { color: var(--lm-heading); }
+}
+
+// Téléphone étroit : "Partager" devient une simple icône
+@media (max-width: 380px) {
+  .media-pill--share span { display: none; }
+}
+
+// Le menu ··· (Modifier / Supprimer) en haut à droite du billet
+.media-ticket { position: relative; }
+
+.media-ticket .dropdown {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+// Le titre ne passe pas sous le menu
+.media-ticket__info { padding-right: 44px; }

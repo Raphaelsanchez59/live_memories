@@ -1,0 +1,19 @@
+<%# Un article dans les colonnes de la newsletter : image, temps de lecture, titre, auteur · date %>
+<%# Utilisation : render "articles/tile", article: article %>
+<% draft = article.published_at.blank? || article.published_at > Time.current %>
+<%= link_to article_path(article), class: "news-tile" do %>
+  <span class="news-tile__img">
+    <% if article.cover.attached? %>
+      <%= image_tag article.cover, alt: "" %>
+    <% end %>
+  </span>
+  <span class="news-kicker">
+    <% if draft %><span class="badge text-bg-warning me-1">Brouillon</span><% end %>
+    <%= (article.content.split.size / 200.0).ceil %> min de lecture
+  </span>
+  <span class="news-tile__title"><%= article.title %></span>
+  <span class="news-meta">
+    <strong><%= article.user.nickname %></strong>
+    <% if article.published_at.present? %> · <%= l(article.published_at.to_date, format: :long, locale: :fr) %><% end %>
+  </span>
+<% end %>

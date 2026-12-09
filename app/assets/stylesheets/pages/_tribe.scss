@@ -1,0 +1,131 @@
+// Chat de la tribu (refonte, maquette "Conversation") — en-tête de app/views/messages/index
+
+.tribe-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0 16px;
+  margin-bottom: .5rem;
+  border-bottom: 1px solid var(--lm-card-border);
+}
+
+.tribe-head__back {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 44px;
+  color: var(--lm-heading);
+  text-decoration: none;
+}
+
+.tribe-head__info {
+  flex: 1;
+  min-width: 0;
+  color: var(--lm-heading);
+  text-decoration: none;
+
+  &:hover { color: var(--lm-heading); }
+  &:hover .tribe-head__title { color: var(--lm-accent); }
+}
+
+.tribe-head__title {
+  margin: 0;
+  font-size: clamp(1.35rem, 4vw, 1.75rem);
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tribe-head__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: .8rem;
+  color: var(--lm-placeholder);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+// Point REC : le concert, c'est ce soir
+.tribe-head__dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lm-red);
+  animation: lm-rec-pulse 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tribe-head__dot { animation: none; }
+}
+
+// ---------- Bulles et champ d'écriture (messagerie privée + tribu, classes .dm-…) ----------
+// Les utilitaires Bootstrap de la bulle (bg-secondary-subtle, text-body) ont !important : on doit faire pareil.
+
+.dm-thread .dm-bubble {
+  padding: 10px 16px;
+  border-radius: 20px;
+  border-bottom-left-radius: 6px;       // coin pointu côté expéditeur
+  background: rgba(255, 255, 255, .08) !important;
+  color: var(--lm-heading) !important;
+  font-size: .95rem;
+  line-height: 1.4;
+}
+
+// Mes messages : à droite, en vert, texte foncé
+.dm-thread .dm-row.is-mine .dm-bubble {
+  border-bottom-left-radius: 20px;
+  border-bottom-right-radius: 6px;
+  background: var(--lm-accent) !important;
+  color: #0a0a0a !important;
+}
+
+.dm-thread .dm-author {
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--lm-placeholder) !important;
+}
+
+.dm-thread .dm-time {
+  font-size: .7rem;
+  color: var(--lm-placeholder);
+  opacity: .8;
+}
+
+// Champ d'écriture : une pilule, avec un vrai bouton "Envoyer" vert
+.dm-thread .dm-composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 6px 6px 6px 18px;
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-card-border);
+  border-radius: 999px;
+
+  &:focus-within { border-color: var(--lm-accent); }
+
+  .form-control {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    color: var(--lm-heading);
+    resize: none;
+  }
+
+  [type="submit"] {
+    height: 42px;
+    padding: 0 18px !important;
+    border-radius: 999px;
+    background: var(--lm-accent);
+    color: #0a0a0a !important;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover { filter: brightness(1.1); }
+  }
+}

@@ -4,50 +4,68 @@
   <i class="fa-solid fa-arrow-left"></i> Retour
 <% end %>
 
-<div class="page-stack">
-  <%# No photo for the halls yet (JamBase has none): gradient header %>
-  <%= render "shared/hero", title: @concert_hall.name, chip: @concert_hall.address_city,
-                            subtitle: @concert_hall.address, icon: "building-columns" %>
+<% hall = @concert_hall %>
+<% counts = [
+     (pluralize(@upcoming_events.size, "concert à venir", plural: "concerts à venir") if @upcoming_events.any?),
+     (pluralize(@past_events.size, "passé", plural: "passés") if @past_events.any?)
+   ].compact %>
+<%# Ligne d'un concert : l'artiste en grand, genre · heure en dessous (la ville est toujours la même ici) %>
+<% concert_sub = ->(event) { [event.event_artists.find(&:headliner)&.artist&.genre, event.start_time&.strftime("%H:%M")].compact_blank.join(" · ") } %>
 
-  <div class="hero-actions">
+<div class="page-stack">
+  <%# Affiche (refonte) : même style que les pages concert et artiste. Pas de photo pour les salles : dégradé vert %>
+  <section class="event-poster event-poster--alone event-poster--no-photo">
+    <div class="event-poster__overlay">
+      <% if hall.address_city.present? %>
+        <span class="artist-genre"><%= hall.address_city %></span>
+      <% end %>
+      <h1 class="event-poster__title"><%= hall.name %></h1>
+      <% if hall.address.present? %>
+        <p class="artist-counts mb-0"><%= hall.address %></p>
+      <% end %>
+      <% if counts.any? %>
+        <p class="artist-counts mt-1"><%= counts.join(" · ") %> sur Live Memories</p>
+      <% end %>
+    </div>
+  </section>
+
+  <div class="event-actions mt-0">
     <%# The search page also lists the hall's upcoming concerts found on JamBase (search by venue name) %>
-    <%= link_to search_path(query: @concert_hall.name, external: 1), class: "btn btn-success hero-actions__main" do %>
-      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Rechercher plus de concerts à <%= @concert_hall.name %>
+    <%= link_to search_path(query: hall.name, external: 1), class: "btn btn-success" do %>
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Chercher d'autres concerts ici
     <% end %>
-    <%= link_to concert_hall_maps_url(@concert_hall), class: "btn btn-outline-secondary",
-                target: "_blank", rel: "noopener" do %>
+    <%= link_to concert_hall_maps_url(hall), class: "btn btn-outline-secondary", target: "_blank", rel: "noopener" do %>
       <i class="fa-solid fa-route" aria-hidden="true"></i> Itinéraire
     <% end %>
-    <% if @concert_hall.phone_number.present? %>
-      <%= link_to "tel:#{@concert_hall.phone_number.delete(' ')}", class: "btn btn-outline-secondary" do %>
+    <% if hall.phone_number.present? %>
+      <%= link_to "tel:#{hall.phone_number.delete(' ')}", class: "btn btn-outline-secondary" do %>
         <i class="fa-solid fa-phone" aria-hidden="true"></i> Appeler
       <% end %>
     <% end %>
   </div>
 
+  <%# À l'affiche : comme les dates de tournée de la page artiste (artists/_tour_date) %>
   <section>
-    <h2 class="section-title">Prochains concerts</h2>
+    <h2 class="event-h2">À l'affiche</h2>
     <% if @upcoming_events.any? %>
-      <div class="concert-tickets">
+      <div class="tour-dates">
         <% @upcoming_events.each do |event| %>
-          <%= render "shared/concert_ticket", event: event, title: event.title,
-                     details: [event.event_artists.find(&:headliner)&.artist&.genre],
-                     saved: @my_event_ids.include?(event.id) %>
+          <%= render "artists/tour_date", event: event, saved: @my_event_ids.include?(event.id),
+                     main: event.title, sub: concert_sub.call(event) %>
         <% end %>
       </div>
     <% else %>
-      <p class="text-muted mb-0">Aucun concert à venir sur Live Memories pour le moment.</p>
+      <p class="text-body-secondary mb-0">Aucun concert à venir sur Live Memories pour le moment.</p>
     <% end %>
   </section>
 
   <% if @past_events.any? %>
     <section>
-      <h2 class="section-title">Concerts passés</h2>
-      <div class="concert-tickets concert-tickets--past">
+      <h2 class="event-h2 tour-dates__past-title">Déjà passé</h2>
+      <div class="tour-dates tour-dates--past">
         <% @past_events.each do |event| %>
-          <%= render "shared/concert_ticket", event: event, title: event.title,
-                     details: [event.event_artists.find(&:headliner)&.artist&.genre],
-                     saved: @my_event_ids.include?(event.id) %>
+          <%= render "artists/tour_date", event: event, saved: @my_event_ids.include?(event.id),
+                     main: event.title, sub: concert_sub.call(event) %>
         <% end %>
       </div>
     </section>

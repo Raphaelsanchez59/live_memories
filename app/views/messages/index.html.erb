@@ -4,6 +4,15 @@
 
 <%= turbo_stream_from @event %>
 
+<% tonight = @event.date == Date.current %>
+<% when_label = if @event.date.nil?
+                  "Date à venir"
+                elsif tonight
+                  "Ce soir"
+                else
+                  l(@event.date, format: @event.date.year == Date.current.year ? "%a %-d %b" : "%a %-d %b %Y").capitalize
+                end %>
+
 <div class="container py-3 d-flex flex-column dm-thread dm-thread--group" style="max-width: 640px;"
      data-controller="chat typing"
      data-chat-current-user-id-value="<%= current_user&.id %>"
@@ -11,22 +20,20 @@
      data-typing-url-value="<%= typing_event_messages_path(@event) %>"
      data-action="input->typing#ping">
 
-  <%# En-tête : ‹ (retour au concert) + icône tribu + nom du concert + salle · date %>
-  <div class="d-flex align-items-center gap-3 pb-3 mb-2 border-bottom">
-    <%= link_to event_path(@event), class: "text-reset text-decoration-none d-flex align-items-center justify-content-center",
-          style: "width: 32px; height: 44px;", aria: { label: "Retour au concert" }, data: { action: "chat#back" } do %>
-      <i class="fa-solid fa-chevron-left fs-5"></i>
+  <%# En-tête (refonte, maquette "Conversation") : ‹ + "Artiste · la tribu" + point REC si ce soir · salle · membres %>
+  <div class="tribe-head">
+    <%= link_to event_path(@event), class: "tribe-head__back", aria: { label: "Retour au concert" },
+          data: { action: "chat#back" } do %>
+      <i class="fa-solid fa-chevron-left"></i>
     <% end %>
-    <span class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center flex-shrink-0"
-          style="width: 40px; height: 40px;" aria-hidden="true">
-      <i class="fa-solid fa-users"></i>
-    </span>
-    <div class="min-w-0">
-      <h1 class="h6 fw-bold mb-0 text-truncate"><%= @event.title %></h1>
-      <div class="small text-body-secondary text-truncate">
-        <%= pluralize(Calendar.where(event: @event).count, "membre", plural: "membres") %> · <%= @event.concert_hall.name %>
-      </div>
-    </div>
+    <%= link_to event_path(@event), class: "tribe-head__info" do %>
+      <h1 class="tribe-head__title"><%= @event.title %> · la tribu</h1>
+      <span class="tribe-head__meta">
+        <% if tonight %><span class="tribe-head__dot" aria-hidden="true"></span><% end %>
+        <%= [when_label, @event.concert_hall.name,
+             pluralize(Calendar.where(event: @event).count, "membre", plural: "membres")].join(" · ") %>
+      </span>
+    <% end %>
   </div>
 
   <%# Les messages (la liste remplit la hauteur disponible et défile) %>

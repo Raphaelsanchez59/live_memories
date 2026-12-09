@@ -1,0 +1,23 @@
+<%# Un concert en ligne-billet (maquette "Mes lives") : talon date | artiste + lieu | J-x %>
+<%# Utilisation : render "shared/live_ticket", event: event %>
+<% days = event.date ? (event.date - Date.current).to_i : nil %>
+<% place = [event.concert_hall&.name, event.concert_hall&.address_city].compact_blank.join(" · ") %>
+<%= link_to event_path(event), class: ["live-ticket", ("live-ticket--today" if days&.zero?)] do %>
+  <span class="live-ticket__stub">
+    <% if event.date %>
+      <span class="live-ticket__day"><%= event.date.strftime("%d") %></span>
+      <span class="live-ticket__month"><%= l(event.date, format: "%b") %></span>
+    <% else %>
+      <span class="live-ticket__month">Date à venir</span>
+    <% end %>
+  </span>
+  <span class="live-ticket__body">
+    <span class="live-ticket__title"><%= event.title %></span>
+    <% if place.present? %><span class="live-ticket__place"><%= place %></span><% end %>
+  </span>
+  <% if days || local_assigns[:right] %>
+    <span class="live-ticket__when">
+      <%= local_assigns[:right] || (days.zero? ? "Ce soir" : (days.positive? ? "J-#{days}" : "J+#{-days}")) %>
+    </span>
+  <% end %>
+<% end %>

@@ -1,0 +1,23 @@
+<%# Une ligne de concert sur la page Explorer : heure | artiste + salle · ville | Y aller %>
+<%# Utilisation : render "search/concert_row", event: event %>
+<%# Une <div> (pas un lien) pour que le bouton ne soit pas dans un <a> : le .stretched-link rend toute la ligne cliquable %>
+<% hall = event.concert_hall %>
+<div class="explore-row position-relative">
+  <span class="explore-row__time">
+    <% if local_assigns[:show_date] %>
+      <%= event.date ? l(event.date, format: "%-d %b") : "—" %>
+    <% else %>
+      <%= event.start_time&.strftime("%H:%M") || "—" %>
+    <% end %>
+  </span>
+  <span class="explore-row__body">
+    <%= link_to event.title, event_path(event), class: "explore-row__title stretched-link" %>
+    <span class="explore-row__place">
+      <%= hall.name %><% if hall.address_city.present? %> · <strong><%= hall.address_city %></strong><% end %>
+    </span>
+  </span>
+  <span class="explore-row__action">
+    <%# "+ Y aller !" ou "J'y vais !" (rien pour un visiteur), au-dessus du stretched-link %>
+    <%= render "events/calendar_button", event: event, form_class: "position-relative z-2" %>
+  </span>
+</div>

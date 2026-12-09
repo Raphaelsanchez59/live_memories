@@ -1,0 +1,321 @@
+// Profil (refonte, maquette "Profil") : la carte d'identité comme un pass de festival — users/_header
+
+.pass {
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-card-border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+// Bande verte du haut : retour · titre · trou du cordon · déconnexion
+.pass__strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--lm-accent);
+  color: #0a0a0a;
+}
+
+.pass__strip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #0a0a0a;
+  text-decoration: none;
+
+  &:hover {
+    background: rgba(0, 0, 0, .12);
+    color: #0a0a0a;
+  }
+}
+
+.pass__strip-title {
+  flex: 1;
+  font-size: .85rem;
+  font-weight: 800;
+}
+
+// Le trou du cordon, comme sur un vrai pass
+.pass__hole {
+  width: 34px;
+  height: 10px;
+  border-radius: 10px;
+  background: var(--bs-body-bg);
+}
+
+.pass__body {
+  padding: 24px 22px;
+  text-align: center;
+}
+
+.pass__avatar {
+  display: flex;
+  justify-content: center;
+}
+
+.pass__name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  margin-top: 1rem;
+}
+
+.pass__name {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.pass__bio {
+  margin: .5rem 0 0;
+  font-size: .95rem;
+  opacity: .8;
+}
+
+// Statistiques entre deux perforations
+.pass__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 22px;
+  border-top: 2px dashed var(--lm-card-border);
+  border-bottom: 2px dashed var(--lm-card-border);
+}
+
+.pass__stat {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 4px;
+
+  & + & { border-left: 1px solid var(--lm-card-border); }
+
+  strong {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--lm-heading);
+  }
+
+  span {
+    margin-top: 4px;
+    font-size: .75rem;
+    color: var(--lm-placeholder);
+  }
+}
+
+.pass__stat--main strong { color: var(--lm-accent); }
+
+// Souvenirs · abonnés · abonnements
+.pass__counters {
+  margin: 14px 0 0;
+  font-size: .875rem;
+  color: var(--lm-placeholder);
+
+  strong { color: var(--lm-heading); }
+}
+
+.pass__counter-link {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover { color: var(--lm-accent); }
+}
+
+// Boutons
+.pass__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+
+  > .btn,
+  > form { flex: 1; }
+}
+
+.pass__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  height: 44px;
+  border: 1px solid var(--lm-card-border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--lm-heading);
+  font-weight: 600;
+
+  &:hover {
+    border-color: var(--lm-accent);
+    color: var(--lm-accent);
+  }
+}
+
+.pass__btn--main {
+  background: var(--lm-accent);
+  border-color: var(--lm-accent);
+  color: #0a0a0a;
+
+  &:hover { color: #0a0a0a; filter: brightness(1.1); }
+}
+
+.pass__btn--following {
+  border-color: var(--lm-accent);
+  color: var(--lm-accent);
+}
+
+.pass__btn--muted { opacity: .7; }
+
+// Partager sur le profil d'un autre : icône seule, bouton carré
+.pass__actions > .pass__btn--icon { flex: 0 0 44px; }
+
+.pass__theme {
+  margin-top: 18px;
+  text-align: left;
+}
+
+// ---------- Onglets Souvenirs / Brouillons : grands titres, trait vert sous l'actif ----------
+.profile-tabs.nav-underline {
+  gap: 24px;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  border-bottom: 1px solid var(--lm-card-border);
+
+  .nav-link {
+    flex: 0 0 auto;
+    padding: 0 0 10px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    color: var(--lm-placeholder);
+    font-size: clamp(1.4rem, 4vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+
+  .nav-link.active {
+    color: var(--lm-heading);
+    border-bottom-color: var(--lm-accent);
+  }
+}
+
+// ---------- Filtres : chaque menu prend la largeur de son texte ----------
+.profile-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  > [class*="col-"] {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
+    padding: 0;
+  }
+
+  // Le champ de recherche : toute la ligne sur téléphone, plus large que les menus sur ordinateur
+  > [class*="col-"]:first-child { flex-basis: 100%; }
+
+  .form-control,
+  .form-select {
+    height: 42px;
+    border: 1px solid var(--lm-card-border);
+    border-radius: 12px;
+    background-color: var(--lm-surface);
+    color: var(--lm-heading);
+    font-size: .875rem;
+  }
+
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--lm-accent);
+    box-shadow: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .profile-filters > [class*="col-"]:first-child { flex: 2 1 220px; }
+}
+
+// ---------- Le concert écrit sur chaque photo ----------
+// .ratio > * met chaque enfant en plein cadre : on replace la légende en bas
+.ratio > .profile-tile__caption {
+  top: auto;
+  height: auto;
+  bottom: 0;
+}
+
+.profile-tile__caption {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 10px 8px;
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0), rgba(10, 10, 10, .85));
+  text-align: left;
+  pointer-events: none;
+}
+
+.profile-tile__artist {
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-tile__place {
+  margin-top: 2px;
+  color: rgba(255, 255, 255, .75);
+  font-size: .75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Téléphone : 3 tuiles par ligne, trop petites pour la salle → seulement l'artiste
+@media (max-width: 575.98px) {
+  .profile-tile__place { display: none; }
+  .profile-tile__artist { font-size: .8rem; }
+  .profile-tile__caption { padding: 16px 6px 6px; }
+}
+
+// ---------- Filtres compacts : champ + pastilles ----------
+.profile-filters .form-control { height: 40px; }
+
+.profile-filters__chips {
+  display: flex;
+  gap: 6px;
+  flex: 1 1 100%;
+  overflow-x: auto;           // défile du doigt si les pastilles ne tiennent pas
+  scrollbar-width: none;      // sans barre de défilement visible
+  &::-webkit-scrollbar { display: none; }
+
+  > [class*="col-"] {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    padding: 0;
+  }
+
+  .form-select {
+    width: auto;
+    height: 36px;
+    padding: 0 2rem 0 .9rem;
+    border-radius: 999px;
+    background-position: right .7rem center;
+    font-size: .8rem;
+    font-weight: 600;
+  }
+}
+
+// Ordinateur : tout sur une ligne, le champ prend la place restante
+@media (min-width: 768px) {
+  .profile-filters { flex-wrap: nowrap; align-items: center; }
+  .profile-filters__chips { flex: 0 0 auto; }
+}

@@ -1,0 +1,23 @@
+<%# Un groupe de concerts sur la page Explorer (maquette : comme une liste de dates de tournée) %>
+<%# Utilisation : render "search/day_group", date: date, events: events, past: false, by_month: false %>
+<%# by_month: true (avec une recherche) : un groupe par mois, et chaque ligne montre sa date au lieu de l'heure %>
+<% by_month = local_assigns.fetch(:by_month, false) %>
+<% this_year = date.nil? || date.year == Date.current.year %>
+<% label = if date.nil?
+             "Date à venir"
+           elsif by_month
+             l(date, format: this_year ? "%B" : "%B %Y").capitalize
+           elsif date == Date.current
+             "Ce soir"
+           else
+             l(date, format: this_year ? "%A %-d %B" : "%A %-d %B %Y").capitalize
+           end %>
+<div class="<%= class_names("explore-day", "explore-day--past": past, "explore-day--tonight": !by_month && date == Date.current) %>">
+  <h3 class="explore-day__title">
+    <span class="explore-day__label"><%= label %></span>
+    <span class="explore-day__count"><%= pluralize(events.size, "concert") %></span>
+  </h3>
+  <% events.each do |event| %>
+    <%= render "search/concert_row", event: event, show_date: by_month %>
+  <% end %>
+</div>

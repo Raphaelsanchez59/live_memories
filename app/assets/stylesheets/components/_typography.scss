@@ -1,0 +1,15 @@
+// Refonte : titres en Inter 800, lettres légèrement resserrées (comme la maquette)
+// La couleur et le poids viennent de config/_bootstrap_variables.scss ($headings-*) et du thème (--lm-heading)
+
+h1, .h1,
+h2, .h2,
+h3, .h3 {
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+h4, .h4,
+h5, .h5,
+h6, .h6 {
+  letter-spacing: -0.01em;
+}

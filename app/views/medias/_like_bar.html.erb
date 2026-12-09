@@ -1,37 +1,39 @@
-<%# Barre d'actions d'une publication + "Aimé par…" %>
+<%# Barre d'actions d'un souvenir (refonte) : pastilles ♥ likes · 💬 commentaires · Partager, puis "Aimé par…" %>
 <%# turbo_frame : après le clic sur le cœur (LikesController, redirect_back), seul ce bloc est remplacé %>
 <% liked = current_user.liked?(media) %>
 <% likes = media.likes.includes(:user).order(created_at: :desc) %>
+<% comments_count = media.reviews.size %>
 <%= turbo_frame_tag dom_id(media, :like) do %>
   <div class="media-post__actions">
     <%= button_to event_media_like_path(event, media), method: (liked ? :delete : :post),
-          class: "btn btn-link p-0 text-reset", form: { class: "d-inline" },
-          aria: { label: liked ? "Je n'aime plus" : "J'aime" } do %>
-      <i class="<%= liked ? "fa-solid text-danger" : "fa-regular" %> fa-heart"></i>
+          class: ["media-pill", ("media-pill--liked" if liked)], form: { class: "d-inline" },
+          aria: { label: liked ? "Je n'aime plus" : "J'aime", pressed: liked } do %>
+      <i class="<%= liked ? "fa-solid" : "fa-regular" %> fa-heart" aria-hidden="true"></i>
+      <span><%= likes.size %></span>
     <% end %>
 
     <%# 💬 : affiche "Ajouter un commentaire…" (caché par défaut) et y place le curseur (controller "reveal" de medias/_post) %>
-    <button type="button" class="btn btn-link p-0 text-reset" data-action="reveal#toggle" aria-label="Commenter">
-      <i class="fa-regular fa-comment"></i>
+    <button type="button" class="media-pill" data-action="reveal#toggle" aria-label="Commenter">
+      <i class="fa-regular fa-comment" aria-hidden="true"></i>
+      <span><%= comments_count %></span>
     </button>
 
-    <%# ✈︎ : partage (menu de partage du téléphone, sinon copie du lien) %>
-    <button type="button" class="btn btn-link p-0 text-reset" aria-label="Partager ce souvenir"
+    <%# Partage : menu de partage du téléphone, sinon copie du lien %>
+    <button type="button" class="media-pill media-pill--share" aria-label="Partager ce souvenir"
             data-controller="share" data-action="share#share"
             data-share-url-value="<%= event_media_url(event, media) %>"
             data-share-title-value="Souvenir de <%= media.user.nickname %> · <%= event.title %>">
-      <i class="fa-regular fa-paper-plane"></i>
+      <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
+      <span>Partager</span>
     </button>
   </div>
 
-  <p class="media-post__likes">
-    <% if likes.empty? %>
-      <span class="text-body-secondary">Sois le premier à aimer</span>
-    <% elsif likes.size == 1 %>
+  <% if likes.any? %>
+    <p class="media-post__likes">
       Aimé par <strong><%= likes.first.user.nickname %></strong>
-    <% else %>
-      Aimé par <strong><%= likes.first.user.nickname %></strong> et
-      <strong><%= pluralize(likes.size - 1, "autre personne", plural: "autres personnes") %></strong>
-    <% end %>
-  </p>
+      <% if likes.size > 1 %>
+        et <strong><%= pluralize(likes.size - 1, "autre personne", plural: "autres personnes") %></strong>
+      <% end %>
+    </p>
+  <% end %>
 <% end %>

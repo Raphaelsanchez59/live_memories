@@ -1,0 +1,26 @@
+<%# Une date de la tournée d'un artiste (maquette "Artiste" : comme au dos d'un t-shirt de tournée) %>
+<%# Utilisation : render "artists/tour_date", event: event, saved: true/false %>
+<%# Date | ville en grand + salle · heure | statut. Un concert passé est grisé (.tour-date--past) %>
+<% hall = event.concert_hall %>
+<% past = event.past? %>
+<% tonight = event.date == Date.current %>
+<% date_label = if event.date.nil?
+                  "À venir"
+                elsif tonight
+                  "Ce soir"
+                else
+                  l(event.date, format: event.date.year == Date.current.year ? "%-d %b" : "%-d %b %Y")
+                end %>
+<% status = if saved
+              past ? "✓ J'y étais" : "✓ J'y vais"
+            elsif !past
+              "+ Y aller"
+            end %>
+<%= link_to event_path(event), class: ["tour-date", ("tour-date--past" if past), ("tour-date--tonight" if tonight)] do %>
+  <span class="tour-date__date"><%= date_label %></span>
+  <span class="tour-date__body">
+    <span class="tour-date__city"><%= local_assigns[:main] || hall.address_city.presence || hall.name %></span>
+    <span class="tour-date__hall"><%= local_assigns[:sub] || [hall.name, event.start_time&.strftime("%H:%M")].compact_blank.join(" · ") %></span>
+  </span>
+  <span class="<%= class_names("tour-date__status", "tour-date__status--going": saved) %>"><%= status %></span>
+<% end %>

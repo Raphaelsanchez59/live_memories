@@ -193,3 +193,93 @@ body.has-navbar:has(.navbar-lm--now) {
     }
   }
 }
+
+// ---------- Refonte : bouton du concert du jour en pastille (maquette "● REC") ----------
+.navbar-lm-now-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+// Le point blanc du REC pulse doucement, comme le point du bandeau
+.navbar-lm-now-btn.btn-danger .fa-circle {
+  color: #fff;
+  animation: lm-rec-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes lm-rec-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar-lm-now-btn.btn-danger .fa-circle { animation: none; }
+}
+
+// ---------- Refonte : navbar ordinateur (maquette) ----------
+@include media-breakpoint-up(lg) {
+  // Recherche : champ sombre, bord discret, contour vert au focus
+  .navbar-lm .searchbar-input {
+    height: 44px;
+    border: 1px solid var(--lm-card-border);
+    border-radius: 999px;
+    background-color: var(--lm-surface);
+    color: var(--lm-heading);
+
+    &::placeholder { color: var(--lm-placeholder); }
+
+    &:focus {
+      border-color: var(--lm-accent);
+      box-shadow: none;
+    }
+  }
+
+  // Liens : gris, la page active en blanc soulignée de vert (plus de pastille)
+  .navbar-lm-links {
+    gap: 1.5rem;
+
+    .nav-link {
+      min-height: 44px;
+      padding: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent !important;
+      color: var(--lm-placeholder);
+      font-size: .95rem;
+      font-weight: 500;
+
+      &:hover { color: var(--lm-heading); }
+
+      &.active {
+        color: var(--lm-heading);
+        border-bottom-color: var(--lm-accent);
+      }
+    }
+  }
+}
+
+// Grand écran (libellés visibles) : texte seul, comme la maquette
+@include media-breakpoint-up(xl) {
+  .navbar-lm-links .nav-link {
+    // Plus d'icônes maison / loupe / journal (l'avatar du profil reste)
+    > i { display: none; }
+
+    // Messages : l'enveloppe disparaît, le badge rouge passe après le mot
+    > .position-relative {
+      order: 2;
+
+      > i { display: none; }
+
+      .badge {
+        position: static !important;
+        transform: none !important;
+      }
+    }
+  }
+}

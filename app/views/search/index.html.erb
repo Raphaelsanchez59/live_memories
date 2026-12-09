@@ -1,49 +1,87 @@
+<%# Page Explorer (refonte, maquette "Explorer") %>
 <div class="page-stack">
-  <div class="page-header">
-    <div class="d-flex align-items-center gap-2">
+  <div>
+    <div class="d-flex align-items-center gap-3">
       <%# Visitors have no navbar: give them the logo (back to home) %>
       <% unless user_signed_in? %>
         <%= link_to root_path, aria: { label: "Live Memories — accueil" } do %>
           <%= image_tag "logo-b.svg", alt: "Live Memories", width: 40, height: 40 %>
         <% end %>
       <% end %>
-      <h1 class="h4">Explorer</h1>
+      <h1 class="explore-title">Explorer</h1>
     </div>
-  </div>
 
-  <%# The page's own search field (the navbar searchbar is hidden on this page). Outside the frame: it is not
-      reloaded, so it keeps focus and text while auto-submit updates the list below at each keystroke (300 ms).
-      turbo_action "advance" puts the query in the URL (back button, shareable link).
-      No "external" field: JamBase is only searched from the "Chercher d'autres concerts" button (API quota) %>
-  <%= form_with url: search_path, method: :get,
-                html: { role: "search" },
-                data: { controller: "auto-submit", turbo_frame: "search_results", turbo_action: "advance" } do |f| %>
-    <%= f.search_field :query, value: @query,
-                       class: "form-control",
-                       placeholder: "Artiste, salle, ville...",
-                       autocomplete: "off",
-                       autofocus: true,
-                       aria: { label: "Rechercher" },
-                       data: { action: "input->auto-submit#debounce" } %>
-  <% end %>
+    <%# The page's own search field (the navbar searchbar is hidden on this page). Outside the frame: it is not
+        reloaded, so it keeps focus and text while auto-submit updates the list below at each keystroke (300 ms).
+        turbo_action "advance" puts the query in the URL (back button, shareable link).
+        No "external" field: JamBase is only searched from the "Chercher d'autres concerts" button (API quota) %>
+    <%= form_with url: search_path, method: :get,
+                  html: { role: "search" },
+                  data: { controller: "auto-submit", turbo_frame: "search_results", turbo_action: "advance" } do |f| %>
+      <label class="explore-search">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <%= f.search_field :query, value: @query,
+                           class: "explore-search__input",
+                           placeholder: "Artiste, salle, ville…",
+                           autocomplete: "off",
+                           autofocus: true,
+                           aria: { label: "Rechercher un artiste, une salle ou une ville" },
+                           data: { action: "input->auto-submit#debounce" } %>
+      </label>
+    <% end %>
+  </div>
 
   <%# target "_top": links and buttons inside the frame (concert, add to calendar) open full pages %>
   <%= turbo_frame_tag "search_results", target: "_top" do %>
+    <%# Results: concerts (grouped by day) on one side, artists and halls (chips) on the other %>
+    <% events = @results.grep(Event) %>
+    <% others = @results.reject { |result| result.is_a?(Event) } %>
+    <% today = Date.current %>
+    <% upcoming = events.select { |event| event.date.nil? || event.date >= today }
+                        .sort_by { |event| [event.date || Date.new(9999), event.start_time&.strftime("%H:%M").to_s] } %>
+    <% past = events.select { |event| event.date.present? && event.date < today }.sort_by(&:date).reverse %>
+
     <div class="page-stack">
-      <%# 1. Our database: every upcoming concert without a query, else PgSearch like the searchbar suggestions %>
       <section>
-        <h2 class="section-title">
-          <%= @query.present? ? "Résultats pour « #{@query} »" : "Live Memories à venir" %>
-          <span class="badge rounded-pill text-bg-secondary align-middle"><%= @results.size %></span>
-        </h2>
-        <% if @results.any? %>
-          <div class="list-group">
-            <%= render partial: "search/result", collection: @results, locals: { calendar: :button } %>
+        <p class="explore-count">
+          <% if @query.present? %>
+            <%= pluralize(@results.size, "résultat") %> pour « <%= @query %> »
+          <% else %>
+            <%= pluralize(upcoming.size, "concert à venir", plural: "concerts à venir") %> sur Live Memories
+          <% end %>
+        </p>
+
+        <%# 1. Artists and halls found by the search: chips %>
+        <% if others.any? %>
+          <div class="explore-entities">
+            <% others.each do |result| %>
+              <% if result.is_a?(Artist) %>
+                <%= link_to artist_path(result), class: "explore-entity" do %>
+                  <i class="fa-solid fa-microphone" aria-hidden="true"></i> <%= result.name %>
+                  <% if result.genre.present? %><span class="explore-entity__sub"><%= result.genre %></span><% end %>
+                <% end %>
+              <% elsif result.is_a?(ConcertHall) %>
+                <%= link_to concert_hall_path(result), class: "explore-entity" do %>
+                  <i class="fa-solid fa-building" aria-hidden="true"></i> <%= result.name %>
+                  <% if result.address_city.present? %><span class="explore-entity__sub"><%= result.address_city %></span><% end %>
+                <% end %>
+              <% end %>
+            <% end %>
           </div>
-        <% elsif @query.present? %>
-          <p class="text-muted mb-0">Aucun résultat. Essayez avec un nom d'artiste, de salle ou une ville.</p>
-        <% else %>
-          <p class="text-muted mb-0">Pas encore de Live Memories à venir.</p>
+        <% end %>
+
+        <%# 2. Concerts grouped by day: upcoming first (the soonest first), then past ones (search only) %>
+        <% upcoming.group_by { |event| @query.present? ? event.date&.beginning_of_month : event.date }.each do |date, day_events| %>
+          <%= render "search/day_group", date: date, events: day_events, past: false, by_month: @query.present? %>
+        <% end %>
+        <% past.group_by { |event| @query.present? ? event.date.beginning_of_month : event.date }.each do |date, day_events| %>
+          <%= render "search/day_group", date: date, events: day_events, past: true, by_month: @query.present? %>
+        <% end %>
+
+        <% if @results.empty? %>
+          <p class="text-body-secondary mt-3 mb-0">
+            <%= @query.present? ? "Aucun résultat. Essayez avec un nom d'artiste, de salle ou une ville." : "Pas encore de Live Memories à venir." %>
+          </p>
         <% end %>
 
         <% unless user_signed_in? %>
@@ -54,10 +92,10 @@
         <% end %>
       </section>
 
-      <%# 2. Concerts not in our database yet, from JamBase: only on demand (button, external=1) %>
+      <%# 3. Concerts not in our database yet, from JamBase: only on demand (button, external=1) %>
       <% if user_signed_in? && @query.present? %>
         <section>
-          <h2 class="section-title">Autres concerts en France</h2>
+          <h2 class="explore-h2">Autres concerts en France</h2>
           <% if @external_search %>
             <%# JamBase attribution rules: visible credit linking to jambase.com, with rel="nofollow" %>
             <p class="text-muted small">
@@ -78,7 +116,7 @@
             </p>
             <%# d-grid: full width button on a phone, normal size from md %>
             <div class="d-grid d-md-block">
-              <%= link_to search_path(query: @query, external: 1), class: "btn btn-success" do %>
+              <%= link_to search_path(query: @query, external: 1), class: "btn btn-success explore-external-btn" do %>
                 <i class="fa-solid fa-globe" aria-hidden="true"></i> Chercher d'autres concerts
               <% end %>
             </div>

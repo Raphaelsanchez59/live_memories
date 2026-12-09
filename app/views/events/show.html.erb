@@ -6,91 +6,153 @@
 
 <% hall = @event.concert_hall %>
 <% going = user_signed_in? && current_user.calendars.exists?(event: @event) %>
-<% date_label = if @event.date.nil?
-                  "Date à venir"
-                elsif @event.date == Date.current
-                  "Ce soir"
-                else
-                  l(@event.date, format: @event.date.year == Date.current.year ? "%a %-d %b" : "%a %-d %b %Y")
-                end %>
 
 <div class="page-stack">
-  <%# Header: the headliner's photo (JamBase press photo), else a gradient with an icon %>
-  <%= render "shared/hero", title: @event.title, url: (artist_path(@headliner) if @headliner), icon: "music", photo: @headliner&.photo, chip: date_label,
-                            subtitle: [hall.name, hall.address_city, @event.start_time&.strftime("%H:%M")]
-                                        .compact_blank.join(" · ") %>
+  <div>
+    <%# Affiche : photo de la tête d'affiche (JamBase), nom en très grand (refonte) %>
+    <%= render "events/poster", event: @event, headliner: @headliner %>
 
-  <div class="hero-actions">
-    <% if going %>
-      <%# Tribe chat: only for the users going to the concert %>
-      <%= link_to event_messages_path(@event), class: "btn btn-success hero-actions__main" do %>
-        <i class="fa-solid fa-comments" aria-hidden="true"></i> Chat de la tribu
-        <span class="badge text-bg-dark ms-1"><%= @event.messages.count %></span>
+    <%# Bande "billet" sous l'affiche : date · salle · début, séparées par des pointillés %>
+    <div class="event-ticket">
+      <div class="event-ticket__cell">
+        <span class="event-ticket__label">Date</span>
+        <span class="event-ticket__value">
+          <%= @event.date ? l(@event.date, format: "%a %-d %b %Y").capitalize : "Date à venir" %>
+        </span>
+      </div>
+      <div class="event-ticket__cell">
+        <span class="event-ticket__label">Salle</span>
+        <%= link_to concert_hall_path(hall), class: "event-ticket__value event-ticket__value--link" do %>
+          <%= [hall.name, hall.address_city].compact_blank.join(", ") %>
+        <% end %>
+      </div>
+      <div class="event-ticket__cell">
+        <span class="event-ticket__label">Début</span>
+        <span class="event-ticket__value"><%= @event.start_time&.strftime("%H:%M") || "À venir" %></span>
+      </div>
+    </div>
+
+    <div class="event-actions">
+      <%# Not going: "Y aller !" ; going: "J'y vais !", click to stop going (with confirmation) %>
+      <%= render "events/calendar_button", event: @event, unsubscribe: true, size: nil %>
+
+      <%# Add a memory: only during the concert, like the REC button of the navbar.
+          On a phone it opens the in-app camera (camera_trigger_controller.js), elsewhere the upload page. %>
+      <% if camera_open_for?(@event, current_user) %>
+        <%= link_to new_event_media_path(@event), class: "btn event-actions__rec",
+                    data: { controller: "camera-trigger", action: "camera-trigger#open" } do %>
+          <span class="event-actions__rec-dot" aria-hidden="true"></span> Filmer un souvenir
+        <% end %>
       <% end %>
-    <% end %>
 
-    <%# Not going: "Y aller !" is the main action; going: "J'y vais !", click to stop going %>
-    <%= render "events/calendar_button", event: @event, unsubscribe: true, size: nil,
-               form_class: ("hero-actions__main" unless going) %>
-
-    <%# Share: the phone's share menu (WhatsApp, SMS...) or copy the link (Stimulus "share") %>
-    <button type="button" class="btn btn-outline-secondary"
-            data-controller="share"
-            data-share-url-value="<%= event_url(@event) %>"
-            data-share-title-value="<%= @event.title %> sur Live Memories"
-            data-share-text-value="<%= [@event.title, hall.name, @event.date && l(@event.date, format: :long)].compact.join(" · ") %> : rejoins-moi sur Live Memories !"
-            data-action="share#share">
-      <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> <span data-share-target="label">Partager</span>
-    </button>
-
-    <%# Add a memory: only during the concert, like the REC button of the navbar %>
-    <% if camera_open_for?(@event, current_user) %>
-      <%= link_to new_event_media_path(@event), class: "btn btn-outline-secondary" do %>
-        <i class="fa-solid fa-camera" aria-hidden="true"></i> Souvenir
+      <% if going %>
+        <%# Tribe chat: only for the users going to the concert %>
+        <%= link_to event_messages_path(@event), class: "btn btn-outline-secondary" do %>
+          Chat de la tribu · <%= @event.messages.count %>
+        <% end %>
       <% end %>
-    <% end %>
+
+      <%# Share: the phone's share menu (WhatsApp, SMS...) or copy the link (Stimulus "share") %>
+      <button type="button" class="btn btn-outline-secondary"
+              data-controller="share"
+              data-share-url-value="<%= event_url(@event) %>"
+              data-share-title-value="<%= @event.title %> sur Live Memories"
+              data-share-text-value="<%= [@event.title, hall.name, @event.date && l(@event.date, format: :long)].compact.join(" · ") %> : rejoins-moi sur Live Memories !"
+              data-action="share#share">
+        <i class="fa-solid fa-share-nodes" aria-hidden="true"></i> <span data-share-target="label">Partager</span>
+      </button>
+    </div>
   </div>
 
-  <% if @event_artists.any? %>
-    <section>
-      <h2 class="section-title">Line-up</h2>
-      <div class="list-group">
-        <% @event_artists.each do |event_artist| %>
-          <%= link_to artist_path(event_artist.artist),
-                class: "list-group-item list-group-item-action d-flex justify-content-between align-items-center" do %>
-            <%= event_artist.artist.name %>
-            <% if event_artist.headliner %>
-              <span class="badge text-bg-success">Tête d'affiche</span>
+  <%# Line-up en setlist + qui y va (à gauche), la salle (à droite) — maquette "Concert" %>
+  <% goers = @event.attendees.limit(6).to_a %>
+  <% goers_total = @event.calendars.count %>
+  <% goers_label, nobody_label = if @event.date && @event.date < Date.current
+                                   ["Ils y sont allés", "Personne n'y est allé."]
+                                 elsif @event.date == Date.current
+                                   ["Ils y sont", "Personne n'y va ce soir."]
+                                 else
+                                   ["Ils y vont", "Personne n'y va encore. Soyez le premier !"]
+                                 end %>
+  <div class="event-columns">
+    <div>
+      <% if @event_artists.any? %>
+        <section>
+          <h2 class="event-h2">Line-up</h2>
+          <ol class="event-lineup">
+            <% @event_artists.each_with_index do |event_artist, index| %>
+              <li>
+                <span class="event-lineup__rank"><%= format("%02d", index + 1) %></span>
+                <%= link_to event_artist.artist.name, artist_path(event_artist.artist), class: "event-lineup__name" %>
+                <% if event_artist.headliner %>
+                  <span class="event-lineup__tag">Tête d'affiche</span>
+                <% end %>
+              </li>
             <% end %>
-          <% end %>
-        <% end %>
-      </div>
-    </section>
-  <% end %>
-
-  <section>
-    <h2 class="section-title">La salle</h2>
-    <div class="d-flex gap-2">
-      <div class="list-group flex-grow-1">
-        <%= link_to concert_hall_path(hall), class: "list-group-item list-group-item-action" do %>
-          <div class="fw-semibold"><%= hall.name %></div>
-          <% if hall.address_city.present? %>
-            <small class="text-muted"><%= hall.address_city %></small>
-          <% end %>
-        <% end %>
-      </div>
-      <%= link_to concert_hall_maps_url(hall), class: "btn btn-outline-secondary d-flex align-items-center",
-                  target: "_blank", rel: "noopener" do %>
-        <i class="fa-solid fa-route me-1" aria-hidden="true"></i> Itinéraire
+          </ol>
+        </section>
       <% end %>
+
+      <section>
+        <h2 class="event-h2"><%= goers_label %> · <%= goers_total %></h2>
+        <% if goers.any? %>
+          <div class="event-goers">
+            <%# Jusqu'à 6 avatars qui se chevauchent, chacun mène au profil %>
+            <div class="event-goers__faces">
+              <% goers.each do |user| %>
+                <%= link_to user_path(user), class: "event-goers__face", title: user.nickname do %>
+                  <%= render "users/avatar", user: user, size: 42 %>
+                <% end %>
+              <% end %>
+            </div>
+            <%# "Raphaël, Guillaume et 16 autres" %>
+            <% names = goers.first(2).map(&:nickname) %>
+            <% others = goers_total - names.size %>
+            <span class="event-goers__names">
+              <%= others.positive? ? "#{names.join(', ')} et #{pluralize(others, 'autre')}" : names.join(" et ") %>
+            </span>
+          </div>
+        <% else %>
+          <p class="text-body-secondary mb-0"><%= nobody_label %></p>
+        <% end %>
+      </section>
     </div>
-  </section>
+
+    <%# Carte de la salle %>
+    <aside class="event-hall">
+      <span class="event-hall__label">La salle</span>
+      <%= link_to hall.name, concert_hall_path(hall), class: "event-hall__name" %>
+      <% if hall.address_city.present? %>
+        <p class="event-hall__city"><%= hall.address_city %></p>
+      <% end %>
+      <div class="event-hall__actions">
+        <%= link_to concert_hall_maps_url(hall), class: "btn event-hall__btn", target: "_blank", rel: "noopener" do %>
+          <i class="fa-solid fa-route" aria-hidden="true"></i> Itinéraire
+        <% end %>
+        <%= link_to "Autres concerts ici →", concert_hall_path(hall), class: "event-hall__more" %>
+      </div>
+    </aside>
+  </div>
 
   <section>
     <h2 class="section-title">Souvenirs</h2>
+    <%# Avant le jour J, aucun souvenir possible (le REC s'active 1h avant le début) %>
+    <% if @event.date.present? && @event.date <= Date.current %>
     <div class="vstack gap-3">
-      <%= render "shared/gallery_carrousel", event: @event %>
+      <%# Les plus aimés : seulement s'il y a plus de 5 souvenirs (sinon même liste que "Tous") %>
+      <% if @event.medias.count > 5 %>
+        <div>
+          <h3 class="event-subtitle">Les plus aimés</h3>
+          <%= render "shared/gallery_carrousel", event: @event %>
+        </div>
+      <% end %>
       <%= render "events/media_tabs", event: @event %>
     </div>
+    <% else %>
+      <p class="event-souvenirs-soon">
+        <span class="event-actions__rec-dot" aria-hidden="true"></span>
+        Les photos et vidéos de la tribu apparaîtront ici le soir du concert.
+      </p>
+    <% end %>
   </section>
 </div>

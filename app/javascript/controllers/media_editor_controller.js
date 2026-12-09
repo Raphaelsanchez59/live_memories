@@ -2,7 +2,7 @@
 import { Controller } from "@hotwired/stimulus"
 import Cropper from "cropperjs"
 
-// ⚠️ Garde ces valeurs cohérentes avec MediaProcessor::FILTERS (côté Ruby)
+// ⚠️ Garde ces valeurs cohérentes avec MediaProcessor::FILTERS (côté Ruby) et les vignettes de medias/_editor
 const FILTERS = {
   none:     "none",
   bw:       "grayscale(1)",
@@ -28,6 +28,7 @@ export default class extends Controller {
   connect() {
     this.filterName = "none"
     this.cropper = null
+    this.cropping = false // refonte : pas de cadre par défaut, le bouton "Rogner" l'affiche
     this.processed = false
     this.dirty = false
 
@@ -68,15 +69,88 @@ export default class extends Controller {
     this.filterFieldTarget.value = this.filterName
   }
 
-  // ── 3. Recadrage (images) ───────────────────────────────────────
+  // ── 3. Recadrage (images) — refonte ─────────────────────────────
+  // "Rogner" : le cadre apparaît sur toute la photo ; glisser déplace la photo dessous, pincer / molette zoome
+  startCrop() {
+    if (!this.cropper) return
+    this.cropping = true
+    this.cropper.crop()
+    this.cropper.setDragMode("move")
+    // Cropper calcule le cadre avant d'avoir fini d'afficher : on le replace un instant plus tard
+    requestAnimationFrame(() => this.#coverCropBox())
+    this.#croppingUi(true)
+  }
+
+  // "Annuler" : on retire le cadre, rien n'est rogné
+  cancelCrop() {
+    if (!this.cropper) return
+    this.cropping = false
+    this.cropper.clear()
+    this.cropper.setDragMode("none")
+    this.#fitCanvas()
+    this.#croppingUi(false)
+  }
+
+  // "✓ Appliquer" : la photo affichée est remplacée par le résultat du rognage (aperçu, rien n'est encore enregistré)
+  applyCrop() {
+    if (!this.cropper || !this.cropping) return
+    const result = this.cropper.getCroppedCanvas({ maxWidth: 2400, maxHeight: 2400 }).toDataURL("image/jpeg", 0.92)
+    this.cropping = false
+    this.dirty = true
+    this.cropper.setDragMode("none")
+    this.#croppingUi(false)
+    this.cropper.replace(result)
+    this.element.style.setProperty("--editor-preview", `url("${result}")`) // vignettes des filtres à jour
+  }
+
   ratio(event) {
     this.dirty = true
     this.cropper?.setAspectRatio(event.params.ratio || NaN)
+    if (this.cropping) requestAnimationFrame(() => this.#coverCropBox())
   }
 
   rotate() {
     this.dirty = true
-    this.cropper?.rotate(90)
+    if (!this.cropper) return
+    // Cropper refuse de rapetisser la photo sous le cadre : on le retire avant de tourner,
+    // puis on remet la photo entière et centrée (avant, elle se zoomait un peu plus à chaque tour)
+    this.cropper.clear()
+    this.cropper.rotate(90)
+    this.#fitCanvas()
+    if (this.cropping) {
+      this.cropper.crop()
+      requestAnimationFrame(() => this.#coverCropBox())
+    }
+  }
+
+  // "↺ Réinitialiser" : retour à la photo (ou vidéo) d'origine, sans rognage, rotation, filtre ni découpe
+  resetEdits() {
+    this.filterName = "none"
+    this.editorTarget.style.removeProperty("--media-filter")
+    this.filterFieldTarget.value = "none"
+    if (this.hasVideoTarget) this.videoTarget.style.filter = ""
+    this.element.querySelector('input[name="editor_filter"]')?.click()
+    this.element.querySelector('input[name="editor_ratio"]')?.click()
+
+    if (this.cropper && this.originalSrc) {
+      this.cropping = false
+      this.#croppingUi(false)
+      this.cropper.setDragMode("none")
+      this.cropper.setAspectRatio(NaN)
+      this.cropper.replace(this.originalSrc)
+      this.element.style.setProperty("--editor-preview", `url("${this.originalSrc}")`)
+    }
+
+    if (this.duration) {
+      this.startTarget.value = 0
+      this.endTarget.value = this.duration
+      this.startFieldTarget.value = ""
+      this.endFieldTarget.value = ""
+      this.startLabelTarget.textContent = this.#fmt(0)
+      this.endLabelTarget.textContent = this.#fmt(this.duration)
+    }
+
+    this.dirty = false // plus rien à retoucher : à l'envoi, le fichier d'origine est gardé tel quel
   }
 
   // ── 4. Découpe (vidéos) ─────────────────────────────────────────
@@ -100,6 +174,7 @@ export default class extends Controller {
   }
 
   // ── 5. Soumission : on "cuit" l'image seulement si elle a été modifiée ──
+  // Sans cadre, getCroppedCanvas renvoie la photo affichée entière (déjà rognée si "Appliquer"), tournée
   submit(event) {
     if (!this.cropper || this.processed || !this.dirty) return
     event.preventDefault()
@@ -135,16 +210,58 @@ export default class extends Controller {
   // ── privé ───────────────────────────────────────────────────────
   #setupImage(src, crossOrigin = false) {
     this.imageBoxTarget.hidden = false
+    this.originalSrc = src // refonte : pour "Réinitialiser"
+    this.element.style.setProperty("--editor-preview", `url("${src}")`) // vignettes des filtres (refonte)
     // Média Cloudinary : CORS requis pour pouvoir exporter le canvas
     if (crossOrigin) this.imageTarget.crossOrigin = "anonymous"
     this.imageTarget.onload = () => {
+      // replace() ("Appliquer", "Réinitialiser") recharge l'image : Cropper existe déjà, on ne le recrée pas
+      if (this.cropper) return
       this.cropper = new Cropper(this.imageTarget, {
-        viewMode: 1, autoCropArea: 1, background: false, responsive: true,
+        viewMode: 1, background: false, responsive: true,
+        autoCrop: false,         // refonte : pas de cadre au départ (bouton "Rogner")
+        autoCropArea: 1,         // refonte : en rognant, le cadre part de toute la photo
+        dragMode: "none",        // refonte : la photo ne bouge pas tant qu'on ne rogne pas
+        cropBoxMovable: true,    // refonte : glisser dans le cadre le déplace, glisser autour déplace la photo
         checkCrossOrigin: false,
         cropend: () => { this.dirty = true }
       })
     }
     this.imageTarget.src = src
+  }
+
+  // Refonte : boutons et formats du mode "Rogner" (classe is-cropping, voir pages/_editor.scss)
+  #croppingUi(on) {
+    this.editorTarget.classList.toggle("is-cropping", on)
+  }
+
+  // Refonte : la photo entière, centrée dans la zone (après une rotation ou en quittant le rognage)
+  #fitCanvas() {
+    const container = this.cropper.getContainerData()
+    const image = this.cropper.getImageData()
+    const turned = Math.abs(image.rotate) % 180 === 90
+    const width = turned ? image.naturalHeight : image.naturalWidth
+    const height = turned ? image.naturalWidth : image.naturalHeight
+    const scale = Math.min(container.width / width, container.height / height)
+
+    this.cropper.setCanvasData({
+      left: (container.width - width * scale) / 2,
+      top: (container.height - height * scale) / 2,
+      width: width * scale
+    })
+  }
+
+  // Refonte : le cadre sur toute la photo visible (Cropper respecte le format choisi)
+  #coverCropBox() {
+    if (!this.cropper || !this.cropping) return
+    const canvas = this.cropper.getCanvasData()
+    const width = canvas.width * 0.85
+    const height = canvas.height * 0.85
+    this.cropper.setCropBoxData({
+      left: canvas.left + (canvas.width - width) / 2,
+      top: canvas.top + (canvas.height - height) / 2,
+      width, height
+    })
   }
 
   #setupVideo(src) {
@@ -171,12 +288,16 @@ export default class extends Controller {
   #reset() {
     this.cropper?.destroy()
     this.cropper = null
+    this.cropping = false
     this.processed = false
     this.dirty = false
+    this.originalSrc = null
     if (this.objectUrl) { URL.revokeObjectURL(this.objectUrl); this.objectUrl = null }
     if (this.hasEditorTarget) {
       this.editorTarget.hidden = true
       this.editorTarget.style.removeProperty("--media-filter")
+      this.editorTarget.classList.remove("is-cropping")
+      this.element.style.removeProperty("--editor-preview")
     }
     if (this.hasImageBoxTarget) this.imageBoxTarget.hidden = true
     if (this.hasVideoBoxTarget) this.videoBoxTarget.hidden = true

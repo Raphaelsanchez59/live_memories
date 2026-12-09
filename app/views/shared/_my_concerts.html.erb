@@ -1,47 +1,54 @@
-<%# Concerts de l'utilisateur sur l'accueil, filtrés par onglets "À venir" / "Passés" %>
-<%# Utilisation : render "shared/my_concerts", events: [@spotlight_event, *@other_events] %>
+<%# Concerts de l'utilisateur sur l'accueil : titre + pastilles "À venir" / "Passés" + billets %>
+<%# Utilisation : render "shared/my_concerts", events: [@spotlight_event, *@other_events], except: @spotlight_event %>
+<%# except (optionnel) : concert déjà affiché dans le bandeau "Votre prochain live", retiré de la liste mais compté %>
 
 <% today = Date.current %>
 <% max_per_tab = 4 %>
+<% except = local_assigns[:except] %>
 <%# À venir : aujourd'hui inclus, du plus proche au plus lointain (sans date = à la fin) %>
 <% upcoming = events.select { |event| event.date.nil? || event.date >= today }
                     .sort_by { |event| event.date || Date.new(9999) } %>
 <%# Passés : du plus récent au plus ancien %>
 <% past = events.select { |event| event.date.present? && event.date < today }
                 .sort_by(&:date).reverse %>
+<%# Ce qu'on affiche dans "À venir" : sans le concert du bandeau %>
+<% shown_upcoming = upcoming.reject { |event| event == except }.first(max_per_tab) %>
 
 <%# concert-tabs : après un changement d'onglet, fait défiler la page pour montrer la liste %>
 <div data-controller="concert-tabs" style="scroll-margin-top: 1rem; scroll-margin-bottom: 6rem;">
 
-  <%# Onglets Bootstrap : le changement d'onglet se fait sans recharger la page %>
-  <%# Les compteurs affichent le nombre total, même si on n'affiche que les 4 premiers %>
-  <ul class="nav nav-pills nav-fill mb-3 p-1 rounded-3 border border-secondary-subtle bg-body-tertiary" role="tablist">
-    <li class="nav-item" role="presentation">
-      <button class="nav-link active" type="button" role="tab"
-              data-bs-toggle="tab" data-bs-target="#concerts-upcoming"
-              aria-controls="concerts-upcoming" aria-selected="true">
-        À venir <span class="badge text-bg-dark ms-1"><%= upcoming.size %></span>
-      </button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button class="nav-link" type="button" role="tab"
-              data-bs-toggle="tab" data-bs-target="#concerts-past"
-              aria-controls="concerts-past" aria-selected="false">
-        Passés <span class="badge text-bg-dark ms-1"><%= past.size %></span>
-      </button>
-    </li>
-  </ul>
+  <%# Titre à gauche, pastilles à droite (Bootstrap gère le changement d'onglet sans recharger) %>
+  <div class="lives-head">
+    <h2 id="home-events-title" class="home-title">Mes lives</h2>
+    <ul class="nav lives-tabs" role="tablist">
+      <li role="presentation">
+        <button class="nav-link active" type="button" role="tab"
+                data-bs-toggle="tab" data-bs-target="#concerts-upcoming"
+                aria-controls="concerts-upcoming" aria-selected="true">
+          À venir · <%= upcoming.size %>
+        </button>
+      </li>
+      <li role="presentation">
+        <button class="nav-link" type="button" role="tab"
+                data-bs-toggle="tab" data-bs-target="#concerts-past"
+                aria-controls="concerts-past" aria-selected="false">
+          Passés · <%= past.size %>
+        </button>
+      </li>
+    </ul>
+  </div>
 
   <div class="tab-content">
-    <%# Onglet "À venir" (affiché par défaut) : les 4 plus proches, aujourd'hui compris %>
+    <%# Onglet "À venir" (affiché par défaut) %>
     <div class="tab-pane fade show active" id="concerts-upcoming" role="tabpanel">
-      <% if upcoming.any? %>
-        <div class="card-grid">
-          <% upcoming.first(max_per_tab).each_with_index do |event, index| %>
-            <%# Le prochain concert est mis en avant %>
-            <%= render "shared/event_card", event: event, spotlight: index.zero? %>
+      <% if shown_upcoming.any? %>
+        <div class="live-list">
+          <% shown_upcoming.each do |event| %>
+            <%= render "shared/live_ticket", event: event %>
           <% end %>
         </div>
+      <% elsif upcoming.any? %>
+        <p class="text-body-secondary">Votre prochain live est juste au-dessus. Utilisez la recherche pour en trouver d'autres.</p>
       <% else %>
         <p class="text-body-secondary">Aucun concert à venir. Utilisez la recherche pour trouver vos prochains lives.</p>
       <% end %>
@@ -50,9 +57,9 @@
     <%# Onglet "Passés" : les 4 plus récents %>
     <div class="tab-pane fade" id="concerts-past" role="tabpanel">
       <% if past.any? %>
-        <div class="card-grid">
+        <div class="live-list">
           <% past.first(max_per_tab).each do |event| %>
-            <%= render "shared/event_card", event: event %>
+            <%= render "shared/live_ticket", event: event %>
           <% end %>
         </div>
       <% else %>
@@ -61,4 +68,5 @@
     </div>
   </div>
 
+  <%= link_to "Voir tous mes lives →", lives_user_path(current_user), class: "lives-more" %>
 </div>

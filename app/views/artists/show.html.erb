@@ -4,47 +4,66 @@
   <i class="fa-solid fa-arrow-left"></i> Retour
 <% end %>
 
-<div class="page-stack">
-  <%# Photo: JamBase press photo, downloaded by AttachArtistPhotoJob when a concert is imported %>
-  <%= render "shared/hero", title: @artist.name, chip: @artist.genre, photo: @artist.photo, icon: "microphone-lines" %>
+<% photo = @artist.photo %>
+<% counts = [
+     (pluralize(@upcoming_events.size, "date à venir", plural: "dates à venir") if @upcoming_events.any?),
+     (pluralize(@past_events.size, "concert passé", plural: "concerts passés") if @past_events.any?)
+   ].compact %>
 
-  <div class="hero-actions">
+<div class="page-stack">
+  <%# Affiche (refonte) : même style que l'affiche de la page concert (.event-poster, pages/_event_show.scss) %>
+  <%# Photo : JamBase press photo, downloaded by AttachArtistPhotoJob when a concert is imported %>
+  <section class="<%= class_names("event-poster event-poster--alone", "event-poster--no-photo": !photo&.attached?) %>">
+    <% if photo&.attached? %>
+      <%= image_tag photo, class: "event-poster__photo", alt: "" %>
+    <% end %>
+    <div class="event-poster__overlay">
+      <% if @artist.genre.present? %>
+        <span class="artist-genre"><%= @artist.genre %></span>
+      <% end %>
+      <h1 class="event-poster__title"><%= @artist.name %></h1>
+      <% if counts.any? %>
+        <p class="artist-counts"><%= counts.join(" · ") %> sur Live Memories</p>
+      <% end %>
+    </div>
+  </section>
+
+  <div class="event-actions mt-0">
     <%# The search page also lists this artist's upcoming concerts found on JamBase, ready to be added %>
-    <%= link_to search_path(query: @artist.name, external: 1), class: "btn btn-success hero-actions__main" do %>
-      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Rechercher plus de concerts pour <%= @artist.name %>
+    <%= link_to search_path(query: @artist.name, external: 1), class: "btn btn-success" do %>
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Chercher d'autres dates
     <% end %>
   </div>
 
-  <% if @artist.bio.present? %>
-    <section>
-      <h2 class="section-title">À propos</h2>
-      <p class="mb-0 lh-lg"><%= @artist.bio %></p>
-    </section>
-  <% end %>
-
+  <%# Dates de la tournée : comme au dos d'un t-shirt de tournée %>
   <section>
-    <h2 class="section-title">Prochains concerts</h2>
+    <h2 class="event-h2">Dates de la tournée</h2>
     <% if @upcoming_events.any? %>
-      <div class="concert-tickets">
+      <div class="tour-dates">
         <% @upcoming_events.each do |event| %>
-          <%= render "shared/concert_ticket", event: event, title: event.concert_hall.name,
-                     details: [event.concert_hall.address_city], saved: @my_event_ids.include?(event.id) %>
+          <%= render "artists/tour_date", event: event, saved: @my_event_ids.include?(event.id) %>
         <% end %>
       </div>
     <% else %>
-      <p class="text-muted mb-0">Aucun concert à venir sur Live Memories pour le moment.</p>
+      <p class="text-body-secondary mb-0">Aucun concert à venir sur Live Memories pour le moment.</p>
     <% end %>
   </section>
 
   <% if @past_events.any? %>
     <section>
-      <h2 class="section-title">Concerts passés</h2>
-      <div class="concert-tickets concert-tickets--past">
+      <h2 class="event-h2 tour-dates__past-title">Déjà passé</h2>
+      <div class="tour-dates tour-dates--past">
         <% @past_events.each do |event| %>
-          <%= render "shared/concert_ticket", event: event, title: event.concert_hall.name,
-                     details: [event.concert_hall.address_city], saved: @my_event_ids.include?(event.id) %>
+          <%= render "artists/tour_date", event: event, saved: @my_event_ids.include?(event.id) %>
         <% end %>
       </div>
+    </section>
+  <% end %>
+
+  <% if @artist.bio.present? %>
+    <section>
+      <h2 class="event-h2">À propos</h2>
+      <p class="mb-0 lh-lg"><%= @artist.bio %></p>
     </section>
   <% end %>
 </div>

@@ -3,24 +3,28 @@
   <meta name="description" content="Actualités des concerts, guides des festivals et souvenirs de la communauté Live Memories.">
 <% end %>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-  <div>
-    <h1 class="fw-bold mb-1">Newsletter</h1>
-    <p class="text-muted mb-0">Actualités des concerts, guides des festivals et souvenirs de la communauté.</p>
+<%# Newsletter (refonte, maquette "Newsletter") : façon fanzine, un article à la une puis les autres en colonnes %>
+<div class="news-head">
+  <h1 class="news-head__title">Newsletter</h1>
+  <div class="news-head__side">
+    <p class="mb-0">Actualités des concerts, guides des festivals et souvenirs de la communauté.</p>
+    <% if policy(Article).create? %>
+      <%= link_to "Nouvel article", new_article_path, class: "btn btn-success news-head__btn" %>
+    <% end %>
   </div>
-  <% if policy(Article).create? %>
-    <%= link_to "Nouvel article", new_article_path, class: "btn btn-primary" %>
-  <% end %>
 </div>
 
 <% if @articles.any? %>
-  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-    <% @articles.each do |article| %>
-      <div class="col">
-        <%= render "articles/card", article: article %>
-      </div>
-    <% end %>
-  </div>
+  <% featured, *others = @articles.to_a %>
+  <%= render "articles/feature", article: featured %>
+
+  <% if others.any? %>
+    <div class="news-grid">
+      <% others.each do |article| %>
+        <%= render "articles/tile", article: article %>
+      <% end %>
+    </div>
+  <% end %>
 <% else %>
   <div class="text-center text-muted py-5">
     <p class="mb-0">Aucun article pour le moment. Revenez bientôt !</p>

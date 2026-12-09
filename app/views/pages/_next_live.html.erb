@@ -1,0 +1,59 @@
+<%# Bandeau "Votre prochain live" en haut de l'accueil connecté (maquette : bloc "Ce soir") %>
+<%# Utilisation : render "pages/next_live", event: @spotlight_event %>
+<%# Ne s'affiche que si le concert a une date, aujourd'hui ou plus tard %>
+<% if event&.date.present? && event.date >= Date.current %>
+  <% days_left = (event.date - Date.current).to_i %>
+  <% headliner = event.event_artists.find(&:headliner)&.artist || event.artists.first %>
+  <% going = event.calendars.count %>
+  <% details = [
+       event.concert_hall&.name,
+       event.concert_hall&.address_city,
+       headliner&.genre,
+       (pluralize(going, "membre y va", plural: "membres y vont") if going.positive?)
+     ].compact_blank.join(" · ") %>
+  <%# Même règle que le REC de la barre (shared/_navbar) : caméra ouverte 1h avant le début %>
+  <% camera_on = days_left.zero? && concert_in_progress?(event) %>
+
+  <section class="next-live">
+    <div class="next-live__main">
+      <span class="next-live__kicker">
+        <span class="next-live__dot" aria-hidden="true"></span>
+        <%= days_left.zero? ? "Ce soir · vous y allez" : "Votre prochain live · J-#{days_left}" %>
+      </span>
+
+      <%= link_to event_path(event), class: "next-live__link stretched-link" do %>
+        <h1 class="next-live__title"><%= event.title %></h1>
+      <% end %>
+
+      <% if details.present? %>
+        <p class="next-live__details"><%= details %></p>
+      <% end %>
+
+      <div class="next-live__actions">
+        <% if camera_on %>
+          <%# Ouvre la caméra de la navbar (camera_trigger_controller.js) %>
+          <%= link_to new_event_media_path(event), class: "next-live__btn next-live__btn--rec",
+                      data: { controller: "camera-trigger", action: "camera-trigger#open" } do %>
+            <span class="next-live__btn-dot" aria-hidden="true"></span>
+            Filmer un souvenir
+          <% end %>
+        <% else %>
+          <%= link_to event_path(event), class: "next-live__btn next-live__btn--rec" do %>
+            <span class="next-live__btn-dot" aria-hidden="true"></span>
+            Voir le concert
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+    <%# Talon du billet, à droite : jour de la semaine, date, heure %>
+    <div class="next-live__stub">
+      <span class="next-live__weekday"><%= l(event.date, format: "%A").capitalize %></span>
+      <span class="next-live__day"><%= event.date.strftime("%d") %></span>
+      <span class="next-live__month"><%= l(event.date, format: "%b %Y") %></span>
+      <% if event.start_time %>
+        <span class="next-live__time">Début <%= event.start_time.strftime("%H:%M") %></span>
+      <% end %>
+    </div>
+  </section>
+<% end %>

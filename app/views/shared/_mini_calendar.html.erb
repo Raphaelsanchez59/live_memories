@@ -11,7 +11,7 @@
 <%= turbo_frame_tag "mini_calendar", class: "mini-calendar-frame" do %>
   <div class="mini-calendar">
     <div class="mini-calendar__header">
-      <h3 class="mini-calendar__month"><%= l(month, format: "%B %Y").capitalize %></h3>
+      <h3 class="mini-calendar__month"><%= l(month, format: "%B").capitalize %> <span class="mini-calendar__year"><%= month.year %></span></h3>
       <div class="mini-calendar__nav">
         <% unless month == Date.current.beginning_of_month %>
           <%= link_to "Aujourd'hui", url_for(month: nil), class: "mini-calendar__today-link" %>
@@ -61,15 +61,13 @@
     </table>
   </div>
 
+  <%# Légende sur une ligne : concert à venir, passé, concert ce soir, date du jour %>
   <div class="mini-calendar__legend">
     <div class="mini-calendar__legend-row">
-      <span>Concerts&nbsp;:</span>
-      <span><span class="mini-calendar__swatch mini-calendar__swatch--concert"></span>à venir</span>
+      <span><span class="mini-calendar__swatch mini-calendar__swatch--concert"></span>concert</span>
       <span><span class="mini-calendar__swatch mini-calendar__swatch--past"></span>passé</span>
-      <span><span class="mini-calendar__swatch mini-calendar__swatch--today-concert"></span>aujourd'hui</span>
-    </div>
-    <div class="mini-calendar__legend-row">
-      <span><span class="mini-calendar__swatch mini-calendar__swatch--today"></span>Aujourd'hui</span>
+      <span><span class="mini-calendar__swatch mini-calendar__swatch--today-concert"></span>ce soir</span>
+      <span><span class="mini-calendar__swatch mini-calendar__swatch--today"></span>aujourd'hui</span>
     </div>
   </div>
 <% end %>

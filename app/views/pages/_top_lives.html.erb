@@ -1,0 +1,33 @@
+<%# Classement des concerts les plus suivis (maquette "Le top Live Memories") %>
+<%# Utilisation : render "pages/top_lives", events: @popular_events, saved_ids: @popular_saved_ids %>
+<%# events vient de Event.most_followed : chaque concert a un attendees_count calculé par la requête %>
+<% max = events.map { |event| event.attendees_count.to_i }.max.to_i %>
+
+<ol class="top-lives">
+  <% events.each_with_index do |event, index| %>
+    <% count = event.attendees_count.to_i %>
+    <% going = saved_ids.include?(event.id) %>
+    <% where = [event.concert_hall&.name, event.concert_hall&.address_city].compact_blank.join(", ") %>
+    <% meta = [
+         (l(event.date, format: "%-d %b") if event.date),
+         where.presence,
+         pluralize(count, "inscrit", plural: "inscrits")
+       ].compact.join(" · ") %>
+    <li>
+      <%= link_to event_path(event), class: "top-lives__row" do %>
+        <span class="top-lives__rank"><%= format("%02d", index + 1) %></span>
+        <span class="top-lives__body">
+          <span class="top-lives__title"><%= event.title %></span>
+          <span class="top-lives__meta"><%= meta %></span>
+        </span>
+        <%# Barre proportionnelle au nombre d'inscrits (le 1er = barre pleine) %>
+        <span class="top-lives__bar" aria-hidden="true">
+          <span style="width: <%= max.positive? ? (count * 100 / max) : 0 %>%"></span>
+        </span>
+        <span class="top-lives__status <%= 'top-lives__status--going' if going %>">
+          <%= going ? "✓ J'y vais" : "+ Y aller" %>
+        </span>
+      <% end %>
+    </li>
+  <% end %>
+</ol>

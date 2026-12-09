@@ -1,22 +1,62 @@
-<%# Home page for visitors (not signed in): app presentation + search bar. No navbar. %>
+<%# Home page for visitors (not signed in). No navbar. %>
+<%# Refonte : la promesse en grand, la recherche, et les concerts les plus suivis présentés comme des billets %>
 <div class="welcome">
-  <%= image_tag "logo-b.svg", alt: "Live Memories", width: 96, height: 96, class: "welcome__logo" %>
+  <header class="welcome__bar">
+    <span class="welcome__brand">
+      <%= image_tag "logo-b.svg", alt: "", width: 44, height: 44 %>
+      <span>Live Memories</span>
+    </span>
+    <%= link_to "Se connecter", new_user_session_path, class: "welcome__signin" %>
+  </header>
 
-  <h1 class="welcome__title">Vibrons ensemble.</h1>
-  <p class="welcome__lead">
-    Rencontrez celles et ceux qui partagent votre passion pour la musique.
-  </p>
-  <p class="welcome__text">
-    Live Memories, c'est votre carnet de concerts : trouvez les prochains lives près de chez vous,
-    ajoutez-les à votre calendrier et gardez les photos et vidéos de vos meilleurs souvenirs.
-  </p>
+  <div class="welcome__grid">
+    <div class="welcome__intro">
+      <p class="welcome__live">
+        <span class="welcome__dot" aria-hidden="true"></span>
+        <%= pluralize(@upcoming_count, "concert à venir", plural: "concerts à venir") %>
+      </p>
+      <h1 class="welcome__title">Vibrons<br><span>ensemble.</span></h1>
+      <p class="welcome__lead">Rencontrez celles et ceux qui partagent votre passion pour la musique.</p>
+      <p class="welcome__text">
+        Live Memories, c'est votre carnet de concerts : trouvez les prochains lives près de chez vous,
+        ajoutez-les à votre calendrier et gardez les photos et vidéos de vos meilleurs souvenirs.
+      </p>
 
-  <div class="welcome__search">
-    <%= render "shared/searchbar" %>
-  </div>
+      <div class="welcome__search">
+        <%= render "shared/searchbar" %>
+      </div>
 
-  <div class="welcome__actions">
-    <%= link_to "Créer un compte", new_user_registration_path, class: "btn btn-primary" %>
-    <%= link_to "Se connecter", new_user_session_path, class: "btn btn-outline-light" %>
+      <div class="welcome__actions">
+        <%= link_to "Créer un compte", new_user_registration_path, class: "btn btn-primary" %>
+        <%= link_to "Voir les concerts", search_path, class: "btn btn-outline-light" %>
+      </div>
+    </div>
+
+    <%# Les concerts les plus suivis, en billets (talon avec la date, perforation, artiste, salle, inscrits) %>
+    <% if @popular_events.present? %>
+      <ol class="welcome__tickets" aria-label="Les concerts les plus suivis sur Live Memories">
+        <% @popular_events.each do |event| %>
+          <li>
+            <%= link_to event_path(event), class: "welcome-ticket" do %>
+              <span class="welcome-ticket__stub">
+                <% if event.date %>
+                  <strong><%= event.date.strftime("%d") %></strong>
+                  <small><%= l(event.date, format: "%b") %></small>
+                <% else %>
+                  <small>Bientôt</small>
+                <% end %>
+              </span>
+              <span class="welcome-ticket__body">
+                <strong><%= event.title %></strong>
+                <small>
+                  <%= [event.concert_hall.name, event.concert_hall.address_city].compact_blank.join(" · ") %>
+                  · <%= pluralize(event.attendees_count, "inscrit") %>
+                </small>
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    <% end %>
   </div>
 </div>

@@ -1,0 +1,103 @@
+// Page artiste (refonte, maquette "Artiste") — app/views/artists/show.html.erb + artists/_tour_date
+// L'affiche réutilise .event-poster (pages/_event_show.scss).
+
+// Affiche seule (pas de bande billet dessous) : coins arrondis partout
+.event-poster--alone {
+  border-radius: 20px;
+  border-bottom: 1px solid var(--lm-card-border);
+}
+
+// Genre : pastille blanche au-dessus du nom
+.artist-genre {
+  padding: .3rem .8rem;
+  border-radius: 999px;
+  background: #f3f5f3;
+  color: #0a0a0a;
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.artist-counts {
+  margin: .75rem 0 0;
+  font-size: 1.05rem;
+  color: rgba(255, 255, 255, .8);
+}
+
+// ---------- Dates de la tournée ----------
+.tour-dates {
+  border-top: 2px solid var(--lm-heading); // trait épais, comme sur un t-shirt de tournée
+}
+
+.tour-dates--past { border-top-width: 1px; border-top-color: var(--lm-card-border); }
+
+.tour-dates__past-title { opacity: .45; }
+
+.tour-date {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) 130px;
+  gap: 20px;
+  align-items: center;
+  padding: 16px 4px;
+  border-bottom: 1px solid var(--lm-card-border);
+  color: var(--lm-heading);
+  text-decoration: none;
+  transition: background-color .2s ease;
+
+  &:hover {
+    color: var(--lm-heading);
+    background: rgba(255, 255, 255, .03);
+  }
+}
+
+.tour-date__date,
+.tour-date__city {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.tour-date__date { color: var(--lm-accent); }
+.tour-date--tonight .tour-date__date { color: var(--lm-red); }
+
+.tour-date__body { min-width: 0; }
+
+.tour-date__city { display: block; }
+
+.tour-date__hall {
+  display: block;
+  margin-top: 4px;
+  font-size: .875rem;
+  opacity: .75;
+}
+
+.tour-date__status {
+  justify-self: end;
+  font-size: .875rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: .8;
+}
+
+.tour-date__status--going {
+  color: var(--lm-accent);
+  opacity: 1;
+}
+
+// Concerts passés : tout en gris, sauf "✓ J'y étais"
+.tour-date--past {
+  color: var(--lm-placeholder);
+
+  .tour-date__date { color: inherit; }
+  &:hover { color: var(--lm-heading); }
+}
+
+// Téléphone : colonne de date plus étroite, textes plus petits
+@media (max-width: 575.98px) {
+  .tour-date {
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .tour-date__date,
+  .tour-date__city { font-size: 1.15rem; }
+}

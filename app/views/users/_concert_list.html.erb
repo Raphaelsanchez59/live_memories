@@ -1,24 +1,20 @@
-<%# Concerts d'un membre en billets (shared/concert_ticket) : profil et page "Mes lives" %>
+<%# Concerts d'un membre en billets (refonte : shared/_live_ticket, comme "Mes lives" sur l'accueil) %>
 <%# Utilisation : render "users/concert_list", user: @user, events: @past_events, past: true,
                          saved_ids: @my_event_ids, memories_by_event: @memories_by_event,
                          empty_message: "Aucun concert passé pour le moment." %>
-<%# Concerts à venir : le prochain est mis en avant sur toute la largeur, comme sur l'accueil %>
-<%# memories_by_event : seulement pour les concerts passés (nombre de photos du membre par concert) %>
+<%# À droite du billet : passé → nombre de photos du membre ; profil d'un autre → "✓ Moi aussi" si j'y vais ; sinon J-x %>
 <% memories_by_event = local_assigns.fetch(:memories_by_event, {}) %>
-<%# Sur son propre profil, tous les concerts sont dans son calendrier : badge inutile %>
 <% own_profile = user == current_user %>
 
 <% if events.any? %>
-  <div class="<%= class_names("concert-tickets", "concert-tickets--past": past) %>">
-    <% events.each_with_index do |event, index| %>
-      <% details = [event.concert_hall.name, event.concert_hall.address_city] %>
-      <% if past %>
-        <%# plural: obligatoire, Rails ne connaît pas le pluriel français %>
-        <% details << pluralize(memories_by_event[event.id] || 0, "photo", plural: "photos") %>
-      <% end %>
-      <%= render "shared/concert_ticket", event: event, title: event.title, details: details,
-                 saved: !own_profile && saved_ids.include?(event.id),
-                 spotlight: !past && index.zero? %>
+  <div class="live-list">
+    <% events.each do |event| %>
+      <% right = if !own_profile && saved_ids.include?(event.id)
+                   past ? "✓ Moi aussi" : "✓ Moi aussi"
+                 elsif past
+                   "📷 #{memories_by_event[event.id] || 0}"
+                 end %>
+      <%= render "shared/live_ticket", event: event, right: right %>
     <% end %>
   </div>
 <% else %>
