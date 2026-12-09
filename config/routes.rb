@@ -8,7 +8,6 @@ Rails.application.routes.draw do
         patch :app_installed
         patch :theme
       end
-      resources :media, only: :destroy, module: :users
       resource :follow, only: [:create, :destroy]
       resources :connections, only: :index, module: :users
     end
