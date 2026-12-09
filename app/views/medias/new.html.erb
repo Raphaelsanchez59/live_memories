@@ -8,7 +8,8 @@
 
 <% if from_draft %>
   <%# ── Publication d'un brouillon : pas d'éditeur, le fichier est déjà retouché ── %>
-  <%= simple_form_for @media, url: event_medias_path(@event), method: :post do |f| %>
+  <%= simple_form_for @media, url: event_medias_path(@event), method: :post,
+        html: { data: { turbo_action: "replace" } } do |f| %> <%# replace : cette page sort de l'historique après publication (#151) %>
     <%= hidden_field_tag :draft_id, @draft.id %>
 
     <div class="mb-3">

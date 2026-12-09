@@ -71,7 +71,12 @@ class MediasController < ApplicationController
   def set_draft
     return if params[:draft_id].blank?
 
-    @draft = policy_scope(Draft).where(event_id: @event.id).find(params[:draft_id])
+    @draft = policy_scope(Draft).where(event_id: @event.id).find_by(id: params[:draft_id])
+    # Brouillon déjà publié (supprimé) : retour aux brouillons au lieu d'une erreur (#151)
+    return if @draft
+
+    skip_authorization
+    redirect_to drafts_path(event_id: @event.id), notice: "Ce brouillon a déjà été publié."
   end
 
   def media_params
