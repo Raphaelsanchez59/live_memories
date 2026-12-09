@@ -1,48 +1,55 @@
-<%# Nouveau groupe : nom (facultatif) + membres à cocher, parmi mes abonnés et abonnements %>
-<%# Chaque membre reçoit une invitation dans ses "Demandes" (les Amis sont ajoutés directement) %>
+<%# Nouveau groupe (refonte, même style que la boîte de réception) : nom (facultatif) + membres à cocher %>
+<%# Parmi mes abonnés et abonnements. Chaque membre reçoit une invitation dans ses "Demandes" (les Amis sont ajoutés directement) %>
 <% content_for :title, "Nouveau groupe" %>
 
-<div class="container py-3 d-flex flex-column gap-3" style="max-width: 640px;">
-  <div class="d-flex align-items-center gap-2">
-    <%= link_to conversations_path, class: "text-reset text-decoration-none d-flex align-items-center justify-content-center",
-          style: "width: 32px; height: 44px;", aria: { label: "Retour aux messages" },
+<div class="inbox">
+  <div class="inbox__head">
+    <%= link_to conversations_path, class: "inbox__back", aria: { label: "Retour aux messages" },
           data: { controller: "back", action: "back#go" } do %>
-      <i class="fa-solid fa-chevron-left fs-5"></i>
+      <i class="fa-solid fa-chevron-left"></i>
     <% end %>
-    <h1 class="h5 fw-bold mb-0">Nouveau groupe</h1>
+    <h1 class="inbox__title">Nouveau groupe</h1>
   </div>
 
   <% if @candidates.empty? %>
-    <p class="text-body-secondary text-center py-5 mb-0">
+    <p class="inbox__empty">
       Abonne-toi à des membres (ou laisse-les s'abonner à toi) pour pouvoir créer un groupe avec eux.
     </p>
   <% else %>
-    <%= form_with scope: :group, url: conversations_path, class: "d-flex flex-column gap-3" do |f| %>
-      <div>
-        <%= f.label :title, "Nom du groupe (facultatif)", class: "form-label small" %>
-        <%= f.text_field :title, class: "form-control", placeholder: "Ex. : La team Orelsan", maxlength: 60 %>
+    <%= form_with scope: :group, url: conversations_path, class: "group-form" do |f| %>
+      <%# Nom du groupe : grand champ arrondi, comme la recherche de Messages %>
+      <label class="inbox__search">
+        <i class="fa-solid fa-users" aria-hidden="true"></i>
+        <%= f.text_field :title, placeholder: "Nom du groupe (facultatif), ex. : La team Orelsan", maxlength: 60,
+              aria: { label: "Nom du groupe (facultatif)" } %>
+      </label>
+
+      <p class="group-form__label">Membres · au moins 2</p>
+
+      <%# Chaque ligne est un <label> : toute la ligne coche le membre ; cochée = surlignée en vert (CSS :has) %>
+      <div class="inbox__list group-form__list">
+        <% @candidates.each do |member| %>
+          <label class="inbox-row group-pick">
+            <%= render "users/avatar", user: member, size: 52, editable: false %>
+            <span class="inbox-row__body">
+              <span class="inbox-row__name"><%= member.nickname %></span>
+              <% if member.address_city.present? %>
+                <span class="inbox-row__preview"><%= member.address_city %></span>
+              <% end %>
+            </span>
+            <%= check_box_tag "group[user_ids][]", member.id, false, class: "group-pick__input",
+                  id: "member_#{member.id}", aria: { label: "Ajouter #{member.nickname}" } %>
+            <span class="group-pick__check" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+          </label>
+        <% end %>
       </div>
 
-      <div>
-        <p class="form-label small mb-2">Membres (au moins 2)</p>
-        <div class="d-flex flex-column gap-2">
-          <% @candidates.each do |member| %>
-            <label class="dm-inbox-row mb-0" style="cursor: pointer;">
-              <%= render "users/avatar", user: member, size: 44, editable: false %>
-              <span class="flex-grow-1 min-w-0">
-                <span class="d-block fw-semibold text-truncate"><%= member.nickname %></span>
-                <% if member.address_city.present? %>
-                  <span class="d-block small text-body-secondary text-truncate"><%= member.address_city %></span>
-                <% end %>
-              </span>
-              <%= check_box_tag "group[user_ids][]", member.id, false, class: "form-check-input fs-5 m-0 flex-shrink-0",
-                    id: "member_#{member.id}", aria: { label: "Ajouter #{member.nickname}" } %>
-            </label>
-          <% end %>
-        </div>
+      <%# Bouton collé en bas sur téléphone ; le nombre de membres cochés est compté en CSS (.group-form__count) %>
+      <div class="group-form__bar">
+        <button type="submit" class="group-form__submit">
+          Créer le groupe<span class="group-form__count"></span>
+        </button>
       </div>
-
-      <%= f.submit "Créer le groupe", class: "btn btn-success" %>
     <% end %>
   <% end %>
 </div>

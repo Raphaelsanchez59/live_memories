@@ -1,10 +1,8 @@
-<%# app/views/medias/_editor.html.erb — éditeur partagé par new et edit %>
+<%# app/views/medias/_editor.html.erb — éditeur partagé par medias/new, medias/edit et drafts/edit (refonte) %>
 <%= stylesheet_link_tag "https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css" %>
 
 <style>
   .cropper-container img { filter: var(--media-filter, none); }
-  .media-editor video { max-width: 100%; max-height: 60vh; }
-  .media-editor .filter-bar { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .5rem; }
 </style>
 
 <%# Paramètres d'édition : lus par le contrôleur, jamais stockés en base %>
@@ -12,36 +10,81 @@
 <%= hidden_field_tag "edit[trim_start]", nil,    data: { media_editor_target: "startField" } %>
 <%= hidden_field_tag "edit[trim_end]",   nil,    data: { media_editor_target: "endField" } %>
 
-<div class="media-editor card p-3 mb-3" data-media-editor-target="editor" hidden>
+<%# Filtres : ⚠️ mêmes valeurs CSS que FILTERS dans media_editor_controller.js (et MediaProcessor::FILTERS côté Ruby) %>
+<% filters = {
+     "none"     => ["Original",     "none"],
+     "bw"       => ["Noir & blanc", "grayscale(1)"],
+     "sepia"    => ["Sépia",        "sepia(0.8)"],
+     "vintage"  => ["Vintage",      "sepia(0.4) contrast(1.1) saturate(1.3) hue-rotate(-10deg)"],
+     "cool"     => ["Froid",        "saturate(1.1) hue-rotate(15deg) brightness(1.05)"],
+     "warm"     => ["Chaud",        "sepia(0.25) saturate(1.4) brightness(1.05)"],
+     "contrast" => ["Contraste",    "contrast(1.4) saturate(1.2)"]
+   } %>
 
-  <div data-media-editor-target="imageBox" hidden>
-    <div style="max-height: 60vh;">
+<%# Les pastilles et vignettes sont des boutons radio (le choix actif reste surligné, sans JavaScript).
+    form="media-editor-ui" : rattachées à un formulaire qui n'existe pas, elles ne sont pas envoyées au serveur %>
+<div class="media-editor editor" data-media-editor-target="editor" hidden>
+
+  <%# Photo : recadrage (Cropper.js) %>
+  <div class="editor__stage" data-media-editor-target="imageBox" hidden>
+    <div class="editor__canvas">
       <img data-media-editor-target="image" alt="Aperçu" style="max-width:100%; display:block;">
     </div>
-    <div class="btn-group btn-group-sm my-2" role="group" aria-label="Format du recadrage">
-      <button type="button" class="btn btn-outline-secondary" data-action="media-editor#ratio" data-media-editor-ratio-param="0">Libre</button>
-      <button type="button" class="btn btn-outline-secondary" data-action="media-editor#ratio" data-media-editor-ratio-param="1">1:1</button>
-      <button type="button" class="btn btn-outline-secondary" data-action="media-editor#ratio" data-media-editor-ratio-param="0.8">4:5</button>
-      <button type="button" class="btn btn-outline-secondary" data-action="media-editor#ratio" data-media-editor-ratio-param="1.7778">16:9</button>
-      <button type="button" class="btn btn-outline-secondary" data-action="media-editor#rotate"><i class="fa-solid fa-rotate-right"></i></button>
+    <div class="editor__tools">
+      <%# Formats : visibles seulement en rognant (classe is-cropping posée par le contrôleur) %>
+      <div class="editor__ratios" role="radiogroup" aria-label="Format du recadrage">
+        <% [["Libre", 0], ["1:1", 1], ["4:5", 0.8], ["16:9", 1.7778]].each_with_index do |(label, ratio), index| %>
+          <label class="editor__ratio">
+            <input type="radio" name="editor_ratio" form="media-editor-ui" <%= "checked" if index.zero? %>
+                   data-action="change->media-editor#ratio" data-media-editor-ratio-param="<%= ratio %>">
+            <span><%= label %></span>
+          </label>
+        <% end %>
+      </div>
+      <div class="editor__buttons">
+        <%# Hors rognage : Rogner + Pivoter %>
+        <button type="button" class="editor__pill editor__when-idle" data-action="media-editor#startCrop">
+          <i class="fa-solid fa-crop-simple"></i> Rogner
+        </button>
+        <button type="button" class="editor__rotate editor__when-idle" data-action="media-editor#rotate" aria-label="Pivoter">
+          <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <%# En rognant : Annuler + Appliquer %>
+        <button type="button" class="editor__pill editor__when-cropping" data-action="media-editor#cancelCrop">Annuler</button>
+        <button type="button" class="editor__pill editor__pill--apply editor__when-cropping" data-action="media-editor#applyCrop">
+          <i class="fa-solid fa-check"></i> Appliquer
+        </button>
+      </div>
     </div>
   </div>
 
-  <div data-media-editor-target="videoBox" hidden>
-    <video data-media-editor-target="video" controls playsinline muted></video>
-    <div class="mt-2">
-      <label class="form-label mb-0">Début : <strong data-media-editor-target="startLabel">0:00.0</strong></label>
+  <%# Vidéo : découpe début / fin %>
+  <div class="editor__stage" data-media-editor-target="videoBox" hidden>
+    <video class="editor__video" data-media-editor-target="video" controls playsinline muted></video>
+    <div class="editor__trim">
+      <label>Début : <strong data-media-editor-target="startLabel">0:00.0</strong></label>
       <input type="range" class="form-range" value="0" data-media-editor-target="start" data-action="input->media-editor#trim">
-      <label class="form-label mb-0">Fin : <strong data-media-editor-target="endLabel">0:00.0</strong></label>
+      <label>Fin : <strong data-media-editor-target="endLabel">0:00.0</strong></label>
       <input type="range" class="form-range" value="0" data-media-editor-target="end" data-action="input->media-editor#trim">
     </div>
   </div>
 
-  <div class="filter-bar mt-2">
-    <% { "none" => "Original", "bw" => "Noir & blanc", "sepia" => "Sépia", "vintage" => "Vintage",
-         "cool" => "Froid", "warm" => "Chaud", "contrast" => "Contraste" }.each do |key, label| %>
-      <button type="button" class="btn btn-sm btn-outline-primary"
-              data-action="media-editor#filter" data-media-editor-name-param="<%= key %>"><%= label %></button>
+  <%# Filtres : une vignette de la photo par filtre (--editor-preview, posée par le contrôleur) %>
+  <div class="editor__row">
+    <p class="editor__label">Filtres</p>
+    <%# Retour à la photo ou vidéo d'origine (rognage, rotation, filtre, découpe) %>
+    <button type="button" class="editor__reset" data-action="media-editor#resetEdits">
+      <i class="fa-solid fa-rotate-left"></i> Réinitialiser
+    </button>
+  </div>
+  <div class="editor__filters" role="radiogroup" aria-label="Filtre">
+    <% filters.each_with_index do |(key, (label, css)), index| %>
+      <label class="editor__filter">
+        <input type="radio" name="editor_filter" form="media-editor-ui" <%= "checked" if index.zero? %>
+               data-action="change->media-editor#filter" data-media-editor-name-param="<%= key %>">
+        <span class="editor__filter-preview" style="filter: <%= css %>"></span>
+        <span class="editor__filter-name"><%= label %></span>
+      </label>
     <% end %>
   </div>
 </div>

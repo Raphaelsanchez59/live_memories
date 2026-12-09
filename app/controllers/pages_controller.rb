@@ -2,8 +2,12 @@ class PagesController < ApplicationController
   skip_before_action :authenticate_user!, only: [:home]
 
   def home
-    # Visitors only see the welcome text and the search bar: no need to load events for them
-    return unless user_signed_in?
+    # Visitors: welcome page with the most followed upcoming concerts (as tickets) and the number of upcoming concerts
+    unless user_signed_in?
+      @popular_events = Event.most_followed(4)
+      @upcoming_count = Event.where(date: Date.current..).count
+      return
+    end
 
     # Only the concerts the user added to their calendar (a class method called on a relation
     # runs inside that relation: spotlight_and_others only sees current_user.events)

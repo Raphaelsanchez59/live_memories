@@ -2,7 +2,7 @@
 <%# Utilisation : render "shared/media_tile", media: media, show_author: true %>
 <% show_author = local_assigns.fetch(:show_author, false) %>
 
-<div class="col">
+<div class="col <%= "media-tile--big-#{local_assigns[:big]}" if local_assigns[:big] %>">
   <%= link_to event_media_path(media.event, media), class: "d-block position-relative ratio ratio-1x1 overflow-hidden",
         data: { turbo_frame: "modal", turbo_action: "advance" }, aria: { label: "Souvenir de #{media.user.nickname}" } do %>
     <% if media.media_type == "video" %>

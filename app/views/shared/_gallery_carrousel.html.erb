@@ -1,4 +1,8 @@
-<% medias = event.medias.includes(file_attachment: :blob).select { |medium| medium.file.attached? } %>
+<%# Les 5 médias les plus aimés du concert (likes polymorphes), du plus aimé au moins aimé %>
+<% medias = event.medias.left_joins(:likes).group(:id)
+                 .select("#{Media.table_name}.*, COUNT(likes.id) AS likes_total")
+                 .order("likes_total DESC", created_at: :desc).limit(5)
+                 .with_attached_file.select { |medium| medium.file.attached? } %>
 <% if medias.any? %>
   <div id="eventGalleryCarousel" class="carousel slide event-gallery-carousel"
         data-controller="carousel-video"
@@ -22,6 +26,7 @@
     <div class="carousel-inner" data-action="scroll->carousel-video#updateCounter scroll->carousel-video#fitHeight">
       <% medias.each_with_index do |medium, index| %>
         <div class="carousel-item <%= 'active' if index.zero? %>">
+          <span class="event-gallery-carousel__likes">♥ <%= medium.likes_total %></span>
           <% if medium.file.video? %>
             <%# Instagram-like preview: muted loop, played by Stimulus when its slide is visible; tap opens the show %>
             <div class="position-relative">

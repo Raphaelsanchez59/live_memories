@@ -1,45 +1,43 @@
-<%# Boîte de réception façon Instagram (sans les stories) %>
-<%# Recherche instantanée · onglets Messages / Demandes (vrais liens ?tab=demandes) · cartes : avatar ou icône groupe, nom, aperçu · heure, non lu %>
+<%# Boîte de réception (refonte, maquette "Messages") %>
+<%# Recherche instantanée · onglets Messages / Demandes (vrais liens ?tab=demandes) · lignes : avatar ou icône groupe, nom, aperçu, heure, non lu %>
 <% content_for :title, "Messages" %>
 <% tab = params[:tab] == "demandes" ? "demandes" : "messages" %>
 <% list = tab == "demandes" ? @requests : @conversations %>
 
-<div class="container py-3 d-flex flex-column gap-3" style="max-width: 640px;" data-controller="list-filter">
-  <%# En-tête : ‹ + mon pseudo + ✎ nouveau groupe %>
-  <div class="d-flex align-items-center gap-2">
-    <%= link_to root_path, class: "text-reset text-decoration-none d-flex align-items-center justify-content-center",
-          style: "width: 32px; height: 44px;", aria: { label: "Retour à l'accueil" } do %>
-      <i class="fa-solid fa-chevron-left fs-5"></i>
+<div class="inbox" data-controller="list-filter">
+  <%# En-tête : ‹ (accueil) + grand titre + ✎ nouveau groupe %>
+  <div class="inbox__head">
+    <%= link_to root_path, class: "inbox__back", aria: { label: "Retour à l'accueil" } do %>
+      <i class="fa-solid fa-chevron-left"></i>
     <% end %>
-    <h1 class="h5 fw-bold mb-0 flex-grow-1"><%= current_user.nickname %></h1>
-    <%= link_to new_conversation_path, class: "text-reset text-decoration-none d-flex align-items-center justify-content-center",
-          style: "width: 44px; height: 44px;", title: "Nouveau groupe", aria: { label: "Nouveau groupe" } do %>
-      <i class="fa-regular fa-pen-to-square fs-5"></i>
+    <h1 class="inbox__title">Messages</h1>
+    <%= link_to new_conversation_path, class: "inbox__new", title: "Nouveau groupe", aria: { label: "Nouveau groupe" } do %>
+      <i class="fa-regular fa-pen-to-square"></i>
     <% end %>
   </div>
 
   <%# Recherche : filtre instantané sur le nom et le dernier message (controller "list-filter") %>
-  <div class="position-relative">
-    <i class="fa-solid fa-magnifying-glass position-absolute top-50 translate-middle-y text-body-secondary" style="left: 1rem;" aria-hidden="true"></i>
-    <input type="search" class="form-control rounded-pill bg-body-tertiary border-0 ps-5" placeholder="Rechercher"
-           aria-label="Rechercher une conversation"
+  <label class="inbox__search">
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input type="search" placeholder="Rechercher" aria-label="Rechercher une conversation"
            data-list-filter-target="input" data-action="input->list-filter#filter">
-  </div>
+  </label>
 
-  <%# Onglets en pastilles %>
-  <nav class="nav nav-pills gap-2" aria-label="Messages et demandes">
+  <%# Onglets en pastilles (le nombre de demandes en badge rouge) %>
+  <nav class="inbox__tabs" aria-label="Messages et demandes">
     <%= link_to "Messages", conversations_path,
-          class: "nav-link rounded-pill py-1 px-3 #{tab == 'messages' ? 'active' : 'bg-body-tertiary text-body'}",
+          class: ["inbox__tab", ("is-active" if tab == "messages")],
           aria: { current: ("page" if tab == "messages") }, data: { turbo_action: "replace" } %>
     <%= link_to conversations_path(tab: "demandes"),
-          class: "nav-link rounded-pill py-1 px-3 #{tab == 'demandes' ? 'active' : 'bg-body-tertiary text-body'}",
+          class: ["inbox__tab", ("is-active" if tab == "demandes")],
           aria: { current: ("page" if tab == "demandes") }, data: { turbo_action: "replace" } do %>
-      Demandes<%= " · #{@requests.size}" if @requests.any? %>
+      Demandes
+      <% if @requests.any? %><span class="inbox__badge"><%= @requests.size %></span><% end %>
     <% end %>
   </nav>
 
   <% if list.empty? %>
-    <p class="text-body-secondary text-center py-5 mb-0">
+    <p class="inbox__empty">
       <% if tab == "demandes" %>
         Aucune demande de message.
       <% else %>
@@ -47,47 +45,43 @@
       <% end %>
     </p>
   <% else %>
-    <div class="d-flex flex-column gap-2">
+    <div class="inbox__list">
       <% list.each do |conversation| %>
         <% others = conversation.other_users(current_user).to_a %>
         <% last = conversation.last_message %>
         <% group = conversation.group? %>
         <% next unless last || group %>
         <% unread = conversation.participant_for(current_user)&.unread? %>
-        <%= link_to conversation_path(conversation), class: "dm-inbox-row #{"is-unread" if unread}",
+        <%= link_to conversation_path(conversation), class: ["inbox-row", ("is-unread" if unread)],
               data: { list_filter_target: "item", text: "#{conversation.display_name(current_user)} #{last&.content}" } do %>
           <% if group %>
-            <%# Groupe : icône à la place de l'avatar %>
-            <span class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center flex-shrink-0"
-                  style="width: 56px; height: 56px;" aria-hidden="true">
-              <i class="fa-solid fa-users fs-5"></i>
-            </span>
+            <%# Groupe : carré arrondi vert à la place de l'avatar %>
+            <span class="inbox-row__group" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
           <% elsif others.first %>
-            <%= render "users/avatar", user: others.first, size: 56, editable: false %>
+            <%= render "users/avatar", user: others.first, size: 52, editable: false %>
           <% end %>
-          <div class="flex-grow-1 min-w-0">
-            <div class="dm-inbox-name text-truncate fw-semibold <%= "fw-bold" if unread %>"><%= conversation.display_name(current_user) %></div>
-            <div class="d-flex gap-1 small <%= unread ? "fw-semibold text-body" : "text-body-secondary" %>">
+
+          <span class="inbox-row__body">
+            <span class="inbox-row__name"><%= conversation.display_name(current_user) %></span>
+            <span class="inbox-row__preview">
               <% if last %>
-                <span class="text-truncate">
-                  <%= "Toi : " if last.user_id == current_user.id %><%= "#{last.user.nickname} : " if group && last.user_id != current_user.id %><%= last.content.presence || (last.video? ? "Vidéo" : "Photo") %>
-                </span>
-                <span class="flex-shrink-0">· <%= short_time_ago(last.created_at) %></span>
+                <%= "Toi : " if last.user_id == current_user.id %><%= "#{last.user.nickname} : " if group && last.user_id != current_user.id %><%= last.content.presence || (last.video? ? "Vidéo" : "Photo") %>
               <% else %>
                 <%# Groupe encore vide %>
-                <span class="text-truncate">Groupe créé · <%= others.size + 1 %> membres</span>
-                <span class="flex-shrink-0">· <%= short_time_ago(conversation.created_at) %></span>
+                Groupe créé · <%= others.size + 1 %> membres
               <% end %>
-            </div>
-          </div>
-          <% if unread %>
-            <span class="dm-unread-dot" aria-label="Non lu"></span>
-          <% end %>
+            </span>
+          </span>
+
+          <span class="inbox-row__meta">
+            <%= short_time_ago((last || conversation).created_at) %>
+            <% if unread %><span class="inbox-row__dot" aria-label="Non lu"></span><% end %>
+          </span>
         <% end %>
       <% end %>
     </div>
 
     <%# Message si la recherche ne trouve rien %>
-    <p class="text-body-secondary text-center py-4 mb-0 d-none" data-list-filter-target="empty">Aucune conversation trouvée.</p>
+    <p class="inbox__empty d-none" data-list-filter-target="empty">Aucune conversation trouvée.</p>
   <% end %>
 </div>

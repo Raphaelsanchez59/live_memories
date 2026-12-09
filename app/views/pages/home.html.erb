@@ -3,47 +3,42 @@
   <%# To add a block, render it as a new child here (no margin needed on the partial itself). %>
   <div class="page-stack">
     <%= render "shared/install_banner" %>
-    <%# Desktop (lg+): concerts on the left, calendar in a side column on the right (placed by grid-column in _page.scss). %>
-    <%# Mobile: concerts first, then the calendar (HTML order). %>
+
+    <%# Bandeau "Votre prochain live" (refonte) %>
+    <%= render "pages/next_live", event: @spotlight_event %>
+
+    <%# Desktop (lg+): Mes lives on the left, calendar on the right (placed by grid-column in _page.scss). %>
+    <%# Mobile: Mes lives, then the calendar, then the top (HTML order). %>
     <div class="page-columns">
       <div class="page-columns__main page-stack">
         <section aria-labelledby="home-events-title">
-          <%# Titre + lien vers la page "Mes lives" (tous les concerts, onglets Passés / À venir) %>
-          <div class="d-flex justify-content-between align-items-baseline gap-3">
-            <h2 id="home-events-title" class="section-title">Mes Lives</h2>
-            <%= link_to "Tout voir", lives_user_path(current_user), class: "small fw-semibold text-nowrap" %>
-          </div>
           <% if @spotlight_event.present? %>
-            <%# Onglets "À venir" / "Passés" (le prochain concert est mis en avant) %>
-            <%= render "shared/my_concerts", events: [@spotlight_event, *@other_events] %>
+            <%# Titre + pastilles "À venir" / "Passés" + billets (le prochain live est dans le bandeau) %>
+            <%= render "shared/my_concerts", events: [@spotlight_event, *@other_events], except: @spotlight_event %>
           <% else %>
+            <h2 id="home-events-title" class="home-title">Mes lives</h2>
             <p class="text-body-secondary">
               Vous n'avez pas encore de concert dans votre calendrier.
               Utilisez la recherche pour trouver vos prochains lives.
             </p>
           <% end %>
         </section>
-        <% if @popular_events.any? %>
-          <%# Top 5 des concerts à venir avec le plus d'inscrits (Event.most_followed) %>
-          <section aria-labelledby="home-popular-title">
-            <h2 id="home-popular-title" class="section-title">Les plus suivis sur Live Memories</h2>
-            <div class="concert-tickets">
-              <% @popular_events.each do |event| %>
-                <%# plural: is required: Rails has no French plural rules ("3 inscrit" otherwise) %>
-                <%= render "shared/concert_ticket", event: event, title: event.title,
-                           details: [event.concert_hall.name,
-                                     pluralize(event.attendees_count, "inscrit", plural: "inscrits")],
-                           saved: @popular_saved_ids.include?(event.id) %>
-              <% end %>
-            </div>
-          </section>
-        <% end %>
       </div>
       <aside class="page-columns__aside" aria-labelledby="home-calendar-title">
-        <h2 id="home-calendar-title" class="section-title">Votre calendrier</h2>
+        <%# Titre caché : le mois affiché dans le calendrier sert de titre visible %>
+        <h2 id="home-calendar-title" class="visually-hidden">Votre calendrier</h2>
         <%= render "shared/mini_calendar", events: @calendar_events, month: @month %>
       </aside>
     </div>
+
+    <% if @popular_events.any? %>
+      <%# Top des concerts à venir avec le plus d'inscrits (Event.most_followed), en hit-parade %>
+      <section aria-labelledby="home-popular-title">
+        <h2 id="home-popular-title" class="home-title">Le top Live Memories</h2>
+        <p class="home-subtitle">Les concerts qui rassemblent le plus de membres</p>
+        <%= render "pages/top_lives", events: @popular_events, saved_ids: @popular_saved_ids %>
+      </section>
+    <% end %>
   </div>
 <% else %>
   <%= render "pages/welcome" %>

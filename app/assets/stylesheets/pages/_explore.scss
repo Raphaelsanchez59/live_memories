@@ -1,0 +1,200 @@
+// Page Explorer (refonte, maquette "Explorer") — app/views/search/index + _day_group + _concert_row
+
+.explore-title {
+  margin: 0;
+  font-size: clamp(2.75rem, 8vw, 5.5rem);
+  line-height: 1;
+}
+
+// Grand champ de recherche, loupe à gauche
+.explore-search {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 60px;
+  margin: 1.25rem 0 0;
+  padding: 0 20px;
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-card-border);
+  border-radius: 16px;
+  color: var(--lm-placeholder);
+  cursor: text;
+
+  &:focus-within { border-color: var(--lm-accent); }
+}
+
+.explore-search__input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: var(--lm-heading);
+  font-size: 1.1rem;
+
+  &::placeholder { color: var(--lm-placeholder); }
+}
+
+.explore-count {
+  margin: 0;
+  opacity: .65;
+}
+
+.explore-h2 {
+  margin: 0 0 .75rem;
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+}
+
+// Artistes et salles trouvés : pastilles
+.explore-entities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 1rem;
+}
+
+.explore-entity {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--lm-card-border);
+  border-radius: 999px;
+  color: var(--lm-heading);
+  font-weight: 600;
+  text-decoration: none;
+
+  i { color: var(--lm-accent); }
+
+  &:hover {
+    border-color: var(--lm-accent);
+    color: var(--lm-heading);
+  }
+}
+
+.explore-entity__sub {
+  font-weight: 400;
+  opacity: .6;
+}
+
+// ---------- Un jour de concerts ----------
+.explore-day { margin-top: 1.75rem; }
+
+.explore-day__title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--lm-heading); // trait épais, comme une liste de tournée
+}
+
+.explore-day__label {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.explore-day--tonight .explore-day__label { color: var(--lm-red); }
+
+.explore-day__count {
+  font-size: .875rem;
+  font-weight: 600;
+  opacity: .65;
+}
+
+// Concerts passés (trouvés par la recherche) : grisés
+.explore-day--past {
+  opacity: .6;
+
+  .explore-day__title { border-bottom-width: 1px; border-bottom-color: var(--lm-card-border); }
+}
+
+// ---------- Une ligne de concert ----------
+.explore-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--lm-card-border);
+  transition: background-color .2s ease;
+
+  &:hover { background: rgba(255, 255, 255, .03); }
+}
+
+.explore-row__time {
+  font-size: .95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  opacity: .8;
+}
+
+.explore-row__body { min-width: 0; }
+
+.explore-row__title {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--lm-heading);
+  text-decoration: none;
+
+  &:hover { color: var(--lm-accent); }
+}
+
+.explore-row__place {
+  display: block;
+  margin-top: 4px;
+  font-size: .875rem;
+  opacity: .8;
+
+  strong {
+    font-weight: 600;
+    color: var(--lm-heading);
+  }
+}
+
+.explore-row__action {
+  justify-self: end;
+
+  // "+ Y aller !" : contour vert, comme la maquette
+  .btn-primary {
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--lm-accent);
+    background: transparent;
+    color: var(--lm-accent);
+    font-weight: 700;
+
+    &:hover {
+      background: var(--lm-accent);
+      color: #0a0a0a;
+    }
+  }
+}
+
+.explore-external-btn {
+  height: 48px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+// Téléphone
+@media (max-width: 575.98px) {
+  .explore-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .explore-row__title { font-size: 1.15rem; }
+  .explore-day__label { font-size: 1.35rem; }
+}
+
+// Statut "J'y vais !" : même poids que les boutons "+ Y aller !"
+.explore-row__action .text-success {
+  font-size: .875rem;
+  font-weight: 700;
+}

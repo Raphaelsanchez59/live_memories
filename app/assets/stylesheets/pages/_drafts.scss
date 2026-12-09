@@ -1,0 +1,239 @@
+// Page "Mes brouillons" (refonte) — app/views/drafts/index
+
+.drafts {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+// En-tête
+.drafts__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.drafts__back {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--lm-card-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lm-heading);
+
+  &:hover { border-color: var(--lm-accent); color: var(--lm-accent); }
+}
+
+.drafts__title {
+  margin: 0;
+  font-size: clamp(2.25rem, 7vw, 3.5rem);
+  line-height: 1;
+}
+
+.drafts__count {
+  margin: .35rem 0 0;
+  font-size: .9rem;
+  color: var(--lm-placeholder);
+}
+
+// Zone d'import en pointillés
+.drafts__import {
+  padding: 1rem 1.25rem;
+  border: 2px dashed var(--lm-card-border);
+  border-radius: 16px;
+  background: rgba(var(--lm-accent-rgb), .04);
+}
+
+.drafts__all {
+  margin-top: -.75rem;
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--lm-accent);
+  text-decoration: none;
+}
+
+.drafts__empty {
+  margin: 0;
+  color: var(--lm-placeholder);
+}
+
+.drafts__group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// ---------- Un concert = un billet ----------
+.drafts-ticket {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) auto;
+  align-items: center;
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-card-border);
+  border-radius: 14px;
+  overflow: hidden;
+  color: var(--lm-heading);
+  text-decoration: none;
+
+  &:hover { color: var(--lm-heading); border-color: var(--lm-accent); }
+}
+
+.drafts-ticket__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0;
+  border-right: 2px dashed var(--lm-card-border);
+}
+
+.drafts-ticket__day {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--lm-accent);
+}
+
+.drafts-ticket__month {
+  margin-top: 2px;
+  font-size: .7rem;
+  font-weight: 600;
+  color: var(--lm-placeholder);
+}
+
+.drafts-ticket__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 16px;
+}
+
+.drafts-ticket__event {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drafts-ticket__place {
+  margin-top: 2px;
+  font-size: .8rem;
+  color: var(--lm-placeholder);
+}
+
+.drafts-ticket__count {
+  margin-right: 14px;
+  padding: 3px 10px;
+  border: 1px solid var(--lm-card-border);
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+// ---------- Les vignettes ----------
+.drafts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (min-width: 768px) {
+  .drafts-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+}
+
+.draft-tile {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--lm-surface);
+}
+
+.draft-tile__link {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.draft-tile__media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .3s ease;
+}
+
+.draft-tile__badge,
+.draft-tile__stamp {
+  position: absolute;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(10, 10, 10, .6);
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.draft-tile__badge { right: 6px; }
+.draft-tile__stamp { left: 6px; }
+
+// "Retoucher" apparaît au survol (ordinateur)
+.draft-tile__edit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 10, 10, .45);
+  color: #fff;
+  font-size: .8rem;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.draft-tile:hover {
+  .draft-tile__edit { opacity: 1; }
+  .draft-tile__media { transform: scale(1.04); }
+}
+
+// × de suppression : rond sombre en haut à droite, au-dessus du lien
+.draft-tile__delete-form {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+}
+
+.draft-tile__delete {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(10, 10, 10, .65);
+  color: #fff;
+  font-size: .8rem;
+
+  &:hover { background: var(--lm-red); }
+}
+
+@media (hover: none) {
+  .draft-tile__edit { display: none; } // sur téléphone, toucher la vignette suffit
+}
+
+// Bouton retour rond : le chevron "<" n'est pas symétrique, on le décale d'un cheveu pour qu'il paraisse centré
+.drafts__back {
+  text-decoration: none;
+
+  i { transform: translateX(-1px); }
+}

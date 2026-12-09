@@ -1,39 +1,109 @@
 // Specific CSS for your home-page
 
-// Welcome page for visitors (pages/_welcome) — mobile first, centered column
-// It sits inside <main class="page">, which already gives the side margins and vertical padding:
-// the min-height removes that padding so the page fills exactly one screen (no scroll).
+// Welcome page for visitors (pages/_welcome) — refonte : promesse en grand + billets des concerts les plus suivis
+// Inside <main class="page"> (side margins + vertical padding). Colors: theme variables (config/_themes.scss)
 .welcome {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  min-height: calc(100vh - 2 * var(--lm-page-padding-y));
-  min-height: calc(100dvh - 2 * var(--lm-page-padding-y)); // mobile browsers: ignores the address bar height
-  max-width: 480px;
+  gap: 2rem;
+  min-height: calc(100dvh - 2 * var(--lm-page-padding-y));
+  max-width: 1140px;
   margin: 0 auto;
 }
 
-.welcome__logo {
-  margin-bottom: 1.5rem;
+// Barre du haut : logo + nom à gauche, « Se connecter » à droite
+.welcome__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.welcome__title {
-  font-size: 2rem;
+.welcome__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--lm-text-light);
+}
+
+.welcome__signin {
+  color: var(--lm-text-light);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+// Mobile : une colonne ; ordinateur : la promesse à gauche, les billets à droite
+.welcome__grid {
+  flex: 1;
+  display: grid;
+  gap: 2.5rem;
+  align-content: center;
+}
+
+// Point rouge « REC » + nombre de concerts à venir
+.welcome__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  color: var(--lm-red);
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
+.welcome__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lm-red);
+  animation: lm-rec-pulse 2.8s ease-in-out infinite; // voyant « REC » : un halo qui s'élargit puis s'efface
+}
+
+// Le halo (premier box-shadow) grandit et devient transparent ; la lueur (second) reste autour du point
+@keyframes lm-rec-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(var(--lm-red-rgb), 0.3), 0 0 6px rgba(var(--lm-red-rgb), 0.35); }
+  60%  { box-shadow: 0 0 0 6px rgba(var(--lm-red-rgb), 0), 0 0 8px rgba(var(--lm-red-rgb), 0.25); }
+  100% { box-shadow: 0 0 0 0 rgba(var(--lm-red-rgb), 0), 0 0 6px rgba(var(--lm-red-rgb), 0.35); }
+}
+
+// Accessibilité : pas d'animation pour les personnes qui ont demandé moins de mouvement (réglage du système)
+@media (prefers-reduced-motion: reduce) {
+  .welcome__dot {
+    animation: none;
+    box-shadow: 0 0 6px rgba(var(--lm-red-rgb), 0.35);
+  }
+}
+
+.welcome__title {
+  font-size: clamp(3rem, 9vw, 6rem);
+  line-height: 1;
+
+  span {
+    color: var(--lm-accent);
+  }
+}
+
 .welcome__lead {
+  margin: 1.25rem 0 0.5rem;
   color: var(--lm-text-light);
   font-size: 1.125rem;
 }
 
 .welcome__text {
+  max-width: 34rem;
   color: var(--lm-placeholder);
 }
 
 .welcome__search {
   display: flex;
+  max-width: 34rem;
   margin: 1.5rem 0;
+
+  .searchbar {
+    max-width: none;
+  }
 }
 
 .welcome__actions {
@@ -42,19 +112,484 @@
   gap: 0.75rem;
 
   .btn {
-    min-height: 44px; // touch target
+    min-height: 48px; // touch target
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    padding: 0 1.5rem;
+    font-weight: 700;
+  }
+}
+
+// La pile de billets, légèrement de travers comme posés sur une table
+.welcome__tickets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li:nth-child(odd) .welcome-ticket { transform: rotate(-1.2deg); }
+  li:nth-child(even) .welcome-ticket { transform: rotate(1deg); }
+}
+
+.welcome-ticket {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid var(--lm-card-border);
+  border-radius: 14px;
+  background: var(--lm-surface);
+  color: var(--lm-text-light);
+  text-decoration: none;
+  transition: transform 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    transform: rotate(0) translateY(-2px) !important;
+    color: var(--lm-text-light);
+  }
+}
+
+// Talon : la date, séparée par une perforation
+.welcome-ticket__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 0;
+  border-right: 2px dashed rgba(var(--lm-border-rgb), 0.3);
+
+  strong {
+    color: var(--lm-accent);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  small {
+    margin-top: 0.25rem;
+    color: var(--lm-placeholder);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+}
+
+.welcome-ticket__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+
+  strong {
+    overflow: hidden;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    margin-top: 0.25rem;
+    color: var(--lm-placeholder);
+    font-size: 0.8125rem;
   }
 }
 
 @include media-breakpoint-up(md) {
-  .welcome__title {
-    font-size: 2.5rem;
-  }
-
   .welcome__actions {
     flex-direction: row;
   }
+}
+
+@include media-breakpoint-up(lg) {
+  .welcome__grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 4rem;
+  }
+}
+
+
+// ---------- Bandeau "Votre prochain live" (accueil connecté) ----------
+.next-live {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  margin-bottom: 3rem;
+  border: 1px solid var(--lm-card-border);
+  border-radius: 20px;
+  overflow: hidden;
+  // Lueur verte en haut à droite, comme sur la maquette
+  background: unquote("radial-gradient(120% 140% at 85% 0%, color-mix(in srgb, var(--lm-accent) 22%, transparent) 0%, color-mix(in srgb, var(--lm-accent) 6%, transparent) 45%, transparent 75%), var(--lm-surface)");
+}
+
+.next-live__main { padding: 2.5rem 2.75rem 2.25rem; min-width: 0; }
+
+.next-live__kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--lm-red);
+}
+
+.next-live__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lm-red);
+  animation: lm-rec-pulse 2.8s ease-in-out infinite;
+}
+
+.next-live__link { text-decoration: none; color: inherit; }
+.next-live__link:hover { color: inherit; }
+
+.next-live__title {
+  margin: .9rem 0 0;
+  font-size: clamp(3rem, 8vw, 7rem);
+  line-height: 1.02;
+  color: var(--lm-heading);
+  overflow-wrap: anywhere;
+}
+
+.next-live__details {
+  margin: .9rem 0 0;
+  font-size: 1.05rem;
+  opacity: .8;
+}
+
+.next-live__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.5rem;
+}
+
+.next-live__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  height: 48px;
+  padding: 0 1.4rem;
+  border-radius: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.next-live__btn--rec {
+  background: var(--lm-red);
+  color: #fff;
+  &:hover { color: #fff; filter: brightness(1.1); }
+}
+
+.next-live__btn-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+// Talon : séparé par des pointillés, comme un billet qu'on déchire
+.next-live__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  background: rgba(0, 0, 0, .25);
+  border-left: 2px dashed var(--lm-card-border);
+}
+
+.next-live__weekday { font-size: .85rem; font-weight: 600; opacity: .65; }
+
+.next-live__day {
+  font-size: 5.5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--lm-accent);
+}
+
+.next-live__month {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--lm-heading);
+}
+
+.next-live__time { margin-top: .9rem; opacity: .8; }
+
+// Téléphone : le talon passe sous le texte, en ligne
+@media (max-width: 767.98px) {
+  .next-live { grid-template-columns: minmax(0, 1fr); }
+  .next-live__main { padding: 1.5rem 1.25rem; }
+  .next-live__stub {
+    flex-direction: row;
+    gap: .75rem;
+    padding: 1rem 1.25rem;
+    border-left: 0;
+    border-top: 2px dashed var(--lm-card-border);
+  }
+  .next-live__day { font-size: 2.25rem; }
+  .next-live__month { font-size: 1.1rem; }
+  .next-live__time { margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .next-live__dot { animation: none; }
+}
+
+// ---------- Mes lives : onglets en pastilles + lignes-billets ----------
+.lives-tabs {
+  display: flex;
+  gap: 6px;
+
+  .nav-link {
+    height: 36px;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--lm-card-border);
+    background: transparent;
+    color: var(--lm-heading);
+    opacity: .65;
+    font-size: .875rem;
+    font-weight: 600;
+  }
+
+  .nav-link.active {
+    background: var(--lm-heading);
+    border-color: var(--lm-heading);
+    color: #0a0a0a;
+    opacity: 1;
+  }
+}
+
+.live-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.live-ticket {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  align-items: center;
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-card-border);
+  border-radius: 14px;
+  overflow: hidden;
+  color: var(--lm-heading);
+  text-decoration: none;
+  transition: border-color .2s ease, transform .2s ease;
+
+  &:hover {
+    color: var(--lm-heading);
+    border-color: var(--lm-accent);
+    transform: translateX(3px);
+  }
+}
+
+.live-ticket__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px 0;
+  border-right: 2px dashed var(--lm-card-border);
+}
+
+.live-ticket__day {
+  font-size: 2.25rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--lm-accent);
+}
+
+.live-ticket__month {
+  margin-top: 2px;
+  font-size: .75rem;
+  font-weight: 600;
+  opacity: .65;
+}
+
+.live-ticket__body {
+  min-width: 0;
+  padding: 14px 18px;
+}
+
+.live-ticket__title {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-ticket__place {
+  display: block;
+  margin-top: 4px;
+  font-size: .875rem;
+  opacity: .65;
+}
+
+.live-ticket__when {
+  padding: 0 18px;
+  font-size: .8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: .8;
+}
+
+// Le soir du concert : "Ce soir" en rouge
+.live-ticket--today .live-ticket__when {
+  color: var(--lm-red);
+  opacity: 1;
+}
+
+@media (max-width: 575.98px) {
+  .live-ticket { grid-template-columns: 64px minmax(0, 1fr) auto; }
+  .live-ticket__day { font-size: 1.75rem; }
+  .live-ticket__title { font-size: 1.15rem; }
+}
+
+// ---------- Titres de l'accueil (grands, comme la maquette) ----------
+.home-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+.home-subtitle {
+  margin: .35rem 0 1rem;
+  opacity: .65;
+}
+
+// Titre "Mes lives" à gauche, pastilles à droite
+.lives-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.lives-more {
+  display: inline-block;
+  margin-top: .75rem;
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--lm-accent);
+}
+
+// ---------- Le top Live Memories : classement façon hit-parade ----------
+.top-lives {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--lm-card-border);
+}
+
+.top-lives__row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1.2fr) minmax(0, 1fr) 120px;
+  gap: 20px;
+  align-items: center;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--lm-card-border);
+  color: var(--lm-heading);
+  text-decoration: none;
+  transition: background-color .2s ease;
+
+  &:hover {
+    color: var(--lm-heading);
+    background: rgba(255, 255, 255, .03);
+  }
+}
+
+.top-lives__rank {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  opacity: .25;
+}
+
+.top-lives__body { min-width: 0; }
+
+.top-lives__title {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.top-lives__meta {
+  display: block;
+  margin-top: 4px;
+  font-size: .875rem;
+  opacity: .65;
+}
+
+.top-lives__bar {
+  display: block;
+  height: 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .08);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 6px;
+    background: var(--lm-accent);
+  }
+}
+
+.top-lives__status {
+  justify-self: end;
+  font-size: .8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: .8;
+}
+
+.top-lives__status--going {
+  color: var(--lm-accent);
+  opacity: 1;
+}
+
+// Téléphone : on cache la barre, rang plus petit
+@media (max-width: 575.98px) {
+  .top-lives__row {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .top-lives__bar { display: none; }
+  .top-lives__rank { font-size: 1.6rem; }
+  .top-lives__title { font-size: 1.15rem; }
+}
+
+// Toute la carte "Votre prochain live" est cliquable (stretched-link sur le titre)
+.next-live {
+  position: relative;
+  transition: border-color .2s ease;
+
+  &:hover { border-color: var(--lm-accent); }
+}
+
+// Le bouton (Filmer / Voir le concert) passe au-dessus du lien étiré : il garde son propre clic
+.next-live__actions {
+  position: relative;
+  z-index: 2;
 }

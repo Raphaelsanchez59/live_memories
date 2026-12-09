@@ -1,0 +1,25 @@
+<%# Article à la une de la newsletter (maquette "Newsletter", façon fanzine) : image à gauche, texte à droite %>
+<%# Utilisation : render "articles/feature", article: article %>
+<% draft = article.published_at.blank? || article.published_at > Time.current %>
+<% minutes = (article.content.split.size / 200.0).ceil %>
+<%= link_to article_path(article), class: "news-feature" do %>
+  <span class="news-feature__img">
+    <% if article.cover.attached? %>
+      <%= image_tag article.cover, alt: "" %>
+    <% end %>
+  </span>
+  <span class="news-feature__text">
+    <span class="news-kicker">
+      <% if draft %><span class="badge text-bg-warning me-1">Brouillon</span><% end %>
+      À la une · <%= minutes %> min de lecture
+    </span>
+    <span class="news-feature__title"><%= article.title %></span>
+    <span class="news-feature__excerpt">
+      <%= article.meta_description.presence || truncate(strip_tags(Kramdown::Document.new(article.content).to_html), length: 180) %>
+    </span>
+    <span class="news-meta">
+      <strong><%= article.user.nickname %></strong>
+      <% if article.published_at.present? %> · <%= l(article.published_at.to_date, format: :long, locale: :fr) %><% end %>
+    </span>
+  </span>
+<% end %>

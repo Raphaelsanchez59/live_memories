@@ -20,6 +20,7 @@ class MediasController < ApplicationController
     # On construit le média SANS le fichier : il est attaché après édition
     @media = @event.medias.build(media_params.except(:file))
     @media.user = current_user
+    @media.taken_at = @draft&.created_at || Time.current # heure de la prise (brouillon) ou de l'envoi
     authorize @media
 
     if attach_edited_file(@media, :file, media_params[:file], source: @draft&.photo) && @media.save

@@ -3,24 +3,55 @@
   <meta name="description" content="<%= @article.meta_description %>">
 <% end %>
 
+<%# Page d'un article (refonte, même style fanzine que la liste) %>
+<% draft = @article.published_at.blank? || @article.published_at > Time.current %>
+<% minutes = (@article.content.split.size / 200.0).ceil %>
+<%# Lire aussi : les 3 derniers articles publiés, sauf celui-ci %>
+<% related = Article.includes(:user).with_attached_cover
+                    .where.not(id: @article.id).where(published_at: ..Time.current)
+                    .order(published_at: :desc).limit(3) %>
+
 <%= render "articles/back_bar" %>
 
-<article class="page-narrow">
-  <% if @article.published_at.blank? || @article.published_at > Time.current %>
-    <span class="badge text-bg-warning mb-3">Brouillon</span>
-  <% end %>
-
-  <h1 class="display-5 fw-bold mb-3"><%= @article.title %></h1>
-
-  <%= render "articles/meta", article: @article %>
+<article class="news-article">
+  <header>
+    <span class="news-kicker">
+      <% if draft %><span class="badge text-bg-warning me-1">Brouillon</span><% end %>
+      Newsletter · <%= minutes %> min de lecture
+    </span>
+    <h1 class="news-article__title"><%= @article.title %></h1>
+    <% if @article.meta_description.present? %>
+      <p class="news-article__lead"><%= @article.meta_description %></p>
+    <% end %>
+    <div class="news-article__byline">
+      <%= render "users/avatar", user: @article.user, size: 36 %>
+      <span>
+        par <strong><%= @article.user.nickname %></strong>
+        <% if @article.published_at.present? %> · <%= l(@article.published_at.to_date, format: :long, locale: :fr) %><% end %>
+      </span>
+    </div>
+  </header>
 
   <% if @article.cover.attached? %>
-    <%= image_tag @article.cover, class: "img-fluid rounded-4 mb-4 w-100", alt: @article.title %>
+    <figure class="news-article__cover">
+      <%= image_tag @article.cover, alt: @article.title %>
+    </figure>
   <% end %>
 
-  <div class="fs-5 lh-lg">
+  <div class="news-article__body">
     <%= sanitize(Kramdown::Document.new(@article.content).to_html) %>
   </div>
 
   <%= render "articles/admin_actions", article: @article %>
 </article>
+
+<% if related.any? %>
+  <section class="news-related">
+    <h2 class="news-related__title">Lire aussi</h2>
+    <div class="news-grid news-grid--3">
+      <% related.each do |article| %>
+        <%= render "articles/tile", article: article %>
+      <% end %>
+    </div>
+  </section>
+<% end %>

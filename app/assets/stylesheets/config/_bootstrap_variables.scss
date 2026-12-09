@@ -7,6 +7,7 @@
 // General style
 $font-family-sans-serif: $body-font;
 $headings-font-family:   $headers-font;
+$headings-font-weight:   800; // refonte : titres en Inter 800 (resserrés dans components/_typography)
 $font-size-base:         1rem;
 
 // Colors — Bootstrap theme colors mapped to the Figma tokens (config/_colors.scss).
@@ -46,7 +47,7 @@ $body-secondary-bg-dark:        $lm-surface;
 $body-tertiary-bg-dark:         mix($lm-surface, $lm-background, 50%);
 $border-color-dark:             mix($lm-border, $lm-background, 30%);
 $border-color-translucent-dark: rgba($lm-border, .25);
-$headings-color-dark:           $lm-green; // Figma titles are green
+$headings-color-dark:           $lm-text-light; // refonte : titres blancs (avant : vert Figma)
 $link-color-dark:               $lm-green;
 
 // Active tab of .nav-pills (e.g. "À venir" / "Passés" on the home): dark text on the green,

@@ -66,7 +66,14 @@ class DraftsController < ApplicationController
 
     respond_to do |format|
       format.json { head :no_content }
-      format.html { redirect_back fallback_location: drafts_path, notice: "Brouillon supprimé", status: :see_other }
+      format.html do
+        # Depuis l'éditeur, la page d'avant (l'éditeur de ce brouillon) n'existe plus : retour aux brouillons du concert
+        if params[:from_editor]
+          redirect_to drafts_path(event_id: @draft.event_id), notice: "Brouillon supprimé", status: :see_other
+        else
+          redirect_back fallback_location: drafts_path, notice: "Brouillon supprimé", status: :see_other
+        end
+      end
     end
   end
 

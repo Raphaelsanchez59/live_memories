@@ -1,29 +1,35 @@
-// Compact month calendar (Figma "Votre calendrier") — app/views/shared/_mini_calendar.html.erb
+// Calendrier du mois (refonte, maquette "Décembre") — app/views/shared/_mini_calendar.html.erb
+// Un point sous les jours de concert au lieu de cases pleines ; aujourd'hui entouré de rouge.
+// Les classes des jours viennent de CalendarHelper#mini_calendar_day_classes.
 
-// <turbo-frame> is inline by default: make it a block, and keep the calendar compact on large screens
+// <turbo-frame> est "inline" par défaut : on le passe en bloc
 .mini-calendar-frame {
   display: block;
 }
 
+// Le conteneur n'a plus de fond : c'est la grille qui fait la carte
 .mini-calendar {
-  padding: 16px 12px;
-  border-radius: $border-radius-xl;
-  background-color: var(--bs-tertiary-bg);
+  padding: 0;
+  background: none;
 }
 
+// Mois en grand titre à gauche, flèches à droite
 .mini-calendar__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
-  padding: 0 4px;
+  gap: 12px;
+  margin-bottom: 1rem;
 }
 
 .mini-calendar__month {
   margin: 0;
-  color: var(--lm-text-light);
-  font-size: 1rem;
-  font-weight: 700;
+  color: var(--lm-heading);
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  white-space: nowrap;
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .mini-calendar__nav {
@@ -35,6 +41,7 @@
 .mini-calendar__today-link {
   margin-right: 4px;
   font-size: 0.875rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -44,29 +51,34 @@
   justify-content: center;
   width: 36px;
   height: 36px;
-  border-radius: $border-radius;
-  color: var(--lm-text-light);
+  border: 1px solid var(--lm-card-border);
+  border-radius: 50%;
+  color: var(--lm-heading);
   text-decoration: none;
 
   &:hover,
   &:focus-visible {
-    background-color: rgba(var(--lm-accent-rgb), 0.12);
+    border-color: var(--lm-accent);
     color: var(--lm-accent);
   }
 }
 
+// La grille : la carte sombre de la maquette
 .mini-calendar__grid {
   width: 100%;
   table-layout: fixed;
   border-collapse: separate;
-  border-spacing: 4px; // space between the day squares
+  border-spacing: 6px;
   text-align: center;
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-card-border);
+  border-radius: 16px;
 
   th {
-    padding-bottom: 4px;
+    padding: 8px 0 2px;
     color: var(--lm-placeholder);
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 600;
   }
 
   td {
@@ -74,58 +86,71 @@
   }
 }
 
+// Un jour : chiffre discret, le point se place dessous avec ::after
 .mini-calendar__day {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  border: 1px solid transparent;
-  border-radius: $border-radius;
-  color: var(--lm-text-light);
+  height: 40px;
+  padding-bottom: 4px;
+  border-radius: 10px;
+  color: var(--lm-placeholder);
   font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
   text-decoration: none;
 
-  // Upcoming concert: filled green
-  &--concert {
-    border-color: var(--lm-accent);
-    background-color: var(--lm-accent);
-    color: var(--lm-text-dark);
-    font-weight: 700;
-  }
-
-  // Past concert: green highlight
-  &--past {
-    border-color: var(--lm-accent);
-    background-color: rgba(var(--lm-accent-rgb), 0.18);
-    color: var(--lm-accent);
-    font-weight: 700;
-  }
-
-  // Today: gray circle
-  &--today {
-    width: 36px; // same as the height → a circle, not an oval
-    margin: 0 auto; // centered in the cell
-    border-color: rgba(var(--lm-placeholder-rgb), 0.6);
+  &::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 5px;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
     border-radius: 50%;
-    background-color: rgba(var(--lm-placeholder-rgb), 0.12);
-    color: var(--lm-text-light);
+    background: transparent;
   }
-  // Concert today: green circle (two classes → more specific, wins over --today and --concert)
-  &--today.mini-calendar__day--concert {
-    border-color: var(--lm-accent);
-    background-color: var(--lm-accent);
-    color: var(--lm-text-dark);
+
+  // Concert à venir : chiffre blanc en gras + point vert
+  &--concert {
+    color: var(--lm-heading);
     font-weight: 700;
+
+    &::after { background: var(--lm-accent); }
+  }
+
+  // Concert passé : même idée, en plus pâle
+  &--past {
+    color: var(--lm-heading);
+    font-weight: 600;
+    opacity: .6;
+
+    &::after { background: var(--lm-accent); }
+  }
+
+  // Aujourd'hui : cadre rouge léger
+  &--today {
+    color: var(--lm-heading);
+    font-weight: 700;
+    background-color: rgba(var(--lm-red-rgb), 0.1);
+    box-shadow: inset 0 0 0 1px var(--lm-red);
+  }
+
+  // Concert ce soir : le point devient rouge (deux classes → plus spécifique)
+  &--today.mini-calendar__day--concert::after {
+    background: var(--lm-red);
   }
 }
 
-// Only days with a concert are links
+// Seuls les jours de concert sont des liens
 a.mini-calendar__day:hover,
 a.mini-calendar__day:focus-visible {
-  filter: brightness(1.2);
+  background-color: rgba(var(--lm-accent-rgb), 0.12);
+  opacity: 1;
 }
 
-// Two rows: "Concerts : à venir · passé · aujourd'hui", then "Aujourd'hui"
+// Légende : petits points de la même couleur que dans la grille
 .mini-calendar__legend {
   display: flex;
   flex-direction: column;
@@ -139,7 +164,7 @@ a.mini-calendar__day:focus-visible {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 
   > span {
     display: inline-flex;
@@ -149,30 +174,32 @@ a.mini-calendar__day:focus-visible {
 }
 
 .mini-calendar__swatch {
-  width: 12px;
-  height: 12px;
-  border: 1px solid;
-  border-radius: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
 
-  &--concert {
-    border-color: var(--lm-accent);
-    background-color: var(--lm-accent);
-  }
+  &--concert { background-color: var(--lm-accent); }
 
   &--past {
-    border-color: var(--lm-accent);
-    background-color: rgba(var(--lm-accent-rgb), 0.18);
+    background-color: var(--lm-accent);
+    opacity: .45;
   }
 
   &--today {
-    border-color: rgba(var(--lm-placeholder-rgb), 0.6);
-    border-radius: 50%;
-    background-color: rgba(var(--lm-placeholder-rgb), 0.12);
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background-color: rgba(var(--lm-red-rgb), 0.1);
+    box-shadow: inset 0 0 0 1px var(--lm-red);
   }
 
-  &--today-concert {
-    border-color: var(--lm-accent);
-    border-radius: 50%;
-    background-color: var(--lm-accent);
-  }
+  &--today-concert { background-color: var(--lm-red); }
+}
+
+// Année en petit à côté du mois (le mois seul garde la taille des titres de l'accueil)
+.mini-calendar__year {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--lm-placeholder);
 }

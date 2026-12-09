@@ -38,8 +38,11 @@
         <%= tab == "mes" ? "Tu n'as encore publié aucun souvenir pour ce concert." : "Aucun souvenir publié pour ce concert." %>
       </p>
     <% else %>
-      <div class="row row-cols-3 g-1">
-        <%= render partial: "shared/media_tile", collection: medias, as: :media, locals: { show_author: tab == "tous" } %>
+      <div class="media-mosaic">
+        <%# Quinconce : un grand souvenir (les plus aimés) par groupe de 9, à gauche puis à droite (MosaicHelper) %>
+        <% mosaic_layout(medias).each do |media, big| %>
+          <%= render "shared/media_tile", media: media, show_author: tab == "tous", big: big %>
+        <% end %>
       </div>
     <% end %>
   </div>

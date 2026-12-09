@@ -1,5 +1,6 @@
-<%# En-tête du profil façon Instagram %>
-<%# Barre du haut : ‹ (profil d'un autre) + pseudo · Avatar + 3 compteurs · Bio · Boutons · Parcours de fan %>
+<%# En-tête du profil (refonte, maquette "Profil") : la carte d'identité comme un pass de festival %>
+<%# Bande verte (retour · "Live Memories · Pass" · cordon · déconnexion) · avatar + pseudo · ville %>
+<%# Parcours de fan entre deux perforations · souvenirs / abonnés / abonnements · boutons · thème %>
 <%# Utilisation : render "users/header", user: @user, stats: @stats %>
 
 <% own_profile = user == current_user %>
@@ -14,112 +15,112 @@
      [following_count, "abonnement", "abonnements", user_connections_path(user, type: "following")]
    ] %>
 
-<div class="profile-card d-flex flex-column gap-3">
-  <%# Barre du haut : flèche retour (profil d'un autre) + pseudo centré %>
-  <div class="d-flex align-items-center">
-    <div style="width: 44px;">
-        <%= link_to root_path, class: "d-flex align-items-center justify-content-center text-reset text-decoration-none",
-              style: "width: 44px; height: 44px;", aria: { label: "Retour" },
-              data: { controller: "back", action: "back#go" } do %>
-          <i class="fa-solid fa-chevron-left fs-4"></i>
-        <% end %>
+<div class="pass">
+  <%# Bande verte du pass %>
+  <div class="pass__strip">
+    <%= link_to root_path, class: "pass__strip-btn", aria: { label: "Retour" },
+          data: { controller: "back", action: "back#go" } do %>
+      <i class="fa-solid fa-chevron-left"></i>
+    <% end %>
+    <span class="pass__strip-title">Live Memories · Pass</span>
+    <span class="pass__hole" aria-hidden="true"></span>
+    <%# Logout: only here, not in the navbar %>
+    <% if own_profile %>
+      <%= link_to destroy_user_session_path, data: { turbo_method: :delete },
+            class: "pass__strip-btn", aria: { label: "Déconnexion" }, title: "Déconnexion" do %>
+        <i class="fa-solid fa-right-from-bracket"></i>
+      <% end %>
+    <% else %>
+      <span class="pass__strip-btn" aria-hidden="true"></span>
+    <% end %>
+  </div>
+
+  <div class="pass__body">
+    <%# Avatar (modifiable sur son propre profil) + pseudo %>
+    <div class="pass__avatar">
+      <%= render "users/avatar", user: user, size: 92, editable: own_profile %>
     </div>
-    <div class="flex-grow-1 d-flex align-items-center justify-content-center gap-2 min-w-0">
-      <h1 class="h5 fw-bold mb-0 text-truncate"><%= user.nickname %></h1>
+    <div class="pass__name-row">
+      <h1 class="pass__name"><%= user.nickname %></h1>
       <%# Amis : on se suit mutuellement (visible seulement par les deux personnes concernées) %>
       <% if friends %>
         <span class="badge text-bg-success">Amis</span>
       <% end %>
     </div>
-    <div style="width: 44px;">
-      <%# Logout: only here, not in the navbar %>
-      <% if own_profile %>
-        <%= link_to destroy_user_session_path, data: { turbo_method: :delete },
-              class: "d-flex align-items-center justify-content-center text-reset text-decoration-none",
-              style: "width: 44px; height: 44px;", aria: { label: "Déconnexion" }, title: "Déconnexion" do %>
-          <i class="fa-solid fa-right-from-bracket fs-5"></i>
-        <% end %>
-      <% end %>
-    </div>
-  </div>
+    <p class="pass__bio">
+      <%= [user.address_city.presence, "fan depuis #{l(user.created_at.to_date, format: '%B %Y', locale: :fr)}"].compact.join(" · ") %>
+    </p>
 
-  <%# Avatar + compteurs : côte à côte sur mobile, l'un au-dessus de l'autre sur grand écran (colonne étroite) %>
-  <div class="d-flex align-items-center gap-3 flex-lg-column">
-    <%= render "users/avatar", user: user, size: 84, editable: own_profile %>
-    <div class="flex-grow-1 w-100" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));">
-      <% counters.each do |count, singular, plural, path| %>
-        <% counter = capture do %>
-          <span class="fs-5 fw-bold lh-sm"><%= count %></span>
-          <span class="text-body-secondary" style="font-size: 0.8rem;"><%= count > 1 ? plural : singular %></span>
-        <% end %>
+    <%# Parcours de fan, entre deux perforations %>
+    <div class="pass__stats">
+      <div class="pass__stat pass__stat--main"><strong><%= stats[:concerts] %></strong><span>concerts</span></div>
+      <div class="pass__stat"><strong><%= stats[:halls] %></strong><span>salles</span></div>
+      <div class="pass__stat"><strong><%= stats[:artists] %></strong><span>artistes</span></div>
+    </div>
+
+    <%# Souvenirs · abonnés · abonnements (liens sur son propre profil) %>
+    <p class="pass__counters">
+      <% counters.each_with_index do |(count, singular, plural, path), index| %>
+        <% label = capture do %><strong><%= count %></strong> <%= count > 1 ? plural : singular %><% end %>
+        <%= index.zero? ? "" : " · " %>
         <% if own_profile && path %>
-          <%= link_to counter, path, class: "d-flex flex-column align-items-center text-reset text-decoration-none" %>
+          <%= link_to label, path, class: "pass__counter-link" %>
         <% else %>
-          <div class="d-flex flex-column align-items-center"><%= counter %></div>
+          <span><%= label %></span>
         <% end %>
       <% end %>
-    </div>
-  </div>
+    </p>
 
-  <%# Bio %>
-  <p class="text-body-secondary small mb-0">
-    <%= [user.address_city.presence, "fan depuis #{l(user.created_at.to_date, format: '%B %Y', locale: :fr)}"].compact.join(" · ") %>
-  </p>
-
-  <%# Actions %>
-  <div class="d-flex gap-2">
-    <% if own_profile %>
-      <%= link_to edit_user_registration_path, class: "btn btn-outline-light btn-sm flex-fill" do %>
-        <i class="fa-solid fa-pen me-1"></i> Modifier
-      <% end %>
-    <% elsif user_signed_in? %>
-      <% if following %>
-        <%# Déjà abonné : un clic pour se désabonner %>
-        <%= button_to user_follow_path(user), method: :delete, class: "btn btn-outline-success btn-sm w-100",
-              form: { class: "flex-fill" }, aria: { label: "Se désabonner de #{user.nickname}" } do %>
-          <i class="fa-solid fa-check me-1"></i> Abonné
+    <%# Actions %>
+    <div class="pass__actions">
+      <% if own_profile %>
+        <%= link_to edit_user_registration_path, class: "btn pass__btn" do %>
+          <i class="fa-solid fa-pen"></i> Modifier
         <% end %>
-      <% else %>
-        <%= button_to user_follow_path(user), method: :post, class: "btn btn-success btn-sm w-100",
+      <% elsif user_signed_in? %>
+        <% if following %>
+          <%# Déjà abonné : un clic pour se désabonner %>
+          <%= button_to user_follow_path(user), method: :delete, class: "btn pass__btn pass__btn--following w-100",
+                form: { class: "flex-fill" }, aria: { label: "Se désabonner de #{user.nickname}" } do %>
+            <i class="fa-solid fa-check"></i> Abonné
+          <% end %>
+        <% else %>
+          <%= button_to user_follow_path(user), method: :post, class: "btn pass__btn pass__btn--main w-100",
+                form: { class: "flex-fill" } do %>
+            <i class="fa-solid fa-user-plus"></i> S'abonner
+          <% end %>
+        <% end %>
+
+        <%# Message : rouvre la conversation, ou en commence une (demande si on n'est pas Amis) %>
+        <% conversation = Conversation.direct_between(current_user, user) %>
+        <% request_sent = conversation && conversation.participant_for(current_user)&.accepted? && !conversation.can_write?(current_user) %>
+        <%= button_to conversations_path(user_id: user.id), method: :post,
+              class: "btn pass__btn w-100 #{'pass__btn--muted' if request_sent}",
               form: { class: "flex-fill" } do %>
-          <i class="fa-solid fa-user-plus me-1"></i> S'abonner
+          <% if request_sent %>
+            <i class="fa-regular fa-clock"></i> Demande envoyée
+          <% else %>
+            <i class="fa-regular fa-envelope"></i> Message
+          <% end %>
         <% end %>
       <% end %>
 
-      <%# Message : rouvre la conversation, ou en commence une (demande si on n.est pas Amis) %>
-      <% conversation = Conversation.direct_between(current_user, user) %>
-      <% request_sent = conversation && conversation.participant_for(current_user)&.accepted? && !conversation.can_write?(current_user) %>
-      <%= button_to conversations_path(user_id: user.id), method: :post,
-            class: "btn btn-sm w-100 #{request_sent ? "btn-outline-secondary" : "btn-outline-light"}",
-            form: { class: "flex-fill" } do %>
-        <% if request_sent %>
-          <i class="fa-regular fa-clock me-1"></i> Demande envoyée
-        <% else %>
-          <i class="fa-regular fa-envelope me-1"></i> Message
-        <% end %>
-      <% end %>
+      <button type="button" class="btn pass__btn <%= own_profile ? "" : "pass__btn--icon" %>"
+              aria-label="Partager"
+              data-controller="share"
+              data-share-url-value="<%= user_url(user) %>"
+              data-share-title-value="<%= user.nickname %> sur Live Memories"
+              data-share-text-value="<%= own_profile ? "Découvre mes souvenirs de concerts sur Live Memories" : "Découvre les souvenirs de concerts de #{user.nickname} sur Live Memories" %>"
+              data-action="share#share">
+        <i class="fa-solid fa-share-nodes"></i> <span data-share-target="label" class="<%= "d-none" unless own_profile %>">Partager</span>
+      </button>
+    </div>
+
+    <%# Thème de couleurs : seulement sur son propre profil %>
+    <% if own_profile %>
+      <div class="pass__theme">
+        <%= render "users/theme_picker", user: user %>
+      </div>
     <% end %>
-
-    <button type="button" class="btn btn-outline-light btn-sm <%= own_profile ? "flex-fill" : "flex-shrink-0" %>"
-            aria-label="Partager"
-            data-controller="share"
-            data-share-url-value="<%= user_url(user) %>"
-            data-share-title-value="<%= user.nickname %> sur Live Memories"
-            data-share-text-value="<%= own_profile ? "Découvre mes souvenirs de concerts sur Live Memories" : "Découvre les souvenirs de concerts de #{user.nickname} sur Live Memories" %>"
-            data-action="share#share">
-      <i class="fa-solid fa-share-nodes me-1"></i> <span data-share-target="label" class="<%= "d-none" unless own_profile %>">Partager</span>
-    </button>
   </div>
-
-  <%# Parcours de fan (ce qui rend le profil Live Memories unique) : 3 colonnes au lieu des 4 du style d'origine %>
-  <div class="profile-stats" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
-    <div class="profile-stats__item"><strong><%= stats[:concerts] %></strong><span>concerts vus</span></div>
-    <div class="profile-stats__item"><strong><%= stats[:halls] %></strong><span>salles</span></div>
-    <div class="profile-stats__item"><strong><%= stats[:artists] %></strong><span>artistes</span></div>
-  </div>
-
-  <%# Thème de couleurs : seulement sur son propre profil %>
-  <% if own_profile %>
-    <%= render "users/theme_picker", user: user %>
-  <% end %>
 </div>

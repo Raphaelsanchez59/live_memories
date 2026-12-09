@@ -1,0 +1,346 @@
+// Éditeur de retouche (refonte) — medias/_editor + drafts/edit. Réutilise .drafts__back, .drafts__title, .drafts-ticket
+
+.editor-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1rem 0;
+}
+
+.editor-page__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+// ---------- L'éditeur ----------
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  background: var(--lm-surface);
+  border: 1px solid var(--lm-card-border);
+  border-radius: 18px;
+}
+
+.editor__stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.editor__canvas {
+  max-height: 62vh;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000;
+}
+
+.editor__tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+// Formats de recadrage : pastilles dans une barre arrondie, l'actif en blanc
+.editor__ratios {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--lm-card-border);
+  border-radius: 999px;
+}
+
+.editor__ratio,
+.editor__filter {
+  position: relative;
+  margin: 0;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.editor__ratio span {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--lm-placeholder);
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.editor__ratio input:checked + span {
+  background: var(--lm-heading);
+  color: #0a0a0a;
+}
+
+.editor__ratio input:focus-visible + span { outline: 2px solid var(--lm-accent); }
+
+.editor__rotate {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--lm-card-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lm-heading);
+
+  &:hover { border-color: var(--lm-accent); color: var(--lm-accent); }
+}
+
+// Vidéo
+.editor__video {
+  width: 100%;
+  max-height: 60vh;
+  border-radius: 12px;
+  background: #000;
+}
+
+.editor__trim {
+  font-size: .85rem;
+  color: var(--lm-placeholder);
+
+  strong { color: var(--lm-heading); }
+  .form-range { accent-color: var(--lm-accent); }
+}
+
+// ---------- Filtres : vignettes de la photo, défilables du doigt ----------
+.editor__label {
+  margin: 0;
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--lm-placeholder);
+}
+
+.editor__filters {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+.editor__filter {
+  display: flex;
+  flex: 0 0 72px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.editor__filter-preview {
+  width: 72px;
+  height: 72px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  // La photo (posée par le contrôleur), ou un dégradé pour une vidéo
+  background: var(--editor-preview, unquote("radial-gradient(60% 80% at 30% 10%, color-mix(in srgb, var(--lm-accent) 35%, transparent), #111 70%)")) center / cover no-repeat;
+  transition: border-color .2s ease;
+}
+
+.editor__filter-name {
+  font-size: .72rem;
+  font-weight: 600;
+  color: var(--lm-placeholder);
+  white-space: nowrap;
+}
+
+.editor__filter input:checked ~ .editor__filter-preview { border-color: var(--lm-accent); }
+.editor__filter input:checked ~ .editor__filter-name { color: var(--lm-heading); }
+.editor__filter input:focus-visible ~ .editor__filter-preview { outline: 2px solid var(--lm-accent); outline-offset: 2px; }
+
+// ---------- Boutons : collés en bas de l'écran sur téléphone (au-dessus de la barre d'onglets) ----------
+.editor-page__bar {
+  position: sticky;
+  bottom: var(--lm-tabbar-height, 0px);
+  z-index: 5;
+  margin-top: 1rem;
+  padding: 12px 0;
+  background: linear-gradient(to bottom, transparent, var(--bs-body-bg) 25%);
+}
+
+.editor-page__note {
+  margin: 0 0 8px;
+  font-size: .8rem;
+  color: var(--lm-placeholder);
+}
+
+.editor-page__actions {
+  display: flex;
+  gap: 10px;
+
+  .btn {
+    flex: 1;
+    height: 48px;
+    border-radius: 12px;
+    font-weight: 700;
+  }
+}
+
+.editor-page__save {
+  border: 1px solid var(--lm-card-border);
+  background: transparent;
+  color: var(--lm-heading);
+
+  &:hover { border-color: var(--lm-accent); color: var(--lm-accent); }
+}
+
+.editor-page__publish {
+  border: 0;
+  background: var(--lm-accent);
+  color: #0a0a0a;
+
+  &:hover { color: #0a0a0a; filter: brightness(1.1); }
+}
+
+// Ordinateur : la navbar est en haut, les boutons restent à leur place
+@include media-breakpoint-up(lg) {
+  .editor-page__bar { position: static; background: none; }
+  .editor-page__actions .btn { flex: 0 0 auto; padding: 0 1.5rem; }
+}
+
+// Téléphone : barre d'actions à fond plein (plus de transparence sur l'éditeur), sans la phrase
+@media (max-width: 991.98px) {
+  .editor-page__bar {
+    margin-inline: -12px;   // pleine largeur, malgré les marges de la page
+    padding: 12px;
+    background: var(--bs-body-bg);
+    border-top: 1px solid var(--lm-card-border);
+  }
+
+  .editor-page__note { display: none; }
+}
+
+// ---------- Mode "Rogner" ----------
+// Les formats n'apparaissent qu'en rognant ; les boutons Rogner / Pivoter restent à droite
+.editor__ratios { display: none; }
+.editor.is-cropping .editor__ratios { display: inline-flex; }
+
+.editor__buttons {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.editor__crop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--lm-card-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lm-heading);
+  font-size: .85rem;
+  font-weight: 700;
+
+  &:hover { border-color: var(--lm-accent); color: var(--lm-accent); }
+
+  // Rognage actif : pastille blanche, comme le format choisi
+  &[aria-pressed="true"] {
+    border-color: var(--lm-heading);
+    background: var(--lm-heading);
+    color: #0a0a0a;
+  }
+}
+
+// ---------- Rogner / Annuler / Appliquer / Réinitialiser ----------
+.editor__when-cropping { display: none !important; }
+.editor.is-cropping .editor__when-cropping { display: inline-flex !important; }
+.editor.is-cropping .editor__when-idle { display: none !important; }
+
+.editor__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--lm-card-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lm-heading);
+  font-size: .85rem;
+  font-weight: 700;
+
+  &:hover { border-color: var(--lm-accent); color: var(--lm-accent); }
+}
+
+.editor__pill--apply {
+  border-color: var(--lm-accent);
+  background: var(--lm-accent);
+  color: #0a0a0a;
+
+  &:hover { color: #0a0a0a; filter: brightness(1.1); }
+}
+
+.editor__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.editor__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lm-placeholder);
+  font-size: .8rem;
+  font-weight: 700;
+
+  &:hover { color: var(--lm-red); }
+}
+
+// Correctif : au survol, Bootstrap rend le fond d'un .btn sans variante transparent → on garde la couleur
+.editor-page__actions .editor-page__publish,
+.event-actions .event-actions__rec,
+.pass__actions .pass__btn--main {
+  &:hover,
+  &:focus-visible,
+  &:active {
+    filter: brightness(1.1);
+  }
+}
+
+.editor-page__actions .editor-page__publish:is(:hover, :focus-visible, :active),
+.pass__actions .pass__btn--main:is(:hover, :focus-visible, :active) {
+  background: var(--lm-accent);
+  border-color: var(--lm-accent);
+  color: #0a0a0a;
+}
+
+.event-actions .event-actions__rec:is(:hover, :focus-visible, :active) {
+  background: var(--lm-red);
+  border-color: var(--lm-red);
+  color: #fff;
+}
+
+// Corbeille de l'éditeur : rond, rouge au survol
+.editor-page__delete {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--lm-card-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lm-placeholder);
+
+  &:hover {
+    border-color: var(--lm-red);
+    color: var(--lm-red);
+  }
+}

@@ -20,7 +20,7 @@
     <% tab = own_profile && params[:tab] == "brouillons" ? "brouillons" : "souvenirs" %>
 
     <section>
-      <nav class="nav nav-underline nav-justified mb-3" aria-label="Galerie">
+      <nav class="nav nav-underline profile-tabs mb-3" aria-label="Galerie">
         <%= link_to "Souvenirs · #{@user.media.count}", user_path(@user),
               class: "nav-link #{'active' if tab == 'souvenirs'}",
               aria: { current: ("page" if tab == "souvenirs") }, data: { turbo_action: "replace" } %>
