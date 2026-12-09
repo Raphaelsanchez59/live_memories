@@ -12,7 +12,7 @@
         <i class="fa-solid fa-chevron-left fs-5"></i>
       </button>
     <% else %>
-      <%= link_to event_path(@event), class: "text-reset", aria: { label: "Retour au concert" } do %>
+      <%= link_to event_path(@event), class: "text-reset", aria: { label: "Retour" }, data: { controller: "back", action: "back#go" } do %>
         <i class="fa-solid fa-chevron-left fs-5"></i>
       <% end %>
     <% end %>

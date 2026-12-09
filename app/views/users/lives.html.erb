@@ -5,7 +5,7 @@
 
 <div class="drafts">
   <div class="drafts__head">
-    <%= link_to user_path(@user), class: "drafts__back", aria: { label: "Retour au profil" } do %>
+    <%= link_to user_path(@user), class: "drafts__back", aria: { label: "Retour" }, data: { controller: "back", action: "back#go" } do %>
       <i class="fa-solid fa-chevron-left"></i>
     <% end %>
     <div class="min-w-0">
