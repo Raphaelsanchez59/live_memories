@@ -10,16 +10,25 @@
   background-color: var(--lm-background);
 }
 
+// The .page-container spans the whole width: the logo sits in the middle of the header
+.mobile-header .page-container {
+  display: flex;
+  justify-content: center;
+}
+
 .mobile-header__brand {
   display: inline-flex;
-  gap: 0.75rem;
   align-items: center;
-  color: var(--lm-text-light);
-  font-weight: 700;
   text-decoration: none;
 
+  // Neon logo on a black JPG background: "screen" makes the black transparent,
+  // so it blends into the background of every theme (only the green neon shows).
+  // The halo fades to black at the edges of the image (not cut): 48px for a 56px header
   img {
     display: block;
+    height: 48px;
+    width: auto;
+    mix-blend-mode: screen;
   }
 }
 
