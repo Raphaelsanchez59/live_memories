@@ -3,9 +3,9 @@
 <%# Desktop (lg and up): no header, the navbar is sticky at the top with logo, searchbar and labelled links. %>
 <header class="mobile-header d-lg-none">
   <div class="page-container">
-    <%= link_to root_path, class: "mobile-header__brand" do %>
-      <%= image_tag "logo-b.svg", alt: "", width: 32, height: 32 %>
-      <span>Live Memories</span>
+    <%# The neon logo already contains the name: no text next to it %>
+    <%= link_to root_path, class: "mobile-header__brand", aria: { label: "Live Memories — accueil" } do %>
+      <%= image_tag "logo-neon.jpg", alt: "Live Memories", width: 152, height: 48 %>
     <% end %>
   </div>
 </header>
