@@ -5,11 +5,11 @@
 <% today = Date.current %>
 <% max_per_tab = 4 %>
 <% except = local_assigns[:except] %>
-<%# À venir : aujourd'hui inclus, du plus proche au plus lointain (sans date = à la fin) %>
-<% upcoming = events.select { |event| event.date.nil? || event.date >= today }
+<%# À venir : aujourd'hui inclus tant que le concert n'est pas terminé (past?), du plus proche au plus lointain (sans date = à la fin) %>
+<% upcoming = events.reject(&:past?)
                     .sort_by { |event| event.date || Date.new(9999) } %>
 <%# Passés : du plus récent au plus ancien %>
-<% past = events.select { |event| event.date.present? && event.date < today }
+<% past = events.select(&:past?)
                 .sort_by(&:date).reverse %>
 <%# Ce qu'on affiche dans "À venir" : sans le concert du bandeau %>
 <% shown_upcoming = upcoming.reject { |event| event == except }.first(max_per_tab) %>

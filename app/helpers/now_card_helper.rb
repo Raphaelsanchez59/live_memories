@@ -2,13 +2,13 @@ module NowCardHelper
   # On ouvre l'appareil photo 1h avant le début du concert...
   OPENING_BEFORE = 1.hour
   # ...et on le laisse ouvert 4h après (on n'a pas d'heure de fin)
-  CONCERT_DURATION = 4.hours
+  CONCERT_DURATION = Event::DURATION
 
   # Le concert du jour de l'utilisateur, ou nil
   def todays_concert_for(user)
     return nil unless user
 
-    user.events.where(date: Date.current).order(:start_time).first
+    user.events.where(date: Date.current).order(:start_time).reject(&:finished?).first
   end
 
   # true si on est dans le créneau où l'appareil photo est disponible

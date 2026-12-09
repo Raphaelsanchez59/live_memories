@@ -12,7 +12,7 @@ module ConcertLists
   def load_concerts(events)
     events = events.order(:date).to_a
     # A concert without a date is announced but not scheduled yet: listed with the upcoming ones
-    @upcoming_events, @past_events = events.partition { |event| event.date.nil? || event.date >= Date.current }
+    @upcoming_events, @past_events = events.partition { |event| !event.past? }
     @past_events.reverse! # most recent first
     # One query to mark the concerts already in the user's calendar
     @my_event_ids = current_user.calendars.where(event_id: events.map(&:id)).pluck(:event_id)
