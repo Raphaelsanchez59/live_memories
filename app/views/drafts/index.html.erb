@@ -6,9 +6,10 @@
 <div class="drafts">
   <%# En-tête : ‹ + grand titre + nombre de brouillons %>
   <div class="drafts__head">
-    <button type="button" class="drafts__back" aria-label="Retour" data-controller="back" data-action="back#go">
+    <%= link_to user_path(current_user, tab: "brouillons"), class: "drafts__back", aria: { label: "Retour" },
+          data: { controller: "back", action: "back#go" } do %>
       <i class="fa-solid fa-chevron-left"></i>
-    </button>
+    <% end %>
     <div class="min-w-0">
       <h1 class="drafts__title">Brouillons</h1>
       <p class="drafts__count">
