@@ -57,6 +57,16 @@ RSpec.describe "Calendar button", type: :request do
     expect(flash[:notice]).to eq("C'est noté, tu n'y vas plus.")
   end
 
+  it "DELETE /calendars/:id keeps the user on the page they came from (home, Explorer...)" do
+    calendar = Calendar.create!(user: user, event: event)
+    explore_url = search_url(query: "hangar")
+
+    delete calendar_path(calendar), headers: { "HTTP_REFERER" => explore_url }
+
+    expect(response).to redirect_to(explore_url)
+    expect(response).to have_http_status(:see_other)
+  end
+
   context "with a past concert" do
     it "offers 'J'y étais' instead of 'Y aller !'" do
       get event_path(past_event)
