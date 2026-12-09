@@ -54,7 +54,7 @@ class MediasController < ApplicationController
     authorize @media
 
     @media.destroy
-    redirect_to event_path(@event), notice: "Media supprimée !"
+    redirect_to event_path(@event), notice: "Media supprimée !", status: :see_other
   end
 
   private
