@@ -57,7 +57,7 @@ RSpec.describe "Artist page", type: :request do
 
     get artist_path(artist)
 
-    expect(response.body).to include("hero__photo")
+    expect(response.body).to include("event-poster__photo")
   end
 
   it "links to the search of more concerts for the artist" do
