@@ -36,7 +36,8 @@
         html: { data: { controller: "media-editor",
                         action: "submit->media-editor#submit",
                         media_editor_url_value: @draft.photo.url,
-                        media_editor_type_value: (@draft.video? ? "video" : "image") } } do |f| %>
+                        media_editor_type_value: (@draft.video? ? "video" : "image"),
+                        turbo_action: "replace" } } do |f| %>
 
     <%# Photo retouchée générée par le navigateur (vide pour une vidéo : traitée côté serveur) %>
     <%= f.file_field :photo, hidden: true, accept: "image/*",

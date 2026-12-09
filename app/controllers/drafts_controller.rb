@@ -34,14 +34,24 @@ class DraftsController < ApplicationController
 
   # GET /drafts/:id/edit : retoucher la photo (recadrage, filtre) avant publication
   def edit
-    @draft = Draft.find(params[:id])
+    @draft = Draft.find_by(id: params[:id])
+    # Brouillon déjà publié (supprimé) : retour aux brouillons au lieu d'une erreur (#151)
+    unless @draft
+      skip_authorization
+      return redirect_to(drafts_path, notice: "Ce brouillon a déjà été publié.")
+    end
     authorize @draft
   end
 
   # PATCH /drafts/:id : photo -> reçue déjà retouchée (JPEG) ; vidéo -> retraitée par ffmpeg.
   # Sans modification, aucun fichier n'est envoyé et rien ne change.
   def update
-    @draft = Draft.find(params[:id])
+    @draft = Draft.find_by(id: params[:id])
+    # Brouillon déjà publié (supprimé) : retour aux brouillons au lieu d'une erreur (#151)
+    unless @draft
+      skip_authorization
+      return redirect_to(drafts_path, notice: "Ce brouillon a déjà été publié.")
+    end
     authorize @draft
 
     if attach_edited_file(@draft, :photo, draft_params[:photo]) && @draft.save
@@ -60,7 +70,12 @@ class DraftsController < ApplicationController
 
   # DELETE /drafts/:id : depuis la caméra (JavaScript) ou depuis la page brouillons
   def destroy
-    @draft = Draft.find(params[:id])
+    @draft = Draft.find_by(id: params[:id])
+    # Brouillon déjà publié (supprimé) : retour aux brouillons au lieu d'une erreur (#151)
+    unless @draft
+      skip_authorization
+      return redirect_to(drafts_path, notice: "Ce brouillon a déjà été publié.")
+    end
     authorize @draft
     @draft.destroy
 
