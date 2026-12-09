@@ -23,8 +23,8 @@ RSpec.describe "Concert hall page", type: :request do
 
     get concert_hall_path(hall)
 
-    upcoming, past = response.body.split("Concerts passés")
-    expect(upcoming).to include("Prochains concerts", "Marée Basse")
+    upcoming, past = response.body.split("Déjà passé")
+    expect(upcoming).to include("À l'affiche", "Marée Basse")
     expect(upcoming).not_to include("Les Ombres")
     expect(past).to include("Les Ombres")
   end
@@ -34,7 +34,7 @@ RSpec.describe "Concert hall page", type: :request do
 
     get concert_hall_path(hall)
 
-    expect(CGI.unescapeHTML(response.body)).to include("J'y vais !")
+    expect(CGI.unescapeHTML(response.body)).to include("✓ J'y vais")
   end
 
   it "shows the address, with directions and a phone link" do

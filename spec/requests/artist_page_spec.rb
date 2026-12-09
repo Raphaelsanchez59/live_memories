@@ -20,8 +20,8 @@ RSpec.describe "Artist page", type: :request do
 
     get artist_path(artist)
 
-    upcoming, past = response.body.split("Concerts passés")
-    expect(upcoming).to include("Prochains concerts", "La Cigale")
+    upcoming, past = response.body.split("Déjà passé")
+    expect(upcoming).to include("Dates de la tournée", "La Cigale")
     expect(upcoming).not_to include("Le Transbordeur")
     expect(past).to include("Le Transbordeur")
   end
@@ -30,7 +30,7 @@ RSpec.describe "Artist page", type: :request do
     get artist_path(artist)
 
     expect(response.body).to include("Aucun concert à venir")
-    expect(response.body).not_to include("Concerts passés")
+    expect(response.body).not_to include("Déjà passé")
   end
 
   it "marks the concerts already in the user's calendar" do
@@ -39,17 +39,17 @@ RSpec.describe "Artist page", type: :request do
 
     get artist_path(artist)
 
-    expect(CGI.unescapeHTML(response.body)).to include("J'y vais !")
+    expect(CGI.unescapeHTML(response.body)).to include("✓ J'y vais")
   end
 
-  it "says 'J'y étais !' on the past concerts of the user's calendar" do
+  it "says 'J'y étais' on the past concerts of the user's calendar" do
     event = concert(cigale, 1.month.ago.to_date)
     Calendar.create!(user: user, event: event)
 
     get artist_path(artist)
 
-    expect(CGI.unescapeHTML(response.body)).to include("J'y étais !")
-    expect(CGI.unescapeHTML(response.body)).not_to include("J'y vais !")
+    expect(CGI.unescapeHTML(response.body)).to include("✓ J'y étais")
+    expect(CGI.unescapeHTML(response.body)).not_to include("✓ J'y vais")
   end
 
   it "shows the photo when the artist has one" do
