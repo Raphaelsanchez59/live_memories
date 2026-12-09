@@ -1,4 +1,4 @@
-// Page profil : disposition, carte d'identité et parcours de fan
+// Page profil : disposition (la carte d'identité est le pass, voir pages/_profile_pass.scss)
 
 // Ordinateur (lg+) : carte d'identité à gauche, contenu à droite. Mobile : empilé.
 .profile-layout {
@@ -11,39 +11,6 @@
     grid-template-columns: 320px minmax(0, 1fr);
     align-items: start;
     gap: 40px;
-  }
-}
-
-// Carte d'identité : un simple bloc sur mobile, une carte sur ordinateur
-// (même fond et même arrondi que les billets de concert, voir _concert_ticket.scss)
-.profile-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-
-  @include media-breakpoint-up(lg) {
-    padding: 28px;
-    border-radius: 1rem;
-    background: var(--lm-surface);
-  }
-}
-
-.profile-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  // Bordure translucide : reste visible sur le fond noir (mobile) comme sur la carte grise (ordinateur)
-  border: 1px solid rgba(var(--lm-border-rgb), 0.25);
-  border-radius: 14px;
-
-  &__item {
-    padding: 12px 4px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-
-    & + & { border-left: 1px solid rgba(var(--lm-border-rgb), 0.25); }
-    strong { font-size: 1.25rem; color: var(--lm-accent); } // même vert que les dates des billets
-    span { font-size: 0.7rem; color: var(--lm-placeholder); }
   }
 }
 
