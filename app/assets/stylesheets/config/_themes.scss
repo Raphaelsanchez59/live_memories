@@ -4,7 +4,7 @@
 //    Sass variables ($lm-green) are replaced by their value once, when the CSS is compiled: they can't change
 //    for one user. CSS variables are read by the browser, so each theme gives them its own values.
 // 2. Bootstrap's colors for the other themes: Bootstrap writes its colors in the compiled CSS
-//    (btn-primary, form focus, nav-pills...), so they are recomputed here with Bootstrap's own functions,
+//    (btn-primary, form focus...), so they are recomputed here with Bootstrap's own functions,
 //    the same way config/_bootstrap_variables.scss does for the classic theme.
 //
 // Imported after Bootstrap (application.scss): it uses Bootstrap's functions and mixins.
@@ -153,13 +153,6 @@
 
   .nav-link:focus-visible {
     box-shadow: 0 0 0 $input-btn-focus-width rgba($accent, $input-btn-focus-color-opacity);
-  }
-
-  .nav-pills {
-    --bs-nav-pills-link-active-bg: #{map-get($theme, "tab-bg")};
-    --bs-nav-pills-link-active-color: #{map-get($theme, "tab-text")};
-    --bs-nav-link-color: #{map-get($theme, "tab-idle-text")};
-    --bs-nav-link-hover-color: #{map-get($theme, "tab-text")};
   }
 
   .list-group {
