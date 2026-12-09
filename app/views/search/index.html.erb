@@ -13,11 +13,12 @@
 
     <%# The page's own search field (the navbar searchbar is hidden on this page). Outside the frame: it is not
         reloaded, so it keeps focus and text while auto-submit updates the list below at each keystroke (300 ms).
-        turbo_action "advance" puts the query in the URL (back button, shareable link).
+        turbo_action "replace" puts the query in the URL (reload, shareable link) without adding a history entry
+        at each keystroke: one back / swipe back leaves the page.
         No "external" field: JamBase is only searched from the "Chercher d'autres concerts" button (API quota) %>
     <%= form_with url: search_path, method: :get,
                   html: { role: "search" },
-                  data: { controller: "auto-submit", turbo_frame: "search_results", turbo_action: "advance" } do |f| %>
+                  data: { controller: "auto-submit", turbo_frame: "search_results", turbo_action: "replace" } do |f| %>
       <label class="explore-search">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
         <%= f.search_field :query, value: @query,
