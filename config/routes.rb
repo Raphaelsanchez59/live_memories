@@ -8,17 +8,16 @@ Rails.application.routes.draw do
         patch :app_installed
         patch :theme
       end
-      resources :media, only: :destroy, module: :users
       resource :follow, only: [:create, :destroy]
       resources :connections, only: :index, module: :users
     end
   root to: "pages#home"
-  resources :concert_halls
-  resources :artists
+  resources :concert_halls, only: :show
+  resources :artists, only: :show
   resources :articles
-  resources :events do
+  resources :events, only: :show do
     resources :medias, except: [:index] do
-      resources :reviews do
+      resources :reviews, only: [:create, :edit, :update, :destroy] do
         resource :like, only: [:create, :destroy], controller: "review_likes" # liker un commentaire
         resources :replies, only: :create # répondre à un commentaire
       end

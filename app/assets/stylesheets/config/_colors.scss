@@ -28,27 +28,24 @@ $lm-themes: (
   // The original look (Figma)
   "classic": (
     "background":    $lm-background,
-    "surface":       $lm-surface,     // tickets, calendar, profile card
+    "surface":       $lm-surface,     // cards and panels: tickets, mini calendar, navbar, flash messages...
     "accent":        $lm-green,       // links, active states, dates, buttons (Bootstrap "primary")
     "success":       $lm-green,       // "J'y vais !", confirmations (Bootstrap "success")
     "text-light":    $lm-text-light,  // body text
     "text-dark":     $lm-text-dark,   // text on the accent or lavender (must stay readable on both)
     "placeholder":   $lm-placeholder, // secondary text
     "border":        $lm-border,      // used with transparency for lines and borders
-    "lavender":      $lm-lavender,    // chips (hero)
+    "lavender":      $lm-lavender,
     "red":           $lm-red,
     "yellow":        $lm-yellow,
     "orange":        $lm-orange,
     // Roles
     "heading":       $lm-text-light,  // titles (refonte : blancs, le vert est réservé aux actions)
-    "card":          #141414,         // event cards (shared/_event_card), gallery carousel
+    "card":          #141414,         // gallery carousel
     "card-border":   rgba(255, 255, 255, 0.08), // refonte : bordure discrète
     "search-bg":     $lm-surface,     // searchbar (refonte : sombre, plus de lavande)
     "search-text":   $lm-text-light,
-    "search-scheme": dark,           // not a color: color-scheme of the searchbar field
-    "tab-bg":        $lm-text-light,  // refonte : pastille blanche — active tab of .nav-pills ("À venir" / "Passés", messages)
-    "tab-text":      $lm-text-dark,
-    "tab-idle-text": $lm-placeholder  // the other tabs (refonte : gris)
+    "search-scheme": dark           // not a color: color-scheme of the searchbar field
   ),
   // Graphite surfaces, brighter green kept for actions, white titles, discreet borders
   "backstage": (
@@ -69,10 +66,7 @@ $lm-themes: (
     "card-border":   rgba(255, 255, 255, 0.08),
     "search-bg":     #1F2228,
     "search-text":   #F4F4F5,
-    "search-scheme": dark,
-    "tab-bg":        #2A2E35,         // gray segment, no green fill
-    "tab-text":      #F4F4F5,
-    "tab-idle-text": #A1A1AA
+    "search-scheme": dark
   ),
   // Stage lights: violet everywhere, no green
   "violet_night": (
@@ -93,9 +87,6 @@ $lm-themes: (
     "card-border":   rgba(255, 255, 255, 0.08),
     "search-bg":     #221E2D,
     "search-text":   #F5F3FF,
-    "search-scheme": dark,
-    "tab-bg":        #2E2840,         // gray-violet segment, no violet fill
-    "tab-text":      #F5F3FF,
-    "tab-idle-text": #A8A3B8
+    "search-scheme": dark
   )
 );

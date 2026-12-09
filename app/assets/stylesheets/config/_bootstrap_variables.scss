@@ -50,10 +50,6 @@ $border-color-translucent-dark: rgba($lm-border, .25);
 $headings-color-dark:           $lm-text-light; // refonte : titres blancs (avant : vert Figma)
 $link-color-dark:               $lm-green;
 
-// Active tab of .nav-pills (e.g. "À venir" / "Passés" on the home): dark text on the green,
-// white was hard to read (contrast 2.3:1)
-$nav-pills-link-active-color:   $lm-text-dark;
-
 // Radius — Figma radius tokens (8px, 16px, pill)
 $border-radius-sm:            .25rem;
 $border-radius:               .5rem;  // 8px

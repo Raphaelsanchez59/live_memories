@@ -1,16 +1,8 @@
 class ReviewsController < ApplicationController
   before_action :set_media
   before_action :set_event
-  before_action :set_review, only: [:show, :edit, :update, :destroy]
+  before_action :set_review, only: [:edit, :update, :destroy]
   before_action :authenticate_user!
-
-  def show
-    authorize @review
-  end
-
-  def new
-    @review = Review.new
-  end
 
   def create
     @review = @media.reviews.new(review_params)
@@ -22,7 +14,8 @@ class ReviewsController < ApplicationController
         format.html { redirect_to event_media_path(@event, @media) }
       end
     else
-      render :new, status: :unprocessable_entity
+      # Pas de page "nouveau commentaire" : le champ est sous la publication, on y retourne
+      redirect_to event_media_path(@event, @media), alert: "Commentaire non publié.", status: :see_other
     end
   end
 

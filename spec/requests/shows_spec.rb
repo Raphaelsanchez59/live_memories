@@ -15,7 +15,7 @@ RSpec.describe "Show pages", type: :request do
   it "GET /events/:id shows the lineup and the hall" do
     get event_path(event)
     expect(response).to have_http_status(:ok)
-    # Date in the ticket, e.g. "Jeu 24 déc. 2026"
+    # Date on the poster ticket, e.g. "Jeu 24 déc. 2026"
     expect(response.body).to include("Nova Kid", "Le Hangar 42", I18n.l(event.date, format: "%a %-d %b %Y").capitalize)
   end
 

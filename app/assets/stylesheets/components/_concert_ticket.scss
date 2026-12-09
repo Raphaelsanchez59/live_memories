@@ -96,22 +96,4 @@
     background: var(--lm-accent);
     color: var(--lm-text-dark);
   }
-
-  // Next upcoming concert (spotlight: true): whole row of the .concert-tickets grid, the others below,
-  // green border and tint like the spotlight event card of the home
-  &--spotlight {
-    grid-column: 1 / -1;
-    border-color: var(--lm-accent);
-    background: color-mix(in srgb, var(--lm-accent) 18%, var(--lm-background));
-
-    &:hover,
-    &:focus-visible {
-      background: color-mix(in srgb, var(--lm-accent) 26%, var(--lm-background));
-    }
-  }
-}
-
-// Past concerts: grey date, the upcoming ones stand out
-.concert-tickets--past .concert-ticket__date {
-  color: var(--lm-placeholder);
 }
