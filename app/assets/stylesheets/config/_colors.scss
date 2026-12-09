@@ -28,7 +28,7 @@ $lm-themes: (
   // The original look (Figma)
   "classic": (
     "background":    $lm-background,
-    "surface":       $lm-surface,     // tickets, calendar, profile card
+    "surface":       $lm-surface,     // cards and panels: tickets, mini calendar, navbar, flash messages...
     "accent":        $lm-green,       // links, active states, dates, buttons (Bootstrap "primary")
     "success":       $lm-green,       // "J'y vais !", confirmations (Bootstrap "success")
     "text-light":    $lm-text-light,  // body text
