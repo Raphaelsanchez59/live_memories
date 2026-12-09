@@ -4,10 +4,9 @@
 .event-poster {
   position: relative;
   height: 420px;
-  border-radius: 20px 20px 0 0;
+  border-radius: 20px;
   overflow: hidden;
   border: 1px solid var(--lm-card-border);
-  border-bottom: 0;
   background: var(--lm-surface);
 }
 
@@ -73,45 +72,76 @@
   overflow-wrap: anywhere;
 }
 
-// ---------- Bande billet : Date · Salle · Début ----------
-.event-ticket {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  background: var(--lm-surface);
-  border: 1px solid var(--lm-card-border);
-  border-radius: 0 0 18px 18px;
+// ---------- Barre du haut : Retour | salle + Itinéraire, date dessous (2 lignes) ----------
+.event-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: .75rem;
+
+  > .btn { flex-shrink: 0; }
 }
 
-.event-ticket__cell {
+.event-topbar__info {
   display: flex;
   flex-direction: column;
-  gap: .35rem;
+  align-items: flex-end;
+  gap: 2px;
   min-width: 0;
-  padding: 1.1rem 1.5rem;
-
-  & + & { border-left: 2px dashed var(--lm-card-border); }
+  font-size: .75rem;
+  line-height: 1.3;
 }
 
-.event-ticket__label {
-  font-size: .8rem;
-  font-weight: 600;
-  color: var(--lm-placeholder);
+// Ligne 1 : salle + Itinéraire, toujours sur une seule ligne
+.event-topbar__place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
 }
 
-.event-ticket__value {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+// Nom de la salle coupé avec "…" s'il est trop long
+.event-topbar__hall {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
   color: var(--lm-heading);
-}
-
-.event-ticket__value--link {
   text-decoration: none;
+
   &:hover { color: var(--lm-accent); }
 }
 
-// ---------- Boutons sous le billet ----------
+// Petite pastille "Itinéraire"
+.event-topbar__route {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-color: var(--lm-card-border);
+  border-radius: 999px;
+  font-size: .7rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--lm-heading);
+
+  &:hover {
+    border-color: var(--lm-accent);
+    background: transparent;
+    color: var(--lm-accent);
+  }
+}
+
+// Ligne 2 : date · heure
+.event-topbar__when {
+  white-space: nowrap;
+  color: var(--lm-placeholder);
+}
+
+// ---------- Boutons sous l'affiche ----------
 .event-actions {
   display: flex;
   flex-wrap: wrap;
@@ -159,6 +189,22 @@
   }
 }
 
+// Chat de la tribu + Partager : sur la même ligne, ils se partagent la largeur si besoin
+.event-actions__secondary {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+
+  .btn {
+    min-width: 0;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .event-actions .event-actions__secondary .btn { padding: 0 1rem; }
+}
+
 // "Filmer un souvenir" : rouge, avec le point blanc
 .event-actions__rec {
   background: var(--lm-red);
@@ -177,16 +223,8 @@
 
 // ---------- Téléphone ----------
 @media (max-width: 767.98px) {
-  .event-poster { height: 300px; }
+  .event-poster { height: 260px; }
   .event-poster__overlay { padding: 1.25rem; }
-
-  // Billet : les trois cases empilées, pointillés horizontaux
-  .event-ticket { grid-template-columns: minmax(0, 1fr); }
-  .event-ticket__cell {
-    padding: .9rem 1.25rem;
-    & + & { border-left: 0; border-top: 2px dashed var(--lm-card-border); }
-  }
-  .event-ticket__value { font-size: 1.2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -297,20 +335,7 @@
   grid-row: span 2;
 }
 
-// ---------- Milieu de page : line-up + qui y va | la salle ----------
-.event-columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 40px;
-  align-items: start;
-
-  > div {
-    display: flex;
-    flex-direction: column;
-    gap: 2.25rem;
-  }
-}
-
+// ---------- Line-up ----------
 .event-h2 {
   margin: 0 0 .9rem;
   font-size: clamp(1.5rem, 3.5vw, 2.25rem);
@@ -357,116 +382,57 @@
   white-space: nowrap;
 }
 
-// Ils y vont : avatars qui se chevauchent + noms
+// Ils y vont : avatars qui se chevauchent + 2 lignes de texte à droite
+// ("Ils y vont · 27" puis les noms), chacune coupée avec "…" si elle est trop longue
 .event-goers {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
-.event-goers__faces { display: flex; }
+.event-goers__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0; // sans ça, le texte refuse de rétrécir et l'ellipsis ne marche pas
+  line-height: 1.25;
+}
 
-.event-goers__face {
-  display: block;
-  margin-right: -10px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px var(--bs-body-bg); // anneau qui sépare les avatars
-  transition: transform .15s ease;
+.event-goers__title,
+.event-goers__names {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  &:hover { transform: translateY(-3px); }
+.event-goers__title {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 700;
 }
 
 .event-goers__names {
-  margin-left: 10px;
-  opacity: .8;
-}
-
-// Carte de la salle
-.event-hall {
-  display: flex;
-  flex-direction: column;
-  padding: 22px;
-  background: var(--lm-surface);
-  border: 1px solid var(--lm-card-border);
-  border-radius: 18px;
-}
-
-.event-hall__label {
-  font-size: .8rem;
-  font-weight: 600;
+  font-size: .75rem;
   color: var(--lm-placeholder);
 }
 
-.event-hall__name {
-  margin-top: .5rem;
-  font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  color: var(--lm-heading);
-  text-decoration: none;
-
-  &:hover { color: var(--lm-accent); }
-}
-
-.event-hall__city {
-  margin: .5rem 0 0;
-  opacity: .8;
-}
-
-.event-hall__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: 1.1rem;
-}
-
-.event-hall__btn {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  height: 44px;
-  padding: 0 1.1rem;
-  border: 1px solid var(--lm-card-border);
-  border-radius: 12px;
-  color: var(--lm-heading);
-  font-weight: 600;
-
-  &:hover {
-    border-color: var(--lm-accent);
-    color: var(--lm-accent);
-  }
-}
-
-.event-hall__more {
-  font-weight: 600;
-  color: var(--lm-accent);
-  text-decoration: none;
-}
-
-// Téléphone : les deux colonnes s'empilent
 @media (max-width: 767.98px) {
-  .event-columns {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2.25rem;
-  }
   .event-lineup__name { font-size: 1.25rem; }
 }
 
-// Correctif : le partial users/avatar a ses propres marges → on agit directement sur le rond
+// Le partial users/avatar a ses propres marges → on agit directement sur le rond
 .event-goers__faces {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
-  padding-left: 6px; // place pour l'anneau du premier avatar
+  padding-left: 2px; // place pour l'anneau du premier avatar
 }
 
 .event-goers__face {
   position: relative;
   display: flex;
-  margin: 0 0 0 -12px;
-  box-shadow: none;
+  margin: 0 0 0 -8px;
+  transition: transform .15s ease;
 
   &:first-child { margin-left: 0; }
 
@@ -474,9 +440,12 @@
   > * {
     margin: 0 !important;
     border-radius: 50%;
-    box-shadow: 0 0 0 3px var(--bs-body-bg);
+    box-shadow: 0 0 0 2px var(--bs-body-bg);
   }
 
-  // Au survol, l'avatar passe devant ses voisins
-  &:hover { z-index: 1; }
+  // Au survol, l'avatar monte et passe devant ses voisins
+  &:hover {
+    z-index: 1;
+    transform: translateY(-3px);
+  }
 }
