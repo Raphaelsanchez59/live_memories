@@ -208,42 +208,6 @@ turbo-frame#modal[busy]::after {
   margin-left: 2.75rem;
 }
 
-// ---------- Refonte : en-tête "concert d'abord" ----------
-.media-post__who {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-.media-post__event {
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--lm-heading);
-  text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-
-  &:hover { color: var(--lm-accent); }
-}
-
-.media-post__sub {
-  font-size: .8rem;
-  color: var(--lm-placeholder);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.media-post__author {
-  font-weight: 600;
-  color: var(--lm-heading);
-  text-decoration: none;
-
-  &:hover { color: var(--lm-accent); }
-}
-
 // ---------- Refonte : la photo floutée remplit le vide autour (au lieu du noir) ----------
 .media-post__media--ambient {
   position: relative;
@@ -265,18 +229,9 @@ turbo-frame#modal[busy]::after {
   }
 }
 
-// ---------- Refonte ADN Live Memories : en-tête minimal ----------
-.media-post__label {
-  flex: 1;
-  font-size: .8rem;
-  font-weight: 700;
-  color: var(--lm-placeholder);
-}
-
-// ---------- Écran de caméscope : ● REC + horodatage ----------
+// ---------- Écran de caméscope : horodatage ----------
 .media-post__media { position: relative; }
 
-.media-post__rec,
 .media-post__stamp {
   position: absolute;
   top: 12px;
@@ -290,21 +245,6 @@ turbo-frame#modal[busy]::after {
   font-variant-numeric: tabular-nums;
   letter-spacing: .04em;
   pointer-events: none;
-}
-
-.media-post__rec {
-  left: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.media-post__rec-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--lm-red);
-  animation: lm-rec-pulse 2.8s ease-in-out infinite;
 }
 
 .media-post__stamp { right: 12px; }
@@ -381,10 +321,6 @@ turbo-frame#modal[busy]::after {
 
   strong { color: var(--lm-heading); }
   &:hover strong { color: var(--lm-accent); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .media-post__rec-dot { animation: none; }
 }
 
 // Le menu ··· (Modifier / Supprimer) est dans la bande billet, à droite

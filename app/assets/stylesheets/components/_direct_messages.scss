@@ -110,19 +110,7 @@
   // Non lu : bordure verte et nom en vert
   &.is-unread {
     border-color: var(--bs-success);
-
-    .dm-inbox-name {
-      color: var(--bs-success);
-    }
   }
-}
-
-.dm-unread-dot {
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 50%;
-  background: var(--bs-success);
-  flex-shrink: 0;
 }
 
 // ---------- Hauteur de la conversation ----------

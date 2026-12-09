@@ -232,29 +232,6 @@
   margin-left: auto;
 }
 
-.editor__crop {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--lm-card-border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--lm-heading);
-  font-size: .85rem;
-  font-weight: 700;
-
-  &:hover { border-color: var(--lm-accent); color: var(--lm-accent); }
-
-  // Rognage actif : pastille blanche, comme le format choisi
-  &[aria-pressed="true"] {
-    border-color: var(--lm-heading);
-    background: var(--lm-heading);
-    color: #0a0a0a;
-  }
-}
-
 // ---------- Rogner / Annuler / Appliquer / Réinitialiser ----------
 .editor__when-cropping { display: none !important; }
 .editor.is-cropping .editor__when-cropping { display: inline-flex !important; }
