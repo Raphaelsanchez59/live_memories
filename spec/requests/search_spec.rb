@@ -42,13 +42,13 @@ RSpec.describe "Search", type: :request do
     expect(response.body).to include(event_path(event))
   end
 
-  it "GET /search keeps past concerts in the results, with a 'Passé' badge" do
+  it "GET /search keeps past concerts in the results, in a past group" do
     past = Event.create!(concert_hall: hall, date: Date.current - 30)
 
     get search_path(query: "hangar")
 
     expect(response.body).to include(event_path(past), event_path(event))
-    expect(response.body.scan(">Passé</span>").size).to eq(1)
+    expect(response.body.scan("explore-day--past").size).to eq(1)
   end
 
   it "GET /search ignores accents and leading articles with an apostrophe" do
@@ -99,7 +99,7 @@ RSpec.describe "Search", type: :request do
 
     get search_path
 
-    expect(response.body).to include("Live Memories à venir", event_path(upcoming), event_path(undated))
+    expect(response.body).to include("concerts à venir sur Live Memories", event_path(upcoming), event_path(undated))
     expect(response.body).not_to include(event_path(past))
     expect(JambaseClient).not_to have_received(:search)
   end
@@ -129,7 +129,7 @@ RSpec.describe "Search", type: :request do
     get search_path(query: "nova")
 
     expect(JambaseClient).not_to have_received(:search)
-    expect(response.body).to include("Résultats pour « nova »", html_path(search_path(query: "nova", external: 1)))
+    expect(response.body).to include("pour « nova »", html_path(search_path(query: "nova", external: 1)))
   end
 
   it "GET /search/suggestions returns nothing under 3 characters" do

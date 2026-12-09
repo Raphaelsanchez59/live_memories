@@ -9,7 +9,7 @@ RSpec.describe "Pages", type: :request do
         get root_path
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("Vibrons ensemble.", 'role="search"')
+        expect(response.body).to include("welcome__title", 'role="search"')
         expect(response.body).not_to include("navbar-lm")
       end
     end
@@ -24,7 +24,7 @@ RSpec.describe "Pages", type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("navbar-lm")
-        expect(response.body).not_to include("Vibrons ensemble.")
+        expect(response.body).not_to include("welcome__title")
       end
 
       it "invites the user to search when their calendar is empty" do
@@ -39,7 +39,7 @@ RSpec.describe "Pages", type: :request do
 
         get root_path
 
-        expect(response.body).to include("le concert commence à 20h30 !", "Aujourd&#39;hui")
+        expect(response.body).to include("Ce soir · vous y allez", "Début 20:30")
       end
 
       context "with concerts in and out of the user's calendar" do
@@ -55,14 +55,15 @@ RSpec.describe "Pages", type: :request do
         it "lists only the user's concerts" do
           get root_path
 
-          expect(response.body).to include(%(class="event-card event-card--spotlight" href="#{event_path(my_event)}"))
+          expect(response.body).to include(%(class="next-live__link stretched-link" href="#{event_path(my_event)}"))
           expect(response.body).not_to include(event_path(other_event))
         end
 
         it "highlights the days of the user's concerts for the requested month" do
           get root_path(month: "2030-05")
 
-          expect(response.body).to include("Mai 2030", "mini-calendar__day--concert")
+          expect(response.body).to include('Mai <span class="mini-calendar__year">2030</span>')
+          expect(response.body).to include("mini-calendar__day--concert")
           expect(response.body).to include('aria-label="10 mai : Le Hangar 42"')
           # A concert the user did not add to their calendar is not highlighted
           expect(response.body).to include('<span class="mini-calendar__day">20</span>')
@@ -73,15 +74,16 @@ RSpec.describe "Pages", type: :request do
 
           get root_path
 
-          expect(response.body).to include("Les plus suivis sur Live Memories", "Le Hangar 42 · 2 inscrits")
-          expect(CGI.unescapeHTML(response.body)).to include("J'y vais !")
+          expect(response.body).to include("Le top Live Memories", "10 mai · Le Hangar 42, Paris · 2 inscrits")
+          expect(CGI.unescapeHTML(response.body)).to include("✓ J'y vais")
         end
 
         it "falls back to the current month when the month param is invalid" do
           get root_path(month: "n'importe quoi")
 
           expect(response).to have_http_status(:ok)
-          expect(response.body).to include(I18n.l(Date.current, format: "%B %Y").capitalize)
+          month_title = %(#{I18n.l(Date.current, format: '%B').capitalize} <span class="mini-calendar__year">)
+          expect(response.body).to include("#{month_title}#{Date.current.year}</span>")
         end
       end
     end

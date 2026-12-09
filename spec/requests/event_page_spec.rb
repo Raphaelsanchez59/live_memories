@@ -25,7 +25,7 @@ RSpec.describe "Event page", type: :request do
   it "shows the concert header, its line-up (headliner first) and its hall" do
     get event_path(event)
 
-    expect(page_text).to include("Marée Basse, Les Ombres", "Ce soir", "Le Hangar 42 · Paris · 20:30",
+    expect(page_text).to include("Marée Basse, Les Ombres", "Ce soir", "Le Hangar 42, Paris", "20:30",
                                  "Line-up", "Tête d'affiche", "Itinéraire")
     expect(page_text.index("Marée Basse")).to be < page_text.index("Les Ombres")
   end
