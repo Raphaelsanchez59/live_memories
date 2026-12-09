@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { canGoBackInApp } from "controllers/internal_history"
 
 // Visionneuse d'un média, ouverte par-dessus la page (turbo-frame "modal", voir medias/show)
 // Se ferme avec la croix, Échap ou un clic sur le fond sombre ; bloque le défilement de la page derrière
@@ -19,7 +20,7 @@ export default class extends Controller {
   close() {
     // L'ouverture a ajouté l'adresse du média à l'historique (turbo_action: "advance") :
     // revenir en arrière réaffiche la page d'avant, au même endroit
-    if (window.history.length > 1) {
+    if (canGoBackInApp()) {
       window.history.back()
     } else {
       this.element.remove()

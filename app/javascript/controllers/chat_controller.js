@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { canGoBackInApp } from "controllers/internal_history"
 
 // Chat d'un concert : mes messages à droite, défilement auto, Entrée pour envoyer
 export default class extends Controller {
@@ -31,7 +32,7 @@ export default class extends Controller {
 
   // Flèche ← : vrai retour arrière (sinon "Retour" de la page concert renverrait au chat)
   back(event) {
-    if (window.history.length > 1) {
+    if (canGoBackInApp()) {
       event.preventDefault()
       window.history.back()
     }
