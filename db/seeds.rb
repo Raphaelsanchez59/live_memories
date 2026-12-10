@@ -175,6 +175,7 @@ create_medium = lambda do |path, event, user|
 
   media << medium
   puts "  ✓ #{medium.name} (#{filename})"
+  medium
 end
 
 # raph (demo account) gets at least one photo and one video, so the account must be in a past concert
@@ -189,11 +190,12 @@ other_files = (photo_files + video_files).shuffle
 # raph. The concerts of with_carousel get at least 6 media in all (others' media fill the gap): more than 5, so
 # the "Les plus aimés" carousel of the event page shows up (events/show).
 with_carousel = %w[soulfly]
+raph_memories = [] # liked by the other attendees in "Création des likes", so the carousel always shows them
 raph_past_events.each do |event|
   headliner = event.event_artists.find(&:headliner)&.artist || event.artists.first
   key = headliner.name.parameterize
   memories = Dir[Rails.root.join("db/seeds/past_concerts/#{key}/*")].sort
-  memories.each { |path| create_medium.call(path, event, raph) }
+  memories.each { |path| raph_memories << create_medium.call(path, event, raph) }
 
   others_count = with_carousel.include?(key) ? [6 - memories.size, 3].max : 3
   event.attendees.where.not(id: raph.id).sample(others_count).each do |user|
@@ -264,6 +266,14 @@ users.each do |user|
   likeables.sample(6).each do |likeable|
     next if likeable.user == user # on ne like pas son propre contenu
     Like.create!(user: user, likeable: likeable)
+  end
+end
+
+# raph's memories (db/seeds/past_concerts): liked by every other attendee of the concert (at least 6 fans), more
+# than any other media (at most the 4 team likes above), so they are always in the "Les plus aimés" carousel
+raph_memories.each do |medium|
+  medium.event.attendees.where.not(id: raph.id).each do |user|
+    Like.find_or_create_by!(user: user, likeable: medium)
   end
 end
 
