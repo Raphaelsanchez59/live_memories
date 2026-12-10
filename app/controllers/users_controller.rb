@@ -80,13 +80,23 @@ class UsersController < ApplicationController
     load_concerts(@user.events.includes(:concert_hall, event_artists: :artist))
   end
 
-  # Concerts que le visiteur et ce membre ont en commun
+  # Profil d'un autre membre : nos concerts en commun ("Vos lives en commun"),
+  # et ses concerts à venir où le visiteur ne va pas encore ("À rejoindre")
   def load_common_lives
-    common = @user.events.where(id: current_user.events.select(:id)).includes(:concert_hall, event_artists: :artist)
-    upcoming = common.where("date >= ?", Date.current).order(:date)
+    member_events = @user.events.includes(:concert_hall, event_artists: :artist)
+    my_event_ids = current_user.events.select(:id)
+
+    # Sans date = annoncé mais pas encore programmé : compte comme à venir (comme ConcertLists).
+    # PostgreSQL met les NULL à la fin d'un tri croissant.
+    common = member_events.where(id: my_event_ids)
+    upcoming = common.where("date IS NULL OR date >= ?", Date.current).order(:date)
     past = common.where("date < ?", Date.current).order(date: :desc)
     @common_count = common.count
     @common_events = (upcoming.to_a + past.to_a).first(2)
+
+    to_join = member_events.where.not(id: my_event_ids).where("date IS NULL OR date >= ?", Date.current)
+    @to_join_count = to_join.count
+    @to_join_events = to_join.order(:date).limit(2)
   end
 
   def filtered_medias(user)
