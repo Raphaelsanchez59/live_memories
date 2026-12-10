@@ -344,31 +344,7 @@
   .next-live__dot { animation: none; }
 }
 
-// ---------- Mes lives : onglets en pastilles + lignes-billets ----------
-.lives-tabs {
-  display: flex;
-  gap: 6px;
-
-  .nav-link {
-    height: 36px;
-    padding: 0 1rem;
-    border-radius: 999px;
-    border: 1px solid var(--lm-card-border);
-    background: transparent;
-    color: var(--lm-heading);
-    opacity: .65;
-    font-size: .875rem;
-    font-weight: 600;
-  }
-
-  .nav-link.active {
-    background: var(--lm-heading);
-    border-color: var(--lm-heading);
-    color: #0a0a0a;
-    opacity: 1;
-  }
-}
-
+// ---------- Mes lives : lignes-billets (pastilles : components/_lives_tabs.scss) ----------
 .live-list {
   display: flex;
   flex-direction: column;
@@ -469,25 +445,6 @@
 .home-subtitle {
   margin: .35rem 0 1rem;
   opacity: .65;
-}
-
-// Titre "Mes lives" à gauche, pastilles à droite
-.lives-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.lives-more {
-  display: inline-block;
-  margin-top: .75rem;
-  font-size: .875rem;
-  font-weight: 600;
-  text-decoration: none;
-  color: var(--lm-accent);
 }
 
 // ---------- Le top Live Memories : classement façon hit-parade ----------

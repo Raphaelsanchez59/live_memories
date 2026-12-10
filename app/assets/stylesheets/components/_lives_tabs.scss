@@ -1,0 +1,46 @@
+// Lives tabs: section title + pill tabs (Bootstrap tabs) + "see all" link.
+// Used by the home (shared/_my_concerts), the "Mes lives" page (users/lives)
+// and another member's profile (users/_common_lives).
+
+// Title on the left, pills on the right
+.lives-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.lives-more {
+  display: inline-block;
+  margin-top: .75rem;
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--lm-accent);
+}
+
+.lives-tabs {
+  display: flex;
+  gap: 6px;
+
+  .nav-link {
+    height: 36px;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--lm-card-border);
+    background: transparent;
+    color: var(--lm-heading);
+    opacity: .65;
+    font-size: .875rem;
+    font-weight: 600;
+  }
+
+  .nav-link.active {
+    background: var(--lm-heading);
+    border-color: var(--lm-heading);
+    color: var(--lm-background);
+    opacity: 1;
+  }
+}

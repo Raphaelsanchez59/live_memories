@@ -9,9 +9,10 @@
   </aside>
 
   <div class="page-stack">
-    <%# Profil d'un autre membre : nos concerts en commun %>
+    <%# Profil d'un autre membre : lives partagés / lives à partager %>
     <% if @common_events %>
-      <%= render "users/common_lives", events: @common_events, count: @common_count %>
+      <%= render "users/common_lives", user: @user, common: @common_events, common_count: @common_count,
+                                       to_share: @to_share_events, to_share_count: @to_share_count %>
     <% end %>
 
     <%# Galerie façon Instagram : onglets en texte, ce sont de vrais liens (?tab=brouillons) %>

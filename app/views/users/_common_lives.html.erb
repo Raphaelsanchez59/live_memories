@@ -1,23 +1,50 @@
-<%# Profil d'un autre membre : nos concerts en commun (2 max, à venir d'abord) %>
-<%# Utilisation : render "users/common_lives", events: @common_events, count: @common_count %>
+<%# Profil d'un autre membre : pastilles "Lives partagés" / "Lives à partager" (2 billets max par onglet) %>
+<%# Utilisation : render "users/common_lives", user: @user, common: @common_events, common_count: @common_count,
+                         to_share: @to_share_events, to_share_count: @to_share_count %>
+<%# Lives partagés : dans nos deux calendriers. Lives à partager : ses concerts à venir où je ne vais pas encore %>
+<%# Aucun concert en commun mais des lives à partager : on ouvre directement le 2e onglet %>
+<% share_first = common_count.zero? && to_share_count.positive? %>
+<% tabs = [
+     { id: "lives-shared", label: "Lives partagés", count: common_count, events: common, active: !share_first,
+       empty: "Aucun concert en commun pour l'instant." },
+     { id: "lives-to-share", label: "Lives à partager", count: to_share_count, events: to_share, active: share_first,
+       empty: "#{user.nickname} n'a pas d'autre concert prévu." }
+   ] %>
 
-<section>
-  <div class="d-flex justify-content-between align-items-baseline mb-2">
-    <h2 class="section-title mb-0">Vos concerts en commun</h2>
-    <% if count > 2 %>
-      <span class="small text-body-secondary"><%= count %> au total</span>
+<%# concert-tabs : après un changement d'onglet, fait défiler la page pour montrer la liste %>
+<section data-controller="concert-tabs" style="scroll-margin-top: 1rem; scroll-margin-bottom: 6rem;">
+  <%# Titre, puis pastilles en dessous, à gauche (comme la page "Mes lives") %>
+  <%# Bootstrap gère le changement d'onglet sans recharger %>
+  <h2 class="section-title mb-2">Vous et <%= user.nickname %></h2>
+  <ul class="nav lives-tabs mb-3" role="tablist">
+    <% tabs.each do |tab| %>
+      <li role="presentation">
+        <button class="nav-link <%= 'active' if tab[:active] %>" type="button" role="tab"
+                data-bs-toggle="tab" data-bs-target="#<%= tab[:id] %>"
+                aria-controls="<%= tab[:id] %>" aria-selected="<%= tab[:active] %>">
+          <%= tab[:label] %> · <%= tab[:count] %>
+        </button>
+      </li>
+    <% end %>
+  </ul>
+
+  <div class="tab-content">
+    <% tabs.each do |tab| %>
+      <div class="tab-pane fade <%= 'show active' if tab[:active] %>" id="<%= tab[:id] %>" role="tabpanel">
+        <% if tab[:events].any? %>
+          <div class="concert-tickets">
+            <% tab[:events].each do |event| %>
+              <%# Partagés : déjà dans mon calendrier ; à partager : pas dedans. Pas de badge dans les deux cas %>
+              <%= render "shared/concert_ticket", event: event, title: event.title,
+                         details: [event.concert_hall.name, event.concert_hall.address_city], saved: false %>
+            <% end %>
+          </div>
+        <% else %>
+          <p class="text-body-secondary small mb-0"><%= tab[:empty] %></p>
+        <% end %>
+      </div>
     <% end %>
   </div>
 
-  <% if events.any? %>
-    <div class="concert-tickets">
-      <% events.each do |event| %>
-        <%# Tous ces concerts sont dans le calendrier du visiteur : pas de badge "Dans mon calendrier" %>
-        <%= render "shared/concert_ticket", event: event, title: event.title,
-                   details: [event.concert_hall.name, event.concert_hall.address_city], saved: false %>
-      <% end %>
-    </div>
-  <% else %>
-    <p class="text-body-secondary small">Aucun concert en commun pour l'instant.</p>
-  <% end %>
+  <%= link_to "Voir tous ses lives →", lives_user_path(user), class: "lives-more" %>
 </section>
