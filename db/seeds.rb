@@ -72,6 +72,36 @@ events = jambase_concerts.filter_map { |concert| EventImporter.new(concert[:id],
 upcoming_events, past_events = events.partition { |event| event.date >= Date.current }
 
 # ---------------------------------------------------------------------------
+puts "Concerts passés de raph (écrits à la main)..."
+# Real concerts the demo account went to (dates, halls and line-ups checked on setlist.fm and the halls' sites),
+# written by hand because JamBase only gives upcoming concerts. Fixed dates: they stay past, nothing to refresh.
+# The Zénith and the Aéronef are written like in jambase_concerts.json (same JamBase id): EventImporter finds the
+# existing halls. One concert per hall and per day: a JSON concert in the same hall on the same day would get
+# these artists, so check the dates after a `jambase:export_seeds`.
+zenith_lille = { id: "jambase:63512", name: "Zenith Arena Lille", street: "1 Boulevard des Cités Unies",
+                 zip: "59800", city: "Lille", country: "France" }
+aeronef = { id: "jambase:64768", name: "L’Aeronef", street: "168 Avenue Willy Brandt",
+            zip: "59777", city: "Lille", country: "France" }
+black_lab = { id: nil, name: "The Black Lab", street: "8 Rue des Champs",
+              zip: "59290", city: "Wasquehal", country: "France" }
+raph_past_concerts = [
+  { date: "2025-11-28", start_time: "19:30", venue: zenith_lille, artists: [{ name: "Gojira", genre: "Metal" }] },
+  { date: "2026-01-23", start_time: "20:00", venue: zenith_lille,
+    artists: [{ name: "Rilès", genre: "Hip hop rap" }] },
+  { date: "2026-07-01", start_time: "20:00", venue: aeronef,
+    artists: [{ name: "Julian Marley", genre: "Reggae", headliner: true },
+              { name: "Culture", genre: "Reggae" }, { name: "The Congos", genre: "Reggae" }] },
+  { date: "2026-09-01", start_time: "20:00", venue: black_lab, artists: [{ name: "Soulfly", genre: "Metal" }] },
+  { date: "2026-10-23", start_time: "19:30", venue: zenith_lille, artists: [{ name: "BEN plg", genre: "Hip hop rap" }] }
+]
+raph_past_events = raph_past_concerts.filter_map do |concert|
+  event = EventImporter.new(nil, concert: concert.merge(id: nil, name: nil, date: Date.parse(concert[:date]))).call
+  puts "  ✓ #{event.title}, #{event.concert_hall.name} (#{I18n.l(event.date)})"
+  event
+end
+past_events += raph_past_events
+
+# ---------------------------------------------------------------------------
 puts "Création du concert du jour (carte « Aujourd'hui / Maintenant » de la home)..."
 # The demo needs a concert today, whatever the day: a real concert of the JSON (artist, hall) is copied to today,
 # 30 min after the seeds run (the camera opens 1h before the start, see NowCardHelper), without its JamBase id since
@@ -109,8 +139,16 @@ ranking.each_with_index do |event, index|
 end
 
 puts "Inscriptions aux concerts passés..."
-# 2 to 4 team members (raph at least at the first one, for his media) and a few fans
-past_events.each_with_index do |event, index|
+# raph's own concerts: fans first (the event page shows the faces of the first 5 sign-ups, and every fan has a
+# photo), then raph and 0 to 2 other team members
+raph_past_events.each do |event|
+  people = free_on.call(fans, event.date).sample(rand(6..10)) + [raph] +
+           free_on.call(users - [raph], event.date).sample(rand(0..2))
+  people.each { |user| attend.call(user, event) }
+end
+
+# The other past concerts: 2 to 4 team members (raph at least at the first one, for his media) and a few fans
+(past_events - raph_past_events).each_with_index do |event, index|
   team = free_on.call(users, event.date).sample(rand(2..4))
   team |= [raph] if index.zero?
   (team + free_on.call(fans, event.date).sample(rand(3..6))).each { |user| attend.call(user, event) }
@@ -144,15 +182,37 @@ raph_event = past_events.find { |event| event.attendees.include?(raph) }
 raph_event ||= past_events.first.tap { |event| Calendar.create!(user: raph, event: event) }
 [photo_files.shift, video_files.shift].compact.each { |path| create_medium.call(path, raph_event, raph) }
 
+other_files = (photo_files + video_files).shuffle
+
+# raph's own concerts are served first, with 3 media posted by other attendees (the demo shows them).
+# raph's real memories of a concert go in db/seeds/past_concerts/<headliner> (e.g. soulfly, ben-plg), posted by
+# raph. The concerts of with_carousel get at least 6 media in all (others' media fill the gap): more than 5, so
+# the "Les plus aimés" carousel of the event page shows up (events/show).
+with_carousel = %w[soulfly]
+raph_past_events.each do |event|
+  headliner = event.event_artists.find(&:headliner)&.artist || event.artists.first
+  key = headliner.name.parameterize
+  memories = Dir[Rails.root.join("db/seeds/past_concerts/#{key}/*")].sort
+  memories.each { |path| create_medium.call(path, event, raph) }
+
+  others_count = with_carousel.include?(key) ? [6 - memories.size, 3].max : 3
+  event.attendees.where.not(id: raph.id).sample(others_count).each do |user|
+    path = other_files.shift
+    create_medium.call(path, event, user) if path
+  end
+end
+
 # The other files: slots (concert, attendee) taken in turns, one concert after the other, so every past concert
 # gets media before one gets a second one. With more files than slots, a user posts several media on one concert
-slots_by_event = past_events.map { |event| event.attendees.to_a.shuffle.map { |user| [event, user] } }
+slots_by_event = (past_events - raph_past_events).map do |event|
+  event.attendees.to_a.shuffle.map { |user| [event, user] }
+end
 slots = []
 slots_by_event.map(&:size).max.to_i.times do |i|
   slots_by_event.each { |event_slots| slots << event_slots[i] if event_slots[i] }
 end
 
-(photo_files + video_files).shuffle.each_with_index do |path, index|
+other_files.each_with_index do |path, index|
   event, user = slots[index % slots.size]
   create_medium.call(path, event, user)
 end
