@@ -42,6 +42,20 @@ fans = Array.new(40) do |i|
 end
 all_users = users + fans
 
+puts "Photos de profil des fans (db/seeds/avatar)..."
+# Fans only: the team accounts keep their initial and set their own photo from their profile.
+# Local files only (no network call in the test env). Each photo is used once. Keep at least as many photos as
+# fans: then every fan has one, so the faces of an event page (users/_avatar) are always photos, whatever the
+# order of its attendees. Resize new files first (400x400): they are in git.
+avatar_files = Dir[Rails.root.join("db/seeds/avatar/*.{jpg,jpeg,png,webp}")].shuffle
+fans.zip(avatar_files).each do |fan, path|
+  next unless path
+
+  # The fan is already saved: attach uploads the file right away, so the block can close it afterwards
+  File.open(path) { |file| fan.avatar.attach(io: file, filename: File.basename(path)) }
+end
+puts "  ✓ #{avatar_files.size.clamp(0, fans.size)} photos de profil"
+
 # ---------------------------------------------------------------------------
 puts "Import des vrais concerts JamBase (db/seeds/jambase_concerts.json)..."
 # Real concerts, concert halls and artists only, saved with `bin/rails jambase:export_seeds` (refresh it when
