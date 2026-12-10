@@ -4,12 +4,12 @@
 <div id="message_form">
   <%= form_with model: [event, message] do |f| %>
     <% if message.errors.any? %>
-      <p class="small text-danger mb-1"><%= message.errors.full_messages.to_sentence %></p>
+      <p class="small text-danger mb-1"><%= message.errors.map(&:message).to_sentence %></p>
     <% end %>
 
     <div class="dm-composer ps-3">
       <%= f.text_area :content, rows: 1, placeholder: "Écris à la tribu…", class: "form-control flex-grow-1 py-2",
-            aria: { label: "Message" }, data: { action: "keydown.enter->chat#send" } %>
+            required: true, aria: { label: "Message" }, data: { action: "keydown.enter->chat#send" } %>
       <%= f.button "Envoyer", type: "submit", class: "btn btn-link text-success fw-semibold text-decoration-none flex-shrink-0 px-2" %>
     </div>
   <% end %>
