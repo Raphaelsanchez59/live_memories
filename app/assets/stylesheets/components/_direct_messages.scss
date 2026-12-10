@@ -184,3 +184,9 @@
     display: none; // Safari, anciens Chrome
   }
 }
+
+// Champ en erreur : Rails l'entoure d'une div .field_with_errors qui cassait la barre d'écriture
+// (champ rétréci, bouton Envoyer décalé). display: contents la rend « invisible » pour la mise en page (#215)
+.dm-composer .field_with_errors {
+  display: contents;
+}

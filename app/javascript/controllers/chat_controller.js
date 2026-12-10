@@ -23,11 +23,17 @@ export default class extends Controller {
   }
 
   // Entrée = envoyer ; Maj + Entrée = retour à la ligne
+  // Rien à envoyer (texte vide et pas de photo) : on ne fait rien, pas d'erreur affichée (#215)
   send(event) {
     if (event.shiftKey) return
 
     event.preventDefault()
-    event.target.form.requestSubmit()
+    const form = event.target.form
+    const fileInput = form.querySelector('input[type="file"]')
+    const hasFile = fileInput && fileInput.files.length > 0
+    if (event.target.value.trim() === "" && !hasFile) return
+
+    form.requestSubmit()
   }
 
   // Flèche ← : vrai retour arrière (sinon "Retour" de la page concert renverrait au chat)
