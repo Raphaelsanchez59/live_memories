@@ -5,7 +5,8 @@
 
 <div class="position-relative d-inline-block">
   <% if user.avatar.attached? %>
-    <%= image_tag user.avatar, class: "rounded-circle", style: "width: #{size}px; height: #{size}px; object-fit: cover;", alt: user.nickname %>
+    <%# Adresse relative (rails_blob_path) : dans un message envoyé en direct (broadcast), image_tag user.avatar donnait http://example.org/... et l'image était cassée (#210) %>
+    <%= image_tag rails_blob_path(user.avatar), class: "rounded-circle", style: "width: #{size}px; height: #{size}px; object-fit: cover;", alt: user.nickname %>
   <% else %>
     <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
          style="width: <%= size %>px; height: <%= size %>px; font-size: <%= size / 2.5 %>px;">
