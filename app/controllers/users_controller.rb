@@ -80,8 +80,8 @@ class UsersController < ApplicationController
     load_concerts(@user.events.includes(:concert_hall, event_artists: :artist))
   end
 
-  # Profil d'un autre membre : nos concerts en commun (lives partagés),
-  # et ses concerts à venir où le visiteur ne va pas encore (lives à partager)
+  # Profil d'un autre membre : nos concerts en commun ("Vos lives en commun"),
+  # et ses concerts à venir où le visiteur ne va pas encore ("À rejoindre")
   def load_common_lives
     member_events = @user.events.includes(:concert_hall, event_artists: :artist)
     my_event_ids = current_user.events.select(:id)
@@ -94,9 +94,9 @@ class UsersController < ApplicationController
     @common_count = common.count
     @common_events = (upcoming.to_a + past.to_a).first(2)
 
-    to_share = member_events.where.not(id: my_event_ids).where("date IS NULL OR date >= ?", Date.current)
-    @to_share_count = to_share.count
-    @to_share_events = to_share.order(:date).limit(2)
+    to_join = member_events.where.not(id: my_event_ids).where("date IS NULL OR date >= ?", Date.current)
+    @to_join_count = to_join.count
+    @to_join_events = to_join.order(:date).limit(2)
   end
 
   def filtered_medias(user)

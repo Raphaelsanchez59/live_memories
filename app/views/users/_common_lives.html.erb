@@ -1,13 +1,13 @@
-<%# Profil d'un autre membre : pastilles "Lives partagés" / "Lives à partager" (2 billets max par onglet) %>
+<%# Profil d'un autre membre : pastilles "Vos lives en commun" / "À rejoindre" (2 billets max par onglet) %>
 <%# Utilisation : render "users/common_lives", user: @user, common: @common_events, common_count: @common_count,
-                         to_share: @to_share_events, to_share_count: @to_share_count %>
-<%# Lives partagés : dans nos deux calendriers. Lives à partager : ses concerts à venir où je ne vais pas encore %>
-<%# Aucun concert en commun mais des lives à partager : on ouvre directement le 2e onglet %>
-<% share_first = common_count.zero? && to_share_count.positive? %>
+                         to_join: @to_join_events, to_join_count: @to_join_count %>
+<%# En commun : dans nos deux calendriers. À rejoindre : ses concerts à venir où je ne vais pas encore %>
+<%# Aucun concert en commun mais des lives à rejoindre : on ouvre directement le 2e onglet %>
+<% join_first = common_count.zero? && to_join_count.positive? %>
 <% tabs = [
-     { id: "lives-shared", label: "Lives partagés", count: common_count, events: common, active: !share_first,
+     { id: "lives-common", label: "Vos lives en commun", count: common_count, events: common, active: !join_first,
        empty: "Aucun concert en commun pour l'instant." },
-     { id: "lives-to-share", label: "Lives à partager", count: to_share_count, events: to_share, active: share_first,
+     { id: "lives-to-join", label: "À rejoindre", count: to_join_count, events: to_join, active: join_first,
        empty: "#{user.nickname} n'a pas d'autre concert prévu." }
    ] %>
 
@@ -34,7 +34,7 @@
         <% if tab[:events].any? %>
           <div class="concert-tickets">
             <% tab[:events].each do |event| %>
-              <%# Partagés : déjà dans mon calendrier ; à partager : pas dedans. Pas de badge dans les deux cas %>
+              <%# En commun : déjà dans mon calendrier ; à rejoindre : pas dedans. Pas de badge dans les deux cas %>
               <%= render "shared/concert_ticket", event: event, title: event.title,
                          details: [event.concert_hall.name, event.concert_hall.address_city], saved: false %>
             <% end %>
