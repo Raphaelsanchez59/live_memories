@@ -68,6 +68,27 @@ jambase_concerts.each do |concert|
   # Tests (bin/ci): no download of the artists' photos (AttachArtistPhotoJob)
   concert[:artists].each { |artist| artist.delete(:image) } if Rails.env.test?
 end
+
+# Halls of the concerts written by hand below (raph's past concerts, today's Saez concerts). The Zénith and the
+# Aéronef are written like in jambase_concerts.json (same JamBase id): EventImporter finds the existing halls.
+zenith_lille = { id: "jambase:63512", name: "Zenith Arena Lille", street: "1 Boulevard des Cités Unies",
+                 zip: "59800", city: "Lille", country: "France" }
+aeronef = { id: "jambase:64768", name: "L’Aeronef", street: "168 Avenue Willy Brandt",
+            zip: "59777", city: "Lille", country: "France" }
+black_lab = { id: nil, name: "The Black Lab", street: "8 Rue des Champs",
+              zip: "59290", city: "Wasquehal", country: "France" }
+
+# Today's Saez concerts (see "Concerts du jour") take the Zénith and the Aéronef: the JSON concerts of these halls
+# today are left out (one concert per hall and per day). The real Saez at the Zénith today, if the JSON has it,
+# is kept aside: it becomes the 14:00 demo concert, with its JamBase id.
+real_saez = jambase_concerts.find do |concert|
+  concert[:date] == Date.current && concert[:venue][:id] == zenith_lille[:id] &&
+    concert[:artists].any? { |artist| artist[:name] == "Saez" }
+end
+jambase_concerts.reject! do |concert|
+  concert[:date] == Date.current && [zenith_lille[:id], aeronef[:id]].include?(concert[:venue][:id])
+end
+
 events = jambase_concerts.filter_map { |concert| EventImporter.new(concert[:id], concert: concert).call }
 upcoming_events, past_events = events.partition { |event| event.date >= Date.current }
 
@@ -75,15 +96,8 @@ upcoming_events, past_events = events.partition { |event| event.date >= Date.cur
 puts "Concerts passés de raph (écrits à la main)..."
 # Real concerts the demo account went to (dates, halls and line-ups checked on setlist.fm and the halls' sites),
 # written by hand because JamBase only gives upcoming concerts. Fixed dates: they stay past, nothing to refresh.
-# The Zénith and the Aéronef are written like in jambase_concerts.json (same JamBase id): EventImporter finds the
-# existing halls. One concert per hall and per day: a JSON concert in the same hall on the same day would get
-# these artists, so check the dates after a `jambase:export_seeds`.
-zenith_lille = { id: "jambase:63512", name: "Zenith Arena Lille", street: "1 Boulevard des Cités Unies",
-                 zip: "59800", city: "Lille", country: "France" }
-aeronef = { id: "jambase:64768", name: "L’Aeronef", street: "168 Avenue Willy Brandt",
-            zip: "59777", city: "Lille", country: "France" }
-black_lab = { id: nil, name: "The Black Lab", street: "8 Rue des Champs",
-              zip: "59290", city: "Wasquehal", country: "France" }
+# One concert per hall and per day: a JSON concert in the same hall on the same day would get these artists,
+# so check the dates after a `jambase:export_seeds`.
 raph_past_concerts = [
   { date: "2025-11-28", start_time: "19:30", venue: zenith_lille, artists: [{ name: "Gojira", genre: "Metal" }] },
   { date: "2026-01-23", start_time: "20:00", venue: zenith_lille,
@@ -100,21 +114,25 @@ raph_past_events = raph_past_concerts.filter_map do |concert|
   event
 end
 past_events += raph_past_events
+soulfly = raph_past_events.find { |event| event.title == "Soulfly" } # the demo's past concert
 
 # ---------------------------------------------------------------------------
-puts "Création du concert du jour (carte « Aujourd'hui / Maintenant » de la home)..."
-# The demo needs a concert today, whatever the day: a real concert of the JSON (artist, hall) is copied to today,
-# 30 min after the seeds run (the camera opens 1h before the start, see NowCardHelper), without its JamBase id since
-# this date is made up. In the demo account's city if possible, in a hall without a real concert today
-# (one concert per hall and per day). Date.current / Time.current use the app time zone (Paris), like the helper.
+puts "Concerts du jour : Saez à 11h (test) et à 14h (démo)..."
+# The demo concerts, whatever the day: Saez in Lille today, at 11:00 at the Aéronef (rehearsal) and at 14:00 at
+# the Zénith (demo). The camera is open from 1h before the start to 4h after (NowCardHelper, Event::DURATION).
+# Date.current uses the app time zone (Paris), like the helper: run the seeds on the demo day.
+# The 14:00 one is the real Saez at the Zénith of the JSON (moved from 20:30), when the JSON has it today.
 raph = users.first # the demo account
-busy_halls = jambase_concerts.select { |concert| concert[:date] == Date.current }.map { |concert| concert[:venue][:id] }
-candidates = jambase_concerts.reject { |concert| busy_halls.include?(concert[:venue][:id]) }
-today_source = candidates.find { |concert| concert[:venue][:city] == raph.address_city } || candidates.first
-today_event = EventImporter.new(nil, concert: today_source.merge(
-  id: nil, date: Date.current, start_time: (Time.current + 30.minutes).strftime("%H:%M")
-)).call
-puts "  ✓ #{today_event.title} à #{today_event.start_time.strftime('%Hh%M')}, #{today_event.concert_hall.name}"
+_nathan, louis, guillaume = users.drop(1)
+saez_artists = real_saez ? real_saez[:artists] : [{ name: "Saez", genre: "Rock", headliner: true }]
+saez_test = EventImporter.new(nil, concert: {
+  id: nil, name: nil, date: Date.current, start_time: "11:00", venue: aeronef, artists: saez_artists
+}).call
+saez_demo_source = real_saez || { id: nil, name: nil, venue: zenith_lille, artists: saez_artists }
+saez_demo = EventImporter.new(nil, concert: saez_demo_source.merge(date: Date.current, start_time: "14:00")).call
+[saez_test, saez_demo].each do |event|
+  puts "  ✓ #{event.title} à #{event.start_time.strftime('%Hh%M')}, #{event.concert_hall.name}"
+end
 
 # One concert per day for a user: someone with two concerts the same evening looks wrong (and the "Maintenant"
 # card of the home shows only one). attend adds the event to the user's calendar only if their day is free.
@@ -122,8 +140,14 @@ busy_days = Hash.new { |hash, user| hash[user] = Set.new }
 attend = ->(user, event) { Calendar.create!(user: user, event: event) if busy_days[user].add?(event.date) }
 free_on = ->(people, date) { people.reject { |user| busy_days[user].include?(date) } }
 
-# raph and two other team members are going, with a few fans
-(users.first(3) + fans.sample(5)).each { |user| attend.call(user, today_event) }
+# Fans first (the event page shows the faces of the first 5 sign-ups, and every fan has a photo), then the team.
+# The test: about 10 people (8 fans, raph, Guillaume). The demo: a full Zénith, about 30 (27 fans, raph, Louis).
+test_fans = fans.sample(8)
+(test_fans + [raph, guillaume]).each { |user| attend.call(user, saez_test) }
+((fans - test_fans).sample(27) + [louis]).each { |user| attend.call(user, saez_demo) }
+# raph goes to both (attend allows one concert a day). The navbar shows the first concert of the day that is not
+# over: for the demo, raph must leave the 11:00 one, which lasts until 15:00
+Calendar.create!(user: raph, event: saez_demo)
 
 # ---------------------------------------------------------------------------
 puts "Inscriptions aux concerts à venir (classement « Les plus suivis »)..."
@@ -140,10 +164,13 @@ end
 
 puts "Inscriptions aux concerts passés..."
 # raph's own concerts: fans first (the event page shows the faces of the first 5 sign-ups, and every fan has a
-# photo), then raph and 0 to 2 other team members
+# photo), then raph and 0 to 2 other team members. Soulfly (the demo's past concert) is a full club night:
+# about 20 people, with 1 or 2 team members
 raph_past_events.each do |event|
-  people = free_on.call(fans, event.date).sample(rand(6..10)) + [raph] +
-           free_on.call(users - [raph], event.date).sample(rand(0..2))
+  fans_count = event == soulfly ? rand(16..18) : rand(6..10)
+  team_count = event == soulfly ? rand(1..2) : rand(0..2)
+  people = free_on.call(fans, event.date).sample(fans_count) + [raph] +
+           free_on.call(users - [raph], event.date).sample(team_count)
   people.each { |user| attend.call(user, event) }
 end
 
@@ -185,20 +212,20 @@ raph_event ||= past_events.first.tap { |event| Calendar.create!(user: raph, even
 
 other_files = (photo_files + video_files).shuffle
 
-# raph's own concerts are served first, with 3 media posted by other attendees (the demo shows them).
-# raph's real memories of a concert go in db/seeds/past_concerts/<headliner> (e.g. soulfly, ben-plg), posted by
-# raph. The concerts of with_carousel get at least 6 media in all (others' media fill the gap): more than 5, so
-# the "Les plus aimés" carousel of the event page shows up (events/show).
-with_carousel = %w[soulfly]
-raph_memories = [] # liked by the other attendees in "Création des likes", so the carousel always shows them
-raph_past_events.each do |event|
-  headliner = event.event_artists.find(&:headliner)&.artist || event.artists.first
-  key = headliner.name.parameterize
-  memories = Dir[Rails.root.join("db/seeds/past_concerts/#{key}/*")].sort
-  memories.each { |path| raph_memories << create_medium.call(path, event, raph) }
+# Soulfly (the demo's past concert) gets only its real photos and videos (db/seeds/past_concerts/soulfly), shared
+# between attendees like after a real night: raph posts the videos and one photo, other attendees one photo each.
+# More than 5 media, so the "Les plus aimés" carousel of the event page shows up (events/show).
+is_video = ->(path) { Marcel::MimeType.for(Pathname.new(path), name: File.basename(path)).start_with?("video/") }
+soulfly_videos, soulfly_photos = Dir[Rails.root.join("db/seeds/past_concerts/soulfly/*")].sort.partition(&is_video)
+soulfly_media = (soulfly_videos + soulfly_photos.first(1)).map { |path| create_medium.call(path, soulfly, raph) }
+other_photos = soulfly_photos.drop(1)
+soulfly.attendees.where.not(id: raph.id).sample(other_photos.size).zip(other_photos).each do |user, path|
+  soulfly_media << create_medium.call(path, soulfly, user)
+end
 
-  others_count = with_carousel.include?(key) ? [6 - memories.size, 3].max : 3
-  event.attendees.where.not(id: raph.id).sample(others_count).each do |user|
+# raph's other own concerts are served first, with 3 media posted by other attendees (the demo shows them)
+(raph_past_events - [soulfly]).each do |event|
+  event.attendees.where.not(id: raph.id).sample(3).each do |user|
     path = other_files.shift
     create_medium.call(path, event, user) if path
   end
@@ -240,10 +267,23 @@ hall_comments = [
 reviews = []
 
 # Reviews sur les events passés, par quelques users qui y étaient
-past_events.each do |event|
+(past_events - [soulfly]).each do |event|
   event.attendees.sample(4).each do |user|
     reviews << Review.create!(user: user, reviewable: event, rating: rand(3..5), comment: comments.sample)
   end
+end
+
+# Soulfly (the demo's past concert): reviews about this concert, by attendees other than raph
+soulfly_reviews = [
+  [5, "Max Cavalera en grande forme, le pit n'a pas arrêté de la soirée."],
+  [5, "Roots Bloody Roots en rappel, toute la salle a sauté. Inoubliable."],
+  [5, "Petite salle, son énorme : voir Soulfly d'aussi près, c'est rare."],
+  [4, "Zyon à la batterie, une machine. Le Black Lab était en feu."],
+  [4, "Mon premier concert de metal, je ne m'attendais pas à une telle ambiance !"],
+  [3, "Grosse énergie, mais un peu court à mon goût. Je reviendrai quand même."]
+]
+soulfly.attendees.where.not(id: raph.id).sample(soulfly_reviews.size).zip(soulfly_reviews) do |user, (rating, comment)|
+  reviews << Review.create!(user: user, reviewable: soulfly, rating: rating, comment: comment)
 end
 
 # Reviews sur les salles des concerts passés
@@ -269,10 +309,12 @@ users.each do |user|
   end
 end
 
-# raph's memories (db/seeds/past_concerts): liked by every other attendee of the concert (at least 6 fans), more
-# than any other media (at most the 4 team likes above), so they are always in the "Les plus aimés" carousel
-raph_memories.each do |medium|
-  medium.event.attendees.where.not(id: raph.id).each do |user|
+# Soulfly's media: liked by the attendees, a different number of likes for each one (from 3 to almost the whole
+# room), like real posts. find_or_create_by!: a team member may have liked it above
+soulfly_likers = soulfly.attendees.to_a
+like_counts = (3...soulfly_likers.size).to_a.sample(soulfly_media.size)
+soulfly_media.zip(like_counts).each do |medium, count|
+  (soulfly_likers - [medium.user]).sample(count.to_i).each do |user|
     Like.find_or_create_by!(user: user, likeable: medium)
   end
 end
